@@ -24,6 +24,17 @@ const detailLabelWidth = 7
 // publishes nothing, so the block never changes height as the cursor moves.
 // Each line is tagged and at most width columns wide.
 //
+// Why a long reference is shortened, and how. An image reference is a URL an
+// operator can make as long as they like, which is why it left the service row:
+// one 72-column registry path with a nested namespace set the column for every
+// row and pushed the readings off the edge, under the context sidebar. Here
+// only this one line suffers, and the limit is the width the block is actually
+// drawn at, not a constant. Past it imageref.Elide drops the namespace and marks
+// the cut; the full reference is still one keypress away in inspect, and the
+// image_full key (D) lifts the shortening for the digest a shortened reference
+// cannot show: Elide cuts the hex to twelve characters, and a digest one cannot
+// read in full is not a digest.
+//
 // full is the state of the image_full key. It changes nothing yet; a later
 // task gives it meaning by laying a long reference across both lines. It is
 // taken now so the signature does not move twice.

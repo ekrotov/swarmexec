@@ -43,8 +43,8 @@ type treeTab struct {
 	// service carries a stack label (see anyStacked).
 	groupByStack bool
 
-	// imageFull shows image references whole instead of shortened to
-	// svcImageMax — the only way to read a digest in the list. Like
+	// imageFull shows image references whole instead of shortened to the
+	// detail block's width — the only way to read a digest. Like
 	// groupByStack it is the operator's preference, not a cluster's property,
 	// so it survives a switch.
 	imageFull bool
@@ -311,7 +311,7 @@ func (t *treeTab) markService(n *tview.TreeNode) {
 	}
 	svc := st.byName[ref.name]
 	health, usage := t.svcBadges(ref.name)
-	row := serviceRow(svc, st.cols, t.imageMax(), t.versionSuffixFor(svc), health, usage)
+	row := serviceRow(svc, st.cols, health, usage)
 	switch {
 	case len(n.GetChildren()) == 0:
 		n.SetText("  " + row)
@@ -383,7 +383,7 @@ func (t *treeTab) measure(st *treeState) {
 	for _, s := range st.svcs {
 		st.byName[s.Name] = s
 	}
-	st.cols.growTo(serviceWidths(st.svcs, t.versionSuffixFor, t.imageMax()))
+	st.cols.growTo(serviceWidths(st.svcs))
 	t.growHealthColumn(st)
 }
 
@@ -406,21 +406,12 @@ func (t *treeTab) growHealthColumn(st *treeState) {
 }
 
 // serviceWidths is the widest cell of each service-row column over svcs.
-// suffix is the version annotation the image cell carries, imageMax the cap
-// the image cell is drawn at (see imageCell).
-func serviceWidths(svcs []resolve.Service, suffix func(resolve.Service) string, imageMax int) svcColumns {
+func serviceWidths(svcs []resolve.Service) svcColumns {
 	var w svcColumns
 	for _, s := range svcs {
 		w.name = max(w.name, len(dockerfmt.OrDash(s.Name)))
 		w.mode = max(w.mode, len(dockerfmt.OrDash(s.Mode)))
 		w.repl = max(w.repl, len(progressCount(s)))
-		// The image cell renders image+suffix (the "↑ 2.12.0" annotation), so the
-		// width has to measure both. Measuring only the image let the suffix
-		// overflow its cell and shove that row's ports sideways — and since the
-		// registry cache re-checks a failed lookup every minute, the suffix could
-		// appear and vanish on its own.
-		w.image = max(w.image, tview.TaggedStringWidth(imageCell(s.Image, suffix(s), imageMax)))
-		w.ports = max(w.ports, len(s.Ports))
 	}
 	return w
 }
@@ -562,7 +553,7 @@ func (t *treeTab) addStackNodes(svcs []resolve.Service, pos treePos, cur *treeCu
 func (t *treeTab) addService(st *treeState, parent *tview.TreeNode, row shownService, leaves leafColumns, pos treePos, cur *treeCursor) {
 	s := row.svc
 	svcHealth, svcUsage := t.svcBadges(s.Name)
-	svcNode := tview.NewTreeNode(serviceRow(s, st.cols, t.imageMax(), "", svcHealth, svcUsage)).
+	svcNode := tview.NewTreeNode(serviceRow(s, st.cols, svcHealth, svcUsage)).
 		SetColor(t.svcColor(s)).
 		SetReference(svcRef{name: s.Name}).
 		SetExpanded(pos.svcFolds[s.Name])
@@ -1266,23 +1257,8 @@ func (t *treeTab) toggleStackGroup() {
 	}
 }
 
-// imageMax is the cap the image cell is drawn at: svcImageMax normally, no cap
-// while image_full is on.
-func (t *treeTab) imageMax() int {
-	if t.imageFull {
-		return svcImageUncapped
-	}
-	return svcImageMax
-}
-
-// toggleImageFull switches the image cell between the capped column and the
-// whole reference — registry, namespace and the full digest.
-//
-// It resets the column widths rather than letting them grow, and for EVERY
-// cluster, not just the visible one: growTo never narrows, so without the
-// reset the column would keep the width of the longest full reference after
-// the key went off again, and a cluster switched away from would keep it too.
-// A keypress is exactly the explicit event resetCols exists for.
+// toggleImageFull switches the detail block between the shortened image
+// reference and the whole one — registry, namespace and the full digest.
 func (t *treeTab) toggleImageFull() {
 	t.setImageFull(!t.imageFull)
 	if t.imageFull {
@@ -1297,9 +1273,6 @@ func (t *treeTab) toggleImageFull() {
 // writes straight into the footer widget, which a test has no reason to build.
 func (t *treeTab) setImageFull(on bool) {
 	t.imageFull = on
-	for _, st := range t.per.m {
-		st.resetCols = true
-	}
 	t.render()
 }
 
