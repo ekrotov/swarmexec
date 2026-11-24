@@ -517,6 +517,7 @@ Create anyway?</pre>
         <dt>exec &lt;target&gt; -- sh</dt><dd>a shell or a one-off command in any container; the remote exit code comes back verbatim</dd>
         <dt>logs -f &lt;target&gt;</dt><dd>follow across replacement; <code>--log-format auto</code>, <code>--min-level</code>, <code>--grep</code></dd>
         <dt>port-forward &lt;target&gt;</dt><dd>a local port onto a container port that is published nowhere</dd>
+        <dt>cp &lt;src&gt; &lt;dst&gt;</dt><dd>files in, out, or between two containers on different nodes — through the Engine's archive endpoint, so the container needs no <code>tar</code> and distroless and scratch images work</dd>
         <dt>ps</dt><dd>every task and the node it runs on, from the manager alone</dd>
         <dt>status</dt><dd>one screenful: nodes, services and what is not converged</dd>
         <dt>stats</dt><dd>live CPU and memory per container, measured on the node itself</dd>
@@ -540,6 +541,7 @@ Create anyway?</pre>
         <dt>stack export</dt><dd>read a deployed stack back out as compose-shaped YAML</dd>
         <dt>stack diff</dt><dd>compare a file against what is deployed; exits 1 on a difference</dd>
         <dt>stack deploy</dt><dd>check the file, then apply it; <code>--check</code> gates a pipeline</dd>
+        <dt>stack check</dt><dd>the same checks without a deploy in reach; exits 1 on a finding a deploy would stop at</dd>
         <dt>stack ls / rm</dt><dd>the stacks in the cluster; remove one with everything labelled into it</dd>
         <dt>wait</dt><dd>block until a deploy has converged — <code>--healthy</code> too; exits 1 on a paused update or a rollback</dd>
         <dt>security check</dt><dd>gate a stack file before it is deployed; exits non-zero on a finding</dd>
