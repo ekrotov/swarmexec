@@ -40,9 +40,10 @@ const detailLabelWidth = 7
 // split at the column limit and its continuation takes line 2, indented under
 // the value and without a label, in place of the ports. The height stays two
 // lines, which is why "uncapped" is not on offer: a digest-pinned reference is
-// about 120 columns and no narrow terminal shows that on one line, but two
-// lines carry it up to roughly 180 columns. Beyond that the second line ends
-// in a marked cut, as everywhere else. A value that fits on line 1 leaves
+// about 120 columns and a narrow terminal cannot show that on one line, but
+// two lines hold about 2*(width-detailLabelWidth) columns, which clears it on
+// any ordinary terminal. Beyond that the second line ends in a marked cut, as
+// everywhere else. A value that fits on line 1 leaves
 // line 2 alone.
 func serviceDetailLines(s resolve.Service, suffix string, width int, full bool) [2]string {
 	out, _ := serviceDetail(s, suffix, width, full)

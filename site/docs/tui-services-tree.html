@@ -175,9 +175,10 @@
         while it is on. The height stays two lines, so the tree does not jump. That is the
         switch for a <strong>digest-pinned</strong> service: a digest of which you can see
         twelve characters does not answer the question you look it up for, which is
-        whether it is the digest you expect. Two lines carry a typical pinned reference up
-        to roughly 180 columns of terminal; past that the second line ends in
-        <code>…</code>, and the raw JSON (<kbd>i</kbd> then <kbd>3</kbd>) still has all of
+        whether it is the digest you expect. Two lines hold about twice what one holds, less the
+        label, and a digest-pinned reference is around 120 columns, so on an ordinary
+        terminal it fits with room to spare. A reference longer than both lines together
+        ends in <code>…</code>, and the raw JSON (<kbd>i</kbd> then <kbd>3</kbd>) still has all of
         it. A reference that fits on one line is not affected and the ports stay. It is a
         view setting, not a cluster one: it applies to every context in the session and
         resets when you leave the UI.
