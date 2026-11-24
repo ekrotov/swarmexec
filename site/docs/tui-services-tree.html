@@ -147,9 +147,10 @@
         tall, so the tree above does not jump as the cursor moves.
       </p>
       <p>
-        These fields are not on the row because the row used to carry eight of them, and
-        three — the service name, the image reference and the published ports — are
-        whatever the operator wrote and can be arbitrarily long. Measured on a real
+        The image and the ports are not on the row because the row used to carry eight
+        fields, and three of them — the service name, the image reference and the
+        published ports — are whatever the operator wrote and can be arbitrarily long.
+        The name stayed, it is how you find the row; the other two moved. Measured on a real
         cluster the worst row was about 166 columns, which pushed the CPU and memory
         readings off the right edge and under the context sidebar. Capping the image column
         only moved that threshold. The list answers one question, which service is running
@@ -168,14 +169,18 @@
         (<kbd>i</kbd> then <kbd>3</kbd>).
       </p>
       <p>
-        <strong><kbd>D</kbd> shows every reference whole instead</strong> — registry,
-        namespace and the full digest — and the columns widen to fit. Press it again and
-        they narrow back. That is the switch for a <strong>digest-pinned</strong> service,
-        whose hex is the whole point of the reference and is exactly what a shortened cell
-        has to drop; before, the only place to read it was the inspect overlay's
-        <a href="/docs/tui-services-inspect#tui-inspect">raw JSON</a> (<kbd>i</kbd> then
-        <kbd>3</kbd>), which still shows it. It is a view setting, not a cluster one: it
-        applies to every context in the session and resets when you leave the UI.
+        <strong><kbd>D</kbd> lays a long reference across both lines</strong> instead of
+        shortening it: the first line takes as much as fits, the second carries the rest,
+        indented under the value, and the ports (or, on a container, the node) give way
+        while it is on. The height stays two lines, so the tree does not jump. That is the
+        switch for a <strong>digest-pinned</strong> service: a digest of which you can see
+        twelve characters does not answer the question you look it up for, which is
+        whether it is the digest you expect. Two lines carry a typical pinned reference up
+        to roughly 180 columns of terminal; past that the second line ends in
+        <code>…</code>, and the raw JSON (<kbd>i</kbd> then <kbd>3</kbd>) still has all of
+        it. A reference that fits on one line is not affected and the ports stay. It is a
+        view setting, not a cluster one: it applies to every context in the session and
+        resets when you leave the UI.
         Remappable as <code>image_full</code> in
         <a href="/docs/tui#tui-keys">keys.yaml</a>. It is <strong>not</strong> bound to
         lowercase <kbd>d</kbd>, which used to delete and may still be bound that way in

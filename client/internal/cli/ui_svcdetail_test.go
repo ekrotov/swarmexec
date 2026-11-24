@@ -194,3 +194,59 @@ func TestAnEmptyFilterResultClearsTheDetail(t *testing.T) {
 		}
 	}
 }
+
+func TestTheFullKeyRunsALongReferenceOverBothLines(t *testing.T) {
+	ref := "registry.logle.io/internal-tools/admin@sha256:" + strings.Repeat("a", 64)
+	s := resolve.Service{Name: "admin", Image: ref, Ports: "*:9090->9090/tcp"}
+
+	got := serviceDetailLines(s, "", 90, true)
+	// Line 2 is indented under the value; the label field is not part of it.
+	joined := strings.TrimPrefix(stripTags(got[0]), "image  ") + strings.TrimLeft(stripTags(got[1]), " ")
+	if joined != ref {
+		t.Errorf("both lines together = %q, want exactly the reference", joined)
+	}
+	if strings.Contains(stripTags(got[0])+stripTags(got[1]), "9090") {
+		t.Error("the ports line must yield while the reference needs it")
+	}
+	if !strings.HasPrefix(stripTags(got[1]), strings.Repeat(" ", detailLabelWidth)) {
+		t.Errorf("line 2 = %q, want the continuation indented under the value", got[1])
+	}
+	for i, line := range got {
+		if n := tview.TaggedStringWidth(line); n > 90 {
+			t.Errorf("line %d is %d columns wide, want at most 90", i+1, n)
+		}
+	}
+}
+
+func TestAReferenceThatFitsLeavesThePortsLineAlone(t *testing.T) {
+	s := resolve.Service{Name: "web", Image: "nginx:1.27", Ports: "*:80->80/tcp"}
+	got := serviceDetailLines(s, "", 90, true)
+	if !strings.Contains(got[1], "*:80->80/tcp") {
+		t.Errorf("line 2 = %q, want the ports: the image needed no second line", got[1])
+	}
+}
+
+// Even two lines run out eventually; the cut is still marked.
+func TestTwoLinesAreStillNotInfinite(t *testing.T) {
+	ref := "registry.logle.io/" + strings.Repeat("x", 300) + ":v1"
+	got := serviceDetailLines(resolve.Service{Image: ref}, "", 40, true)
+	if !strings.Contains(got[1], imageref.Ellipsis) {
+		t.Errorf("line 2 = %q, want the cut marked", got[1])
+	}
+	if n := tview.TaggedStringWidth(got[1]); n > 40 {
+		t.Errorf("line 2 is %d columns wide, want at most 40", n)
+	}
+}
+
+func TestTheFullKeyDisplacesTheNodeLineOnAContainerLeaf(t *testing.T) {
+	ref := "registry.logle.io/internal-tools/admin@sha256:" + strings.Repeat("b", 64)
+	c := resolve.Candidate{NodeName: "worker-7", ContainerID: "0123456789abcdef"}
+	got := containerDetailLines(resolve.Service{Image: ref}, "", c, 90, true)
+	if strings.Contains(got[1], "worker-7") || !strings.Contains(stripTags(got[1]), strings.Repeat("b", 20)) {
+		t.Errorf("line 2 = %q, want the continuation, not the node", got[1])
+	}
+	short := containerDetailLines(resolve.Service{Image: "nginx:1"}, "", c, 90, true)
+	if !strings.Contains(short[1], "worker-7") {
+		t.Errorf("line 2 = %q, want the node when the image fits", short[1])
+	}
+}

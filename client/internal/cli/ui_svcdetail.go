@@ -35,17 +35,40 @@ const detailLabelWidth = 7
 // cannot show: Elide cuts the hex to twelve characters, and a digest one cannot
 // read in full is not a digest.
 //
-// full is the state of the image_full key. It changes nothing yet; a later
-// task gives it meaning by laying a long reference across both lines. It is
-// taken now so the signature does not move twice.
+// full is the state of the image_full key. It changes where a value goes, not
+// the order in which parts are dropped: a reference too wide for line 1 is
+// split at the column limit and its continuation takes line 2, indented under
+// the value and without a label, in place of the ports. The height stays two
+// lines, which is why "uncapped" is not on offer: a digest-pinned reference is
+// about 120 columns and no narrow terminal shows that on one line, but two
+// lines carry it up to roughly 180 columns. Beyond that the second line ends
+// in a marked cut, as everywhere else. A value that fits on line 1 leaves
+// line 2 alone.
 func serviceDetailLines(s resolve.Service, suffix string, width int, full bool) [2]string {
-	_ = full
+	out, _ := serviceDetail(s, suffix, width, full)
+	return out
+}
+
+// serviceDetail is serviceDetailLines plus whether line 2 carries the
+// continuation of the image, so a container leaf knows its node line yields.
+func serviceDetail(s resolve.Service, suffix string, width int, full bool) ([2]string, bool) {
 	avail := width - detailLabelWidth
 	if avail < 1 {
 		// Not even room for a value: a label alone says nothing.
-		return [2]string{}
+		return [2]string{}, false
 	}
 	image := dockerfmt.OrDash(s.Image)
+	var out [2]string
+	if full && tview.TaggedStringWidth(image+suffix) > avail {
+		head, rest := splitWidth(image+suffix, avail)
+		if tview.TaggedStringWidth(rest) > avail {
+			rest = clampWidth(rest, avail-1) + imageref.Ellipsis
+			rest = clampWidth(rest, avail)
+		}
+		out[0] = detailLine("image", head)
+		out[1] = detailLine("", rest)
+		return out, true
+	}
 	// Elide only the reference and keep the annotation whole: the version
 	// hint is short and is what the operator looks for next to the image.
 	if sw := tview.TaggedStringWidth(suffix); sw > 0 && avail-sw >= 8 {
@@ -53,29 +76,34 @@ func serviceDetailLines(s resolve.Service, suffix string, width int, full bool) 
 	} else {
 		image = imageref.Elide(image+suffix, avail)
 	}
-	var out [2]string
 	out[0] = detailLine("image", clampWidth(image, avail))
 	if s.Ports != "" {
 		out[1] = detailLine("ports", clampWidth(s.Ports, avail))
 	}
-	return out
+	return out, false
 }
 
 // containerDetailLines renders the detail block for a container leaf: line 1 is
 // the service's image line, since a container runs its service's image, and
 // line 2 names the node and the short container id. A zero resolve.Service (the
 // service vanished since the render) gives a dashed image, not a panic. Like
-// serviceDetailLines, each line is at most width columns wide, and full is
-// inert for now.
+// serviceDetailLines, each line is at most width columns wide; with full set a
+// long reference displaces the node line the way it displaces the ports.
 func containerDetailLines(s resolve.Service, suffix string, c resolve.Candidate, width int, full bool) [2]string {
-	out := serviceDetailLines(s, suffix, width, full)
+	out, spilled := serviceDetail(s, suffix, width, full)
 	avail := width - detailLabelWidth
-	if avail < 1 {
+	if avail < 1 || spilled {
 		return out
 	}
 	node := dockerfmt.OrDash(c.NodeName) + "  " + dockerfmt.ShortID(c.ContainerID)
 	out[1] = detailLine("node", clampWidth(node, avail))
 	return out
+}
+
+// splitWidth cuts a plain string after the longest prefix of at most n columns.
+func splitWidth(s string, n int) (head, rest string) {
+	head = clampWidth(s, n)
+	return head, s[len(head):]
 }
 
 // detailLine pads the dimmed label to detailLabelWidth and appends the value
