@@ -49,6 +49,23 @@ func serviceDetailLines(s resolve.Service, suffix string, width int, full bool) 
 	return out
 }
 
+// containerDetailLines renders the detail block for a container leaf: line 1 is
+// the service's image line, since a container runs its service's image, and
+// line 2 names the node and the short container id. A zero resolve.Service (the
+// service vanished since the render) gives a dashed image, not a panic. Like
+// serviceDetailLines, each line is at most width columns wide, and full is
+// inert for now.
+func containerDetailLines(s resolve.Service, suffix string, c resolve.Candidate, width int, full bool) [2]string {
+	out := serviceDetailLines(s, suffix, width, full)
+	avail := width - detailLabelWidth
+	if avail < 1 {
+		return out
+	}
+	node := dockerfmt.OrDash(c.NodeName) + "  " + dockerfmt.ShortID(c.ContainerID)
+	out[1] = detailLine("node", clampWidth(node, avail))
+	return out
+}
+
 // detailLine pads the dimmed label to detailLabelWidth and appends the value
 // in the default colour.
 func detailLine(label, value string) string {
