@@ -6,6 +6,7 @@ package cli
 import (
 	"strings"
 
+	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
 	"swarmexec/client/internal/imageref"
@@ -81,4 +82,63 @@ func clampWidth(s string, n int) string {
 		r = r[:len(r)-1]
 	}
 	return string(r)
+}
+
+// svcDetail is the two-line block under the service tree. It is dumb on
+// purpose: Draw learns the real width and hands it to render, which returns the
+// two tagged lines. Draw must not change any state, so nothing here calls
+// SetText; the cursor swaps render and the next draw shows it.
+type svcDetail struct {
+	*tview.Box
+	render func(width int) [2]string // never nil
+}
+
+func newSvcDetail() *svcDetail {
+	d := &svcDetail{Box: tview.NewBox()}
+	d.clear()
+	return d
+}
+
+// setRender replaces what the block shows; a nil f blanks it.
+func (d *svcDetail) setRender(f func(width int) [2]string) {
+	if f == nil {
+		f = blankDetail
+	}
+	d.render = f
+}
+
+// clear blanks the block while keeping its two lines of height.
+func (d *svcDetail) clear() { d.render = blankDetail }
+
+func blankDetail(int) [2]string { return [2]string{} }
+
+// Draw prints the two lines inside the box's inner rectangle.
+func (d *svcDetail) Draw(screen tcell.Screen) {
+	d.Box.DrawForSubclass(screen, d)
+	x, y, width, _ := d.GetInnerRect()
+	for i, line := range d.render(width) {
+		tview.Print(screen, line, x, y+i, width, tview.AlignLeft, tcell.ColorDefault)
+	}
+}
+
+// detailFor is the renderer for what the cursor stands on: a service, a
+// container leaf, or anything else (a stack row, the placeholder of an empty
+// list, no node), which gives a blank block rather than none, so the list does
+// not jump while filtering.
+func (t *treeTab) detailFor(n *tview.TreeNode) func(width int) [2]string {
+	if n == nil {
+		return blankDetail
+	}
+	st := t.st()
+	switch ref := n.GetReference().(type) {
+	case svcRef:
+		s := st.byName[ref.name]
+		suffix := t.versionSuffixFor(s)
+		return func(w int) [2]string { return serviceDetailLines(s, suffix, w, t.imageFull) }
+	case resolve.Candidate:
+		s := st.byName[ref.Service]
+		suffix := t.versionSuffixFor(s)
+		return func(w int) [2]string { return containerDetailLines(s, suffix, ref, w, t.imageFull) }
+	}
+	return blankDetail
 }

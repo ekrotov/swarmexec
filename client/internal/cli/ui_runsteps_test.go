@@ -94,7 +94,8 @@ func TestSearchBarFiltersAndCloses(t *testing.T) {
 		if s := u.treeTab().searchText(); s != "loose" {
 			t.Errorf("Enter dropped the filter (%q)", s)
 		}
-		if u.app.GetFocus() != u.treeTab().widget() {
+		// widget() is the Flex; tview hands its focus to the tree inside it.
+		if u.app.GetFocus() != u.treeTab().tree {
 			t.Errorf("Enter left focus on %T", u.app.GetFocus())
 		}
 	})

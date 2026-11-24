@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
 	"swarmexec/client/internal/imageref"
@@ -110,5 +111,86 @@ func TestTheContainerDetailDashesAServiceItCannotFind(t *testing.T) {
 	}
 	if !strings.Contains(got[1], "node-2") {
 		t.Errorf("line 2 = %q, the node is known even when the service is not", got[1])
+	}
+}
+
+// svcNodeNamed finds the service node of the given name in the tree, by its
+// svcRef, and fails the test when there is none.
+func svcNodeNamed(t *testing.T, tt *treeTab, name string) *tview.TreeNode {
+	t.Helper()
+	var found *tview.TreeNode
+	tt.root.Walk(func(n, _ *tview.TreeNode) bool {
+		if ref, ok := n.GetReference().(svcRef); ok && ref.name == name {
+			found = n
+			return false
+		}
+		return true
+	})
+	if found == nil {
+		t.Fatalf("no service node named %q in the tree", name)
+	}
+	return found
+}
+
+func TestTheDetailFollowsTheCursor(t *testing.T) {
+	svcs := []resolve.Service{
+		{Name: "web", Mode: "replicated", Running: 1, Desired: 1, Image: "nginx:1.27", Ports: "*:80->80/tcp"},
+		{Name: "db", Mode: "replicated", Running: 1, Desired: 1, Image: "postgres:16"},
+	}
+	u := treeUI("cs", svcs, nil)
+	tt := u.treeTab()
+	tt.render()
+	// tview fires the changed callback while it draws (SetCurrentNode alone
+	// does not), so each step draws the tree onto a simulation screen.
+	screen := tcell.NewSimulationScreen("")
+	if err := screen.Init(); err != nil {
+		t.Fatal(err)
+	}
+	defer screen.Fini()
+	tt.tree.SetRect(0, 0, 120, 20)
+	for _, want := range []struct{ name, image string }{{"web", "nginx:1.27"}, {"db", "postgres:16"}, {"web", "nginx:1.27"}} {
+		tt.tree.SetCurrentNode(svcNodeNamed(t, tt, want.name))
+		tt.tree.Draw(screen)
+		if got := tt.detail.render(120)[0]; !strings.Contains(got, want.image) {
+			t.Errorf("detail for %q = %q, want %q", want.name, got, want.image)
+		}
+	}
+}
+
+// Review Focus 3.
+func TestAStackRowHasNoDetail(t *testing.T) {
+	svcs := []resolve.Service{{Name: "web", Mode: "replicated", Running: 1, Desired: 1, Image: "nginx:1.27", Stack: "front"}}
+	u := treeUI("cs", svcs, nil)
+	tt := u.treeTab()
+	tt.render()
+	stack := tt.root.GetChildren()[0]
+	if !isStackNode(stack) {
+		t.Fatal("expected a stack row at the top of the tree")
+	}
+	for i, line := range tt.detailFor(stack)(120) {
+		if strings.TrimSpace(line) != "" {
+			t.Errorf("stack detail line %d = %q, want it blank", i+1, line)
+		}
+	}
+}
+
+// Review Focus 4.
+func TestAnEmptyFilterResultClearsTheDetail(t *testing.T) {
+	u := treeUI("cs", []resolve.Service{
+		{Name: "web", Mode: "replicated", Running: 1, Desired: 1, Image: "nginx:1.27"},
+	}, nil)
+	tt := u.treeTab()
+	tt.render()
+	// Guard: the detail really shows the service before the filter empties
+	// the list, or a never-filled block would pass for a cleared one.
+	if got := tt.detail.render(120)[0]; !strings.Contains(got, "nginx:1.27") {
+		t.Fatalf("before the filter, detail = %q, want the image", got)
+	}
+	tt.st().filter = "nothing-matches-this"
+	tt.render()
+	for i, line := range tt.detail.render(120) {
+		if strings.TrimSpace(line) != "" {
+			t.Errorf("line %d = %q, want the detail blank when nothing is listed", i+1, line)
+		}
 	}
 }

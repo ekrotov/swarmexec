@@ -32,7 +32,11 @@ import (
 type treeTab struct {
 	u    *ui
 	tree *tview.TreeView
-	root *tview.TreeNode // synthetic, hidden: stacks or services hang under it
+	// detail is the two-line block under the tree; panel holds both and is
+	// what the tab shows. Focus goes to the tree inside it.
+	detail *svcDetail
+	panel  *tview.Flex
+	root   *tview.TreeNode // synthetic, hidden: stacks or services hang under it
 
 	// Nest services under their stack. A preference of the operator's, not a
 	// property of a cluster: it survives a switch. Only takes effect once a
@@ -108,6 +112,11 @@ func newTreeTab(u *ui) *treeTab {
 	t.tree.SetRoot(t.root).SetTopLevel(1) // hide the synthetic root; services are top-level
 	t.tree.SetSelectedFunc(t.onSelect)
 	t.tree.SetInputCapture(t.keys)
+	t.detail = newSvcDetail()
+	t.tree.SetChangedFunc(func(n *tview.TreeNode) { t.detail.setRender(t.detailFor(n)) })
+	t.panel = tview.NewFlex().SetDirection(tview.FlexRow).
+		AddItem(t.tree, 0, 1, true).
+		AddItem(t.detail, 2, 0, false)
 	u.ctree = t.tree
 	return t
 }
@@ -192,7 +201,7 @@ func (t *treeTab) placeholder(nodes ...*tview.TreeNode) {
 	}
 }
 
-func (t *treeTab) widget() tview.Primitive { return t.tree }
+func (t *treeTab) widget() tview.Primitive { return t.panel }
 func (t *treeTab) enter()                  {}
 
 func (t *treeTab) refresh() {
@@ -355,6 +364,8 @@ func (t *treeTab) render() {
 	if n := cur.pick(t.root); n != nil {
 		t.tree.SetCurrentNode(n)
 	}
+	// A rebuild without a cursor move must not leave the old block standing.
+	t.detail.setRender(t.detailFor(t.tree.GetCurrentNode()))
 }
 
 // measure refreshes what the row markers read besides the tree itself: the
