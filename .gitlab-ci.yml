@@ -569,11 +569,24 @@ site-check:
     - sh site/nav.sh check
 
 # ----------------------------------------------------------------------------
-# site-image — build the swarmshell.dev landing page image (nginx). The
-# deployed service tracks :latest (Watchtower auto-updates it). :latest is
-# refreshed both on a release (version baked in) and when site/ changes on the
-# default branch (version shown as "latest"; the release/download links are
-# always-latest permalinks either way).
+# site-image — build the swarmshell.dev landing page image (nginx).
+#
+# Building is NOT deploying, and on this project that gap is wide enough to
+# surprise people: a site/ change merged to main refreshes :latest and :main
+# here and changes nothing on the server. The running service is pinned to an
+# exact version AND digest (site:<semver>@sha256:…), so it does not follow a
+# floating tag, and nothing watches the registry for it. What deploys is
+# deploy-site, which fires only on a semver tag (rules: *semver-tag) and
+# triggers the downstream pipeline in infrastruktur/swar-exec-site with that
+# version. So: a site change goes live with the next release, not with the
+# merge.
+#
+# This comment used to claim the service tracked :latest and that Watchtower
+# updated it. Neither has been true since the deploy moved to the trigger.
+#
+# :latest is refreshed both on a release (version baked in) and when site/
+# changes on the default branch (version shown as "latest"; the
+# release/download links are always-latest permalinks either way).
 # ----------------------------------------------------------------------------
 site-image:
   stage: image
