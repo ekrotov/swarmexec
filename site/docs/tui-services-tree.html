@@ -158,6 +158,13 @@
         fields moved to a line where only the selected service pays for them.
       </p>
       <p>
+        To find out who runs <code>:latest</code> across the cluster, use the written
+        report: <kbd>w</kbd> in the UI, or <code>swarmexec security report</code>. The
+        <kbd>!</kbd> overlay will not answer it, because an unpinned image is a low-severity
+        finding and the overlay lists only services with something to act on; the report
+        has a group for every service with any finding at all.
+      </p>
+      <p>
         <strong>The width the block is drawn at is the only limit.</strong> A reference
         that fits is shown whole; one that does not is shortened and the cut is marked with
         <code>…</code>. What goes first is the part that distinguishes least: the digest's
