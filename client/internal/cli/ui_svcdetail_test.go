@@ -250,3 +250,77 @@ func TestTheFullKeyDisplacesTheNodeLineOnAContainerLeaf(t *testing.T) {
 		t.Errorf("line 2 = %q, want the node when the image fits", short[1])
 	}
 }
+
+// The error placeholder replaces the tree without going through render, so it
+// must blank the detail itself: tview fires the changed callback only for a
+// current node, and every placeholder node is unselectable.
+func TestThePlaceholderClearsTheDetail(t *testing.T) {
+	u := treeUI("cs", []resolve.Service{
+		{Name: "web", Mode: "replicated", Running: 1, Desired: 1, Image: "nginx:1.27"},
+	}, nil)
+	tt := u.treeTab()
+	tt.render()
+	if got := tt.detail.render(120)[0]; !strings.Contains(got, "nginx:1.27") {
+		t.Fatalf("guard: detail = %q, want the image before the placeholder", got)
+	}
+	tt.placeholder(tview.NewTreeNode("[red]cannot reach manager").SetSelectable(false))
+	for i, line := range tt.detail.render(120) {
+		if strings.TrimSpace(line) != "" {
+			t.Errorf("line %d = %q, want it blank under the error placeholder", i+1, line)
+		}
+	}
+}
+
+// A registry check landing must reach the detail, the one widget that shows
+// the annotation; the closure captured the suffix when it was built.
+func TestARegistryResultRefreshesTheDetail(t *testing.T) {
+	u := treeUI("cs", []resolve.Service{
+		{Name: "web", Mode: "replicated", Running: 1, Desired: 1, Image: "nginx:1.27"},
+	}, nil)
+	tt := u.treeTab()
+	suffix := ""
+	tt.suffixOverride = func(resolve.Service) string { return suffix }
+	tt.render()
+	tt.tree.SetCurrentNode(svcNodeNamed(t, tt, "web"))
+	tt.detail.setRender(tt.detailFor(tt.tree.GetCurrentNode()))
+	if got := stripTags(tt.detail.render(120)[0]); strings.Contains(got, "2.5.0") {
+		t.Fatalf("guard: %q already carries the annotation", got)
+	}
+	suffix = " ↑ 2.5.0"
+	tt.remarkServices()
+	if got := stripTags(tt.detail.render(120)[0]); !strings.Contains(got, "↑ 2.5.0") {
+		t.Errorf("detail after the registry result = %q, want the annotation", got)
+	}
+}
+
+// D, end to end through the renderer the tree installs: the closure must read
+// the live t.imageFull.
+func TestImageFullReachesTheInstalledDetail(t *testing.T) {
+	ref := "registry.logle.io/internal-tools/admin@sha256:" + strings.Repeat("a", 64)
+	u := treeUI("cs", []resolve.Service{
+		{Name: "admin", Mode: "replicated", Running: 1, Desired: 1, Image: ref, ImageRef: ref, Ports: "*:9090->9090/tcp"},
+	}, nil)
+	tt := u.treeTab()
+	tt.render()
+	tt.tree.SetCurrentNode(svcNodeNamed(t, tt, "admin"))
+	tt.detail.setRender(tt.detailFor(tt.tree.GetCurrentNode()))
+
+	tt.setImageFull(true)
+	got := tt.detail.render(90)
+	joined := strings.TrimPrefix(stripTags(got[0]), "image  ") + strings.TrimLeft(stripTags(got[1]), " ")
+	if joined != ref {
+		t.Errorf("with D on, both lines = %q, want the whole reference", joined)
+	}
+	if strings.Contains(stripTags(got[1]), "9090") {
+		t.Error("with D on, the ports line must yield")
+	}
+
+	tt.setImageFull(false)
+	got = tt.detail.render(90)
+	if !strings.Contains(stripTags(got[1]), "9090") {
+		t.Errorf("with D off, line 2 = %q, want the ports back", got[1])
+	}
+	if strings.Contains(stripTags(got[0]), strings.Repeat("a", 64)) {
+		t.Error("with D off, the digest must be shortened again")
+	}
+}

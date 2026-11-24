@@ -49,6 +49,10 @@ type treeTab struct {
 	// so it survives a switch.
 	imageFull bool
 
+	// suffixOverride replaces the registry lookup in versionSuffixFor. Tests
+	// only: the cache answers from the network and cannot be scripted.
+	suffixOverride func(resolve.Service) string
+
 	per perCluster[treeState]
 	seq loadSeq // orders overlapping loads and polls (see loadSeq)
 	// shownFor is the cluster whose services the tree holds, nil while it
@@ -195,6 +199,9 @@ func (t *treeTab) restorePos() treePos {
 func (t *treeTab) placeholder(nodes ...*tview.TreeNode) {
 	t.remember()
 	t.shownFor = nil
+	// render resets the detail; this path replaces the tree without it, and
+	// tview fires no changed callback for a tree with nothing selectable.
+	t.detail.clear()
 	t.root.ClearChildren()
 	for _, n := range nodes {
 		t.root.AddChild(n)
@@ -286,14 +293,24 @@ func (t *treeTab) onSelect(node *tview.TreeNode) {
 	}
 }
 
-// remarkServices re-renders every service row in place: a background version
-// check landed, and only the "↑ 2.12.0" annotation changes.
-func (t *treeTab) remarkServices() { eachServiceNode(t.root, t.markService) }
+// remarkServices is what a finished background version check calls. The
+// "↑ 2.12.0" annotation lives in the detail block, whose renderer captured the
+// suffix when it was built, so the detail is rebuilt for the node under the
+// cursor. The service rows no longer carry the annotation: re-marking them is
+// text-identical today and kept only so a future row field fed by the registry
+// would not be forgotten here.
+func (t *treeTab) remarkServices() {
+	eachServiceNode(t.root, t.markService)
+	t.detail.setRender(t.detailFor(t.tree.GetCurrentNode()))
+}
 
 // versionSuffixFor is the "↑ 2.12.0" annotation for a service, or "". One
 // helper because the width calculation and the row rendering must agree: when
 // they disagreed, the suffix overflowed the cell it was measured out of.
 func (t *treeTab) versionSuffixFor(s resolve.Service) string {
+	if t.suffixOverride != nil {
+		return t.suffixOverride(s)
+	}
 	u := t.u
 	if u.regCache == nil {
 		return ""
