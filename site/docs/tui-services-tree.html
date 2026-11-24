@@ -108,7 +108,7 @@
         <p class="th">On this page</p>
         <ol>
           <li><a href="#tui-rows">Service rows</a></li>
-          <li><a href="#tui-image">Long image references</a></li>
+          <li><a href="#tui-image">The detail block</a></li>
           <li><a href="#tui-jobs">Jobs</a></li>
           <li><a href="#tui-health">Healthcheck colours</a></li>
           <li><a href="#tui-usage">Live CPU &amp; memory</a></li>
@@ -121,8 +121,10 @@
       <h2 id="tui-rows">Service rows</h2>
       <p>
         Every service is shown (even one scaled to zero), each row rendered like a
-        <code>docker service ls</code> line — name, mode, running/desired count, image
-        and published ports — and coloured by how it is actually doing: the
+        <code>docker service ls</code> line, cut down to what answers "which service is
+        running, and what is it using": name, mode, running/desired count and the resource
+        readings. The image and the published ports are not on the row; they are in the
+        <a href="#tui-image">detail block</a> under the tree. Each row is coloured by how it is actually doing: the
         running/desired count sets the base colour (aqua = all tasks up, orange =
         partial, red = down, grey = scaled to zero), and a failing
         <strong>healthcheck</strong> overrides it (see below). A <code>▸</code>/<code>▾</code>
@@ -133,17 +135,37 @@
         in the service inspect overlay; it clears once the update completes.
       </p>
 
-      <h2 id="tui-image">Long image references</h2>
+      <h2 id="tui-image">The detail block</h2>
       <p>
-        An image reference is the one cell nothing in the cluster keeps short — it is a
-        URL an operator writes, and <strong>one</strong> long one sets the column for every
-        row. So the cell stops at <strong>44 columns</strong>, which fits
-        <code>registry.example.com/group/app:v1.2.3</code> whole; past that the reference is
-        shortened and the cut is marked with <code>…</code>. What goes first is the part
-        that distinguishes least: the digest's hex (down to twelve characters, the length
-        an id is shown at everywhere else), then the namespace between the registry and the
-        repository, then the registry. <strong>The tag is never cut</strong> — it says which
-        version is running, and half a tag still looks like a whole one.
+        Under the tree sits a fixed block of <strong>two lines</strong> that follows the
+        cursor. On a service it shows the <strong>image</strong> (with the
+        <a href="#tui-latest">version annotation</a>, if there is one) and the
+        <strong>published ports</strong>. On a container leaf it shows the service's image
+        again, since a container runs its service's image, and names the
+        <strong>node</strong> it runs on and its short container id in place of the ports.
+        On a stack row, or with nothing selected, it stays blank. It is always two lines
+        tall, so the tree above does not jump as the cursor moves.
+      </p>
+      <p>
+        These fields are not on the row because the row used to carry eight of them, and
+        three — the service name, the image reference and the published ports — are
+        whatever the operator wrote and can be arbitrarily long. Measured on a real
+        cluster the worst row was about 166 columns, which pushed the CPU and memory
+        readings off the right edge and under the context sidebar. Capping the image column
+        only moved that threshold. The list answers one question, which service is running
+        and what it is using, and the image reference is not part of it. So the long
+        fields moved to a line where only the selected service pays for them.
+      </p>
+      <p>
+        <strong>The width the block is drawn at is the only limit.</strong> A reference
+        that fits is shown whole; one that does not is shortened and the cut is marked with
+        <code>…</code>. What goes first is the part that distinguishes least: the digest's
+        hex (down to twelve characters, the length an id is shown at everywhere else), then
+        the namespace between the registry and the repository, then the registry.
+        <strong>The tag is never cut</strong> — it says which version is running, and half
+        a tag still looks like a whole one. The full reference is always in the inspect
+        overlay's <a href="/docs/tui-services-inspect#tui-inspect">raw JSON</a>
+        (<kbd>i</kbd> then <kbd>3</kbd>).
       </p>
       <p>
         <strong><kbd>D</kbd> shows every reference whole instead</strong> — registry,

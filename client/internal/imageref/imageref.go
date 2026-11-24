@@ -111,13 +111,9 @@ func Domain(ref string) string {
 // budget for it.
 const Ellipsis = "…"
 
-// Elide shortens a reference to at most max columns, for a table whose column
-// width is shared by every row.
-//
-// Without a bound, one service pinned to
-// "registry.example.com/platform/team/backend/api-server:v2.14.3-rc1" sets the
-// image column for all of them, and everything to its right — ports, the
-// resource readings — is pushed off the edge of the view.
+// Elide shortens a reference to at most max columns, for a line of a known
+// width: the detail block under the service tree is drawn at whatever width the
+// terminal gives it, and a reference an operator wrote can be longer than that.
 //
 // What it drops, in this order: the digest's hex down to twelve characters
 // (the length an id is shown at everywhere else), then the namespace path
