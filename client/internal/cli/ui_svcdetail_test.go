@@ -105,8 +105,8 @@ func TestTheContainerDetailInheritsTheImageAndNamesItsNode(t *testing.T) {
 func TestTheContainerDetailDashesAServiceItCannotFind(t *testing.T) {
 	c := resolve.Candidate{Service: "gone", NodeName: "node-2", ContainerID: "3f9a2b7c1d4e"}
 	got := containerDetailLines(resolve.Service{}, "", c, 120, false)
-	if !strings.Contains(got[0], "-") {
-		t.Errorf("line 1 = %q, want a dash rather than a panic or a blank", got[0])
+	if v := strings.TrimPrefix(stripTags(got[0]), "image  "); v != "-" {
+		t.Errorf("line 1 value = %q, want exactly a dash rather than a panic or a blank", v)
 	}
 	if !strings.Contains(got[1], "node-2") {
 		t.Errorf("line 2 = %q, the node is known even when the service is not", got[1])
