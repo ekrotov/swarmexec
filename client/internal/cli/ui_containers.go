@@ -32,18 +32,26 @@ import (
 type treeTab struct {
 	u    *ui
 	tree *tview.TreeView
-	root *tview.TreeNode // synthetic, hidden: stacks or services hang under it
+	// detail is the two-line block under the tree; panel holds both and is
+	// what the tab shows. Focus goes to the tree inside it.
+	detail *svcDetail
+	panel  *tview.Flex
+	root   *tview.TreeNode // synthetic, hidden: stacks or services hang under it
 
 	// Nest services under their stack. A preference of the operator's, not a
 	// property of a cluster: it survives a switch. Only takes effect once a
 	// service carries a stack label (see anyStacked).
 	groupByStack bool
 
-	// imageFull shows image references whole instead of shortened to
-	// svcImageMax — the only way to read a digest in the list. Like
+	// imageFull shows image references whole instead of shortened to the
+	// detail block's width — the only way to read a digest. Like
 	// groupByStack it is the operator's preference, not a cluster's property,
 	// so it survives a switch.
 	imageFull bool
+
+	// suffixOverride replaces the registry lookup in versionSuffixFor. Tests
+	// only: the cache answers from the network and cannot be scripted.
+	suffixOverride func(resolve.Service) string
 
 	per perCluster[treeState]
 	seq loadSeq // orders overlapping loads and polls (see loadSeq)
@@ -108,6 +116,11 @@ func newTreeTab(u *ui) *treeTab {
 	t.tree.SetRoot(t.root).SetTopLevel(1) // hide the synthetic root; services are top-level
 	t.tree.SetSelectedFunc(t.onSelect)
 	t.tree.SetInputCapture(t.keys)
+	t.detail = newSvcDetail()
+	t.tree.SetChangedFunc(func(n *tview.TreeNode) { t.detail.setRender(t.detailFor(n)) })
+	t.panel = tview.NewFlex().SetDirection(tview.FlexRow).
+		AddItem(t.tree, 0, 1, true).
+		AddItem(t.detail, 2, 0, false)
 	u.ctree = t.tree
 	return t
 }
@@ -186,13 +199,16 @@ func (t *treeTab) restorePos() treePos {
 func (t *treeTab) placeholder(nodes ...*tview.TreeNode) {
 	t.remember()
 	t.shownFor = nil
+	// render resets the detail; this path replaces the tree without it, and
+	// tview fires no changed callback for a tree with nothing selectable.
+	t.detail.clear()
 	t.root.ClearChildren()
 	for _, n := range nodes {
 		t.root.AddChild(n)
 	}
 }
 
-func (t *treeTab) widget() tview.Primitive { return t.tree }
+func (t *treeTab) widget() tview.Primitive { return t.panel }
 func (t *treeTab) enter()                  {}
 
 func (t *treeTab) refresh() {
@@ -277,14 +293,24 @@ func (t *treeTab) onSelect(node *tview.TreeNode) {
 	}
 }
 
-// remarkServices re-renders every service row in place: a background version
-// check landed, and only the "↑ 2.12.0" annotation changes.
-func (t *treeTab) remarkServices() { eachServiceNode(t.root, t.markService) }
+// remarkServices is what a finished background version check calls. The
+// "↑ 2.12.0" annotation lives in the detail block, whose renderer captured the
+// suffix when it was built, so the detail is rebuilt for the node under the
+// cursor. The service rows no longer carry the annotation: re-marking them is
+// text-identical today and kept only so a future row field fed by the registry
+// would not be forgotten here.
+func (t *treeTab) remarkServices() {
+	eachServiceNode(t.root, t.markService)
+	t.detail.setRender(t.detailFor(t.tree.GetCurrentNode()))
+}
 
 // versionSuffixFor is the "↑ 2.12.0" annotation for a service, or "". One
 // helper because the width calculation and the row rendering must agree: when
 // they disagreed, the suffix overflowed the cell it was measured out of.
 func (t *treeTab) versionSuffixFor(s resolve.Service) string {
+	if t.suffixOverride != nil {
+		return t.suffixOverride(s)
+	}
 	u := t.u
 	if u.regCache == nil {
 		return ""
@@ -302,7 +328,7 @@ func (t *treeTab) markService(n *tview.TreeNode) {
 	}
 	svc := st.byName[ref.name]
 	health, usage := t.svcBadges(ref.name)
-	row := serviceRow(svc, st.cols, t.imageMax(), t.versionSuffixFor(svc), health, usage)
+	row := serviceRow(svc, st.cols, health, usage)
 	switch {
 	case len(n.GetChildren()) == 0:
 		n.SetText("  " + row)
@@ -355,6 +381,8 @@ func (t *treeTab) render() {
 	if n := cur.pick(t.root); n != nil {
 		t.tree.SetCurrentNode(n)
 	}
+	// A rebuild without a cursor move must not leave the old block standing.
+	t.detail.setRender(t.detailFor(t.tree.GetCurrentNode()))
 }
 
 // measure refreshes what the row markers read besides the tree itself: the
@@ -372,7 +400,7 @@ func (t *treeTab) measure(st *treeState) {
 	for _, s := range st.svcs {
 		st.byName[s.Name] = s
 	}
-	st.cols.growTo(serviceWidths(st.svcs, t.versionSuffixFor, t.imageMax()))
+	st.cols.growTo(serviceWidths(st.svcs))
 	t.growHealthColumn(st)
 }
 
@@ -395,21 +423,12 @@ func (t *treeTab) growHealthColumn(st *treeState) {
 }
 
 // serviceWidths is the widest cell of each service-row column over svcs.
-// suffix is the version annotation the image cell carries, imageMax the cap
-// the image cell is drawn at (see imageCell).
-func serviceWidths(svcs []resolve.Service, suffix func(resolve.Service) string, imageMax int) svcColumns {
+func serviceWidths(svcs []resolve.Service) svcColumns {
 	var w svcColumns
 	for _, s := range svcs {
 		w.name = max(w.name, len(dockerfmt.OrDash(s.Name)))
 		w.mode = max(w.mode, len(dockerfmt.OrDash(s.Mode)))
 		w.repl = max(w.repl, len(progressCount(s)))
-		// The image cell renders image+suffix (the "↑ 2.12.0" annotation), so the
-		// width has to measure both. Measuring only the image let the suffix
-		// overflow its cell and shove that row's ports sideways — and since the
-		// registry cache re-checks a failed lookup every minute, the suffix could
-		// appear and vanish on its own.
-		w.image = max(w.image, tview.TaggedStringWidth(imageCell(s.Image, suffix(s), imageMax)))
-		w.ports = max(w.ports, len(s.Ports))
 	}
 	return w
 }
@@ -551,7 +570,7 @@ func (t *treeTab) addStackNodes(svcs []resolve.Service, pos treePos, cur *treeCu
 func (t *treeTab) addService(st *treeState, parent *tview.TreeNode, row shownService, leaves leafColumns, pos treePos, cur *treeCursor) {
 	s := row.svc
 	svcHealth, svcUsage := t.svcBadges(s.Name)
-	svcNode := tview.NewTreeNode(serviceRow(s, st.cols, t.imageMax(), "", svcHealth, svcUsage)).
+	svcNode := tview.NewTreeNode(serviceRow(s, st.cols, svcHealth, svcUsage)).
 		SetColor(t.svcColor(s)).
 		SetReference(svcRef{name: s.Name}).
 		SetExpanded(pos.svcFolds[s.Name])
@@ -1255,23 +1274,8 @@ func (t *treeTab) toggleStackGroup() {
 	}
 }
 
-// imageMax is the cap the image cell is drawn at: svcImageMax normally, no cap
-// while image_full is on.
-func (t *treeTab) imageMax() int {
-	if t.imageFull {
-		return svcImageUncapped
-	}
-	return svcImageMax
-}
-
-// toggleImageFull switches the image cell between the capped column and the
-// whole reference — registry, namespace and the full digest.
-//
-// It resets the column widths rather than letting them grow, and for EVERY
-// cluster, not just the visible one: growTo never narrows, so without the
-// reset the column would keep the width of the longest full reference after
-// the key went off again, and a cluster switched away from would keep it too.
-// A keypress is exactly the explicit event resetCols exists for.
+// toggleImageFull switches the detail block between the shortened image
+// reference and the whole one — registry, namespace and the full digest.
 func (t *treeTab) toggleImageFull() {
 	t.setImageFull(!t.imageFull)
 	if t.imageFull {
@@ -1286,9 +1290,6 @@ func (t *treeTab) toggleImageFull() {
 // writes straight into the footer widget, which a test has no reason to build.
 func (t *treeTab) setImageFull(on bool) {
 	t.imageFull = on
-	for _, st := range t.per.m {
-		st.resetCols = true
-	}
 	t.render()
 }
 

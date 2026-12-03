@@ -40,17 +40,17 @@ func TestUpdateBadge(t *testing.T) {
 // A mid-update service row carries the badge; a settled one does not, and the
 // badge never disturbs the leading columns.
 func TestServiceRowUpdateBadge(t *testing.T) {
-	cols := svcColumns{name: 3, mode: 10, repl: 3, image: 5}
+	cols := svcColumns{name: 3, mode: 10, repl: 3}
 	base := resolve.Service{Name: "web", Mode: "replicated", Running: 2, Desired: 3, Image: "nginx"}
 
-	settled := serviceRow(base, cols, svcImageMax, "", "", "")
+	settled := serviceRow(base, cols, "", "")
 	if strings.Contains(settled, "updating") {
 		t.Errorf("settled row unexpectedly shows a badge: %q", settled)
 	}
 
 	updating := base
 	updating.UpdateState = "updating"
-	row := serviceRow(updating, cols, svcImageMax, "", "", "")
+	row := serviceRow(updating, cols, "", "")
 	if !strings.Contains(row, "⟳ updating") {
 		t.Errorf("updating row missing badge: %q", row)
 	}

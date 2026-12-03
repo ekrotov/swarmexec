@@ -116,27 +116,6 @@ func TestExplicitReloadResetsColumnWidths(t *testing.T) {
 	}
 }
 
-// The image cell renders image+suffix but used to be measured on the image
-// alone, so the suffix overflowed and pushed that row's ports sideways.
-func TestColumnWidthsAccountForTheVersionSuffix(t *testing.T) {
-	u := treeUI("cs", nil, nil)
-	tt, st := u.treeTab(), u.treeTab().st()
-	// No registry cache: the suffix is empty and the width is the image length.
-	st.svcs = []resolve.Service{{Name: "web", Mode: "replicated", Running: 1, Desired: 1, Image: "nginx:1.25"}}
-	tt.render()
-	if st.cols.image != len("nginx:1.25") {
-		t.Errorf("image width = %d, want %d", st.cols.image, len("nginx:1.25"))
-	}
-
-	// The row must fit inside the width the render computed, or the cell
-	// overflows and everything after it on that row moves.
-	web := st.svcs[0]
-	row := serviceRow(web, st.cols, svcImageMax, tt.versionSuffixFor(web), "", "")
-	if got := len(web.Image) + len(tt.versionSuffixFor(web)); got > st.cols.image {
-		t.Errorf("image cell overflows: content %d > width %d (row %q)", got, st.cols.image, row)
-	}
-}
-
 func TestColumnFloorsApplyToTheFirstFrame(t *testing.T) {
 	var c svcColumns
 	c.growTo(svcColumns{})

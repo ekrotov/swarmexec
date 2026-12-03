@@ -72,8 +72,8 @@ var keyActions = []keyAction{
 	{"logs", []string{"containers"}, 'L', func(k *keybinds) *rune { return &k.Logs }},
 	{"security_risks", []string{"containers"}, '!', func(k *keybinds) *rune { return &k.SecurityRisks }},
 	{"stack_group", []string{"containers"}, 's', func(k *keybinds) *rune { return &k.StackGroup }},
-	// Capital D = digests. The image cell stops at svcImageMax and marks the
-	// cut with an ellipsis; this shows the reference whole — registry,
+	// Capital D = digests. The detail block shortens a long image reference
+	// and marks the cut with an ellipsis; this shows the reference whole — registry,
 	// namespace and the full digest.
 	//
 	// NOT lowercase d, however well it would read: d was the delete key before

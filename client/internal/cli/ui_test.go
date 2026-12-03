@@ -80,32 +80,25 @@ func TestServiceColor(t *testing.T) {
 }
 
 func TestServiceRow(t *testing.T) {
-	cols := svcColumns{name: 6, mode: 10, repl: 3, image: 11}
+	cols := svcColumns{name: 6, mode: 10, repl: 3}
 	web := resolve.Service{Name: "web", Mode: "replicated", Running: 1, Desired: 3, Image: "nginx:1.27", Ports: "*:80->80/tcp"}
 	// Every row opens with the fixed security-marker slot (blank when clean).
 	blank := strings.Repeat(" ", securityBadgeWidth)
-	if got, want := serviceRow(web, cols, svcImageMax, "", "", ""), blank+"web     replicated  1/3  nginx:1.27   *:80->80/tcp"; got != want {
+	// The image and the ports are in the detail block, not the row.
+	if got, want := serviceRow(web, cols, "", ""), blank+"web     replicated  1/3"; got != want {
 		t.Errorf("serviceRow(web) = %q, want %q", got, want)
 	}
-	// The version/↑ annotation sits inside the image cell, right after the URI.
-	if got := serviceRow(web, cols, svcImageMax, " (1.4.0) ↑", "", ""); !strings.Contains(got, "nginx:1.27 (1.4.0) ↑") {
-		t.Errorf("serviceRow(web, suffix) = %q, want image+suffix adjacent", got)
-	}
-	// No ports → the padded image column must not leave a trailing space.
+	// Nothing follows the count, so the padded columns must not leave a
+	// trailing space.
 	db := resolve.Service{Name: "db", Mode: "global", Running: 2, Desired: 2, Image: "postgres:15"}
-	got := serviceRow(db, cols, svcImageMax, "", "", "")
+	got := serviceRow(db, cols, "", "")
 	if strings.HasSuffix(got, " ") {
 		t.Errorf("serviceRow(db) has trailing space: %q", got)
 	}
-	for _, want := range []string{"db", "global", "2/2", "postgres:15"} {
+	for _, want := range []string{"db", "global", "2/2"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("serviceRow(db) = %q, missing %q", got, want)
 		}
-	}
-	// Zero image width drops the image column entirely.
-	bare := serviceRow(resolve.Service{Name: "x", Mode: "replicated"}, svcColumns{name: 1, mode: 10, repl: 3}, svcImageMax, "", "", "")
-	if strings.Contains(bare, "-") {
-		t.Errorf("serviceRow with no image column should not render a dash: %q", bare)
 	}
 }
 
