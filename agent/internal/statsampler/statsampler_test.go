@@ -389,3 +389,36 @@ func TestStatsWorkerPanicIsRecovered(t *testing.T) {
 	c.refresh(context.Background())
 	c.refresh(context.Background())
 }
+
+// The name rides along with the reading. It is the only handle on a container
+// the manager API never saw — a CI job's container has no task and no service,
+// and an id says nothing about what is eating the node.
+func TestRefreshCarriesContainerName(t *testing.T) {
+	d := statsFake(0, 0)
+	d.containers = []container.Summary{{ID: "c1", Names: []string{"/runner-job-7"}}}
+	c := New(d, discardLog(), time.Hour)
+	c.refresh(context.Background())
+	got, _, _ := c.Get()
+	if got["c1"].Name != "runner-job-7" {
+		t.Errorf("name = %q, want the name without docker's leading slash", got["c1"].Name)
+	}
+}
+
+// Docker prefixes every name with a slash and can report none at all; neither
+// may reach the wire as a name a client would print.
+func TestContainerName(t *testing.T) {
+	for _, c := range []struct {
+		in   []string
+		want string
+	}{
+		{nil, ""},
+		{[]string{}, ""},
+		{[]string{"/web.1.xyz"}, "web.1.xyz"},
+		{[]string{"nolead"}, "nolead"},
+		{[]string{"/first", "/second"}, "first"},
+	} {
+		if got := containerName(c.in); got != c.want {
+			t.Errorf("containerName(%q) = %q, want %q", c.in, got, c.want)
+		}
+	}
+}

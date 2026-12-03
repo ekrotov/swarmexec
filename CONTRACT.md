@@ -137,6 +137,15 @@ whatever refresh cycle it already has.
   describing a ratio as "of its limit".
 - The agent MAY stop sampling while no client is asking, and MAY then report an
   empty `stats` list with `cpu_ready=false` until sampling resumes.
+- The agent samples **every running container on the node**, not only swarm
+  tasks: a `Stats` request with an empty `container_ids` asks for all of them,
+  and the reference client sends exactly that. A node's totals therefore
+  include containers the manager API has never heard of, and a client MUST NOT
+  present such a total as "the services on this node".
+- `name` is the container's name as docker reports it, without the leading
+  slash, and is the only handle on a container with no task and no service. It
+  is empty from an agent that predates the field; a client MUST fall back to
+  the container id and MUST NOT render a blank name.
 - `health` is the container's healthcheck verdict (`healthy` / `unhealthy` /
   `starting`), and is empty both when the container declares no healthcheck and
   when the agent could not determine one. A client MUST NOT read empty as

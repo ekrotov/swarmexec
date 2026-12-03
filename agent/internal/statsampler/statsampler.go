@@ -61,6 +61,7 @@ type Sample struct {
 	systemTotal uint64 // host-wide cpu time at the same instant
 	onlineCPUs  uint32
 
+	Name       string // container name without the leading slash, "" when unknown
 	Health     string // healthcheck verdict, "" when there is none
 	MemBytes   int64  // usage minus the page cache (see memoryUsage)
 	MemLimit   int64  // the container's own limit when MemIsOwn, else the frame's (node total)
@@ -260,9 +261,12 @@ func (c *Sampler) refresh(ctx context.Context) {
 	var wg sync.WaitGroup
 	for _, ct := range list {
 		id := ct.ID
-		// The list entry already carries the healthcheck verdict, so health costs
-		// nothing on top of the pass we are making anyway.
+		// The list entry already carries the healthcheck verdict and the name, so
+		// both cost nothing on top of the pass we are making anyway. The name is
+		// what lets a client speak about a container the manager never saw — a CI
+		// job's container has no swarm task and no service, only a name.
 		health := healthFromStatus(ct.Status)
+		name := containerName(ct.Names)
 		wg.Add(1)
 		sem <- struct{}{}
 		go func() {
@@ -273,7 +277,7 @@ func (c *Sampler) refresh(ctx context.Context) {
 			if !ok {
 				return
 			}
-			s.Health = health
+			s.Health, s.Name = health, name
 			lim := c.limitsFor(ctx, id)
 			s.CPULimit = lim.cpuCores
 			// The stats frame reports the node's total memory as the "limit" for a
@@ -419,4 +423,14 @@ func healthFromStatus(status string) string {
 	default:
 		return ""
 	}
+}
+
+// containerName is the primary name docker reports, without the leading slash
+// the API prefixes every name with. A container with no name at all keeps "",
+// and the client falls back to the id.
+func containerName(names []string) string {
+	if len(names) == 0 {
+		return ""
+	}
+	return strings.TrimPrefix(names[0], "/")
 }
