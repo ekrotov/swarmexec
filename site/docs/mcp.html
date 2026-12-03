@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>swarmexec mcp — let an AI assistant inspect your Docker Swarm</title>
-  <meta name="description" content="swarmexec mcp lets Claude Code and other MCP clients read status, logs and stack diffs of the Docker Swarm services you opt in by label — read-only apart from an opt-in single command, with labels hidden from the assistant.">
+  <meta name="description" content="Show an assistant the cluster without giving it the cluster: swarmexec mcp lets Claude Code and other MCP clients read status, logs and stack diffs of the Docker Swarm services you opt in by label, and nothing else.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="swarmexec">
   <meta property="og:title" content="swarmexec mcp — let an AI assistant inspect your Docker Swarm">
-  <meta property="og:description" content="swarmexec mcp lets Claude Code and other MCP clients read status, logs and stack diffs of the Docker Swarm services you opt in by label — read-only apart from an opt-in single command, with labels hidden from the assistant.">
+  <meta property="og:description" content="Show an assistant the cluster without giving it the cluster: swarmexec mcp lets Claude Code and other MCP clients read status, logs and stack diffs of the Docker Swarm services you opt in by label, and nothing else.">
   <meta property="og:url" content="https://swarmshell.dev/docs/mcp">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="swarmexec mcp — let an AI assistant inspect your Docker Swarm">
-  <meta name="twitter:description" content="swarmexec mcp lets Claude Code and other MCP clients read status, logs and stack diffs of the Docker Swarm services you opt in by label — read-only apart from an opt-in single command, with labels hidden from the assistant.">
+  <meta name="twitter:description" content="Show an assistant the cluster without giving it the cluster: swarmexec mcp lets Claude Code and other MCP clients read status, logs and stack diffs of the Docker Swarm services you opt in by label, and nothing else.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -31,7 +31,7 @@
       {
         "@type": "TechArticle",
         "headline": "swarmexec mcp — let an AI assistant inspect your Docker Swarm",
-        "description": "swarmexec mcp lets Claude Code and other MCP clients read status, logs and stack diffs of the Docker Swarm services you opt in by label — read-only apart from an opt-in single command, with labels hidden from the assistant.",
+        "description": "Show an assistant the cluster without giving it the cluster: swarmexec mcp lets Claude Code and other MCP clients read status, logs and stack diffs of the Docker Swarm services you opt in by label, and nothing else.",
         "url": "https://swarmshell.dev/docs/mcp",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -102,7 +102,48 @@
     <div class="card">
       <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › MCP server for AI assistants</p>
       <h1>MCP server for AI assistants<span class="cursor">_</span></h1>
-      <p class="tagline">Swarm access for an AI assistant, per service, by label — read-only except for an opt-in command.</p>
+      <p class="tagline">Show an assistant the cluster without giving it the cluster: per service, by label — read-only except for an opt-in command.</p>
+
+      <h2 id="why">Show an assistant the cluster without giving it the cluster</h2>
+      <p>
+        The usual way to let an agent near a Swarm is the Docker socket, and that is root
+        on every node: sight of every service and the ability to change any of them. There
+        is no setting between all and nothing, which is why the honest answer has mostly
+        been <em>don't</em>.
+      </p>
+      <p>
+        This server is that missing setting. Three properties make it one, and each is a
+        service label you can read back off the cluster:
+      </p>
+      <ul>
+        <li><strong>A service the assistant may see at all</strong> carries
+          <code>swarmexec.mcp.enable=true</code>. Everything else does not exist for it —
+          not hidden in the output, absent from it.</li>
+        <li><strong>Reading its logs</strong> takes a second label,
+          <code>swarmexec.mcp.logs</code>. Logs are where credentials and customer data
+          leak, so seeing a service is not the same as reading what it prints.</li>
+        <li><strong>Running one command in it</strong> takes a third,
+          <code>swarmexec.mcp.exec</code>. It is the single tool that can change anything,
+          and it is off until you say otherwise, per service.</li>
+      </ul>
+      <p>
+        A fourth property is not a grant but a consequence of how the gate is built: the
+        access labels themselves are <strong>never shown to the assistant</strong>. It
+        cannot read the gate to work out how the gate is configured, and a service it may
+        not see is indistinguishable from one that does not exist — the same
+        <em>no such service</em>, absent from every list, count and stack diff.
+      </p>
+      <p>
+        Two more things follow from the rest of swarmexec rather than from the server.
+        The <strong>live facts are measured on the nodes</strong>, through the same agents
+        the operator uses, rather than read off the scheduler's bookkeeping: health and
+        resource use come from the container itself, which is the difference between an
+        assistant reporting <em>3/3 running</em> and one that notices the replica failing
+        every health probe. And the assistant and the operator are served by
+        <strong>the same code</strong>: <code>stats</code> here and
+        <code>swarmexec stats</code> in a terminal are one implementation, so the two
+        cannot be told different things about the same container.
+      </p>
 
       <h2 id="mcp"><code>mcp</code> — let an AI assistant inspect the swarm</h2>
       <p>
