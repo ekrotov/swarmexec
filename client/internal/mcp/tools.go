@@ -573,9 +573,14 @@ func (s *Server) toolStats(ctx context.Context, in mcpOptServiceIn) (string, err
 	if err != nil {
 		return "", err
 	}
+	// Deliberately not the cli's --all. Visibility here is decided per SERVICE
+	// (v.has), and a container that belongs to none cannot be checked against
+	// that rule — showing it would hand the assistant exactly what the policy
+	// exists to withhold. The operator at a terminal has the node anyway; the
+	// tool does not.
 	rows, err := clusterread.GatherStats(ctx, c.r, ac, func(svc string) bool {
 		return v.has(svc) && (in.Service == "" || svc == in.Service)
-	}, clusterread.StatsPoll{ConnectTimeout: s.connectTimeout, Wait: s.statsWait, Interval: s.statsPoll})
+	}, false, clusterread.StatsPoll{ConnectTimeout: s.connectTimeout, Wait: s.statsWait, Interval: s.statsPoll})
 	if err != nil {
 		return "", err
 	}
