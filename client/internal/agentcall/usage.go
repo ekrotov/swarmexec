@@ -19,6 +19,17 @@ import (
 // ContainerUsage is one container's live resource use in the shape the views
 // need: absolute numbers to show, and a ratio to colour by.
 type ContainerUsage struct {
+	// Name is the container's own name, as the node knows it. It is the only
+	// handle on a container the manager API never saw — a CI job's container
+	// belongs to no service and has no task — and is empty when the agent
+	// predates the field, in which case a view falls back to the id.
+	Name string
+
+	// Node is the node whose agent reported this reading. The manager can say
+	// which node runs a TASK; for a container it never saw, the only source is
+	// the agent that answered.
+	Node string
+
 	// CPUPercent is docker's own number — the share of ONE cpu, so 250 means
 	// two and a half cores. CPUReady is false while the agent has only taken one
 	// reading (a percentage is a delta), which is not the same as 0%.
@@ -103,6 +114,7 @@ func (c *Client) Usage(ctx context.Context, nodes []resolve.Node, connectTimeout
 		}
 		for _, s := range r.resp.GetStats() {
 			u := UsageOf(s, r.resp)
+			u.Node = r.node
 			byContainer[s.GetContainerId()] = u
 			nu.CPUPercent += u.CPUPercent
 			nu.MemBytes += u.MemBytes
@@ -116,6 +128,7 @@ func (c *Client) Usage(ctx context.Context, nodes []resolve.Node, connectTimeout
 // ratio against the right denominator.
 func UsageOf(s *pb.ContainerStats, resp *pb.StatsResponse) ContainerUsage {
 	u := ContainerUsage{
+		Name:          s.GetName(),
 		CPUPercent:    s.GetCpuPercent(),
 		CPUReady:      resp.GetCpuReady(),
 		MemBytes:      s.GetMemoryBytes(),
