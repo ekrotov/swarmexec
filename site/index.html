@@ -520,7 +520,7 @@ Create anyway?</pre>
         <dt>cp &lt;src&gt; &lt;dst&gt;</dt><dd>files in, out, or between two containers on different nodes — through the Engine's archive endpoint, so the container needs no <code>tar</code> and distroless and scratch images work</dd>
         <dt>ps</dt><dd>every task and the node it runs on, from the manager alone</dd>
         <dt>status</dt><dd>one screenful: nodes, services and what is not converged</dd>
-        <dt>stats</dt><dd>live CPU and memory per container, measured on the node itself</dd>
+        <dt>stats</dt><dd>live CPU and memory per container, measured on the node itself; <code>--all</code> includes what runs outside swarm</dd>
         <dt>mcp</dt><dd>an MCP server: your AI assistant reads status, logs and stack diffs of the services you label</dd>
       </dl>
     </div>

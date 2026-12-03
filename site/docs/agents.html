@@ -243,13 +243,27 @@ swarmexec status --json | jq '.services[] | select(.replicas != "1/1")'</div>
         <code>unavailable</code> where the node's agent did not answer, each explained once
         on stderr. The same rows as the MCP tool <code>stats</code>.
       </p>
+      <p>
+        <code>--all</code> widens that to <strong>every running container on every
+        node</strong>, including the ones that belong to no service — a CI job's
+        container, anything started by hand. Those rows show <code>-</code> as the
+        service and the container's own name. This is not new measurement: an agent
+        always samples everything running on its node, so the node totals in the ui have
+        counted these containers all along; <code>--all</code> is what <em>names</em>
+        them, which is the difference between “this node is at 90%” and “the build
+        runner is at 90%”. It cannot be combined with service names — the two are
+        contradictory requests — and an agent older than this release reports no name,
+        so such a row falls back to the short container id.
+      </p>
       <div class="cmd">swarmexec stats
 swarmexec stats web api
+swarmexec stats --all
 swarmexec stats --json web</div>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
           <tr><td><code>--json</code></td><td><code>false</code></td><td>output JSON instead of the table (<code>status</code> and <code>stats</code>)</td></tr>
+          <tr><td><code>--all</code></td><td><code>false</code></td><td><code>stats</code>: also show containers that belong to no service; not combinable with service names</td></tr>
           <tr><td><code>--wait</code></td><td><code>12s</code></td><td><code>stats</code>: how long to wait for agents still warming up; <code>0</code> asks once</td></tr>
           <tr><td><code>--connect-timeout</code></td><td><code>10s</code></td><td>per-node connect timeout</td></tr>
         </tbody>

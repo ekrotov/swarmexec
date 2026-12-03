@@ -192,7 +192,7 @@ usual way (e.g. `DOCKER_HOST=ssh://manager` or `docker context use …`).
 swarmexec exec [flags] <service|service.slot|task-id|container-id> [-- <cmd> [args...]]
 swarmexec ps [service]
 swarmexec status [--json]                      # nodes, services, replicas, health
-swarmexec stats [service...] [--json]          # live CPU/memory per container
+swarmexec stats [service...] [--json] [--all]  # live CPU/memory per container (--all: also outside swarm)
 swarmexec node ls [--json]
 swarmexec node prune <node> [--categories …] [--yes]
 swarmexec node update <node> [--availability active|pause|drain] [--label-add k=v] [--label-rm k]
