@@ -651,6 +651,7 @@ func (t *nodesTab) detailHead(n clusterread.NodeInfo) string {
 	b.WriteString(nodeResourceSection(n))
 	use, known := u.nodeUse[n.Hostname]
 	b.WriteString(nodeUsageSection(n, use, known))
+	b.WriteString(outsideSwarmSection(n.Hostname, u.usage, u.treeTab().st().cands, known))
 	imgs, imgsKnown := ex.imgs[n.Hostname]
 	b.WriteString(imageSection(imgs, imgsKnown))
 	kv("volumes", ex.volumes(n.Hostname))
@@ -716,6 +717,51 @@ func nodeUsageSection(n clusterread.NodeInfo, use nodeUsage, known bool) string 
 	// the bar be read as the node's load average.
 	b.WriteString("    [gray]containers only — processes outside docker are not counted.[-]\n")
 	return b.String()
+}
+
+// outsideSwarmSection names the part of the measured load that belongs to no
+// service: CI jobs, anything started by hand. The bars above already counted
+// those containers — the agent samples everything running on the node — so
+// without this line a node can sit at 90% with every service on it idle and
+// nothing on screen explains the gap.
+//
+// It is a total, not a list. Which container specifically is `swarmexec stats
+// --all`, and repeating that here would be a second, smaller version of a
+// view that already exists.
+//
+// Empty when the candidates are not loaded: swarm and non-swarm are told apart
+// by whether a candidate claims the container id, so with no candidates every
+// container would read as a stranger. Saying nothing beats saying that.
+func outsideSwarmSection(host string, usage map[string]containerUsage, cands []resolve.Candidate, known bool) string {
+	if !known || len(cands) == 0 {
+		return ""
+	}
+	claimed := make(map[string]bool, len(cands))
+	for _, cd := range cands {
+		claimed[cd.ContainerID] = true
+	}
+	var n int
+	var cpu float64
+	var mem int64
+	for id, u := range usage {
+		if u.Node != host || claimed[id] {
+			continue
+		}
+		n++
+		cpu += u.CPUPercent
+		mem += u.MemBytes
+	}
+	if n == 0 {
+		return ""
+	}
+	// Worded to stand on its own: it is appended after the block's closing note,
+	// so "of which" would point past a sentence instead of at the bars.
+	// Cores spelled out here, unlike the rows above: those sit under a "cpu"
+	// label that carries the unit, this line has none. And FormatCPUCores
+	// returns "" at zero, which would leave a hole in the sentence when the
+	// samplers have memory but no CPU delta yet.
+	return fmt.Sprintf("    [gray]outside swarm (counted in the bars above):[-] %d container(s), %.2f cores, %s\n",
+		n, cpu/100, swarmops.FormatMemBytes(mem))
 }
 
 // openNodeImagePrune offers the two reclaim modes as two separate entries

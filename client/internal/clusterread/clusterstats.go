@@ -5,6 +5,7 @@ package clusterread
 
 import (
 	"context"
+	"sort"
 	"time"
 
 	"swarmexec/client/internal/agentcall"
@@ -62,7 +63,14 @@ type StatsPoll struct {
 
 // GatherStats reads the live usage of the containers of every service wanted
 // says yes to, asking only the nodes that run one of them.
-func GatherStats(ctx context.Context, r *resolve.Resolver, ac *agentcall.Client, wanted func(svc string) bool, p StatsPoll) ([]StatsRow, error) {
+//
+// all widens that to every running container on every node, including the ones
+// the manager API has never heard of — a CI job's container, anything started
+// by hand. The agents measure those anyway (the Stats call carries no id
+// filter), so this costs nothing but the round trips to nodes that run no
+// wanted service; what it buys is a name for the load a node total already
+// counted.
+func GatherStats(ctx context.Context, r *resolve.Resolver, ac *agentcall.Client, wanted func(svc string) bool, all bool, p StatsPoll) ([]StatsRow, error) {
 	cands, err := r.Candidates(ctx, "")
 	if err != nil {
 		return nil, err
@@ -71,18 +79,22 @@ func GatherStats(ctx context.Context, r *resolve.Resolver, ac *agentcall.Client,
 	if err != nil {
 		return nil, err
 	}
-	mine, ask := StatsTargets(cands, nodes, wanted)
+	mine, ask := StatsTargets(cands, nodes, wanted, all)
 	usage, answered, err := PollUsage(ctx, ac, ask, mine, p)
 	if err != nil {
 		return nil, err
 	}
-	return StatsRows(mine, usage, answered), nil
+	return StatsRows(mine, usage, answered, all), nil
 }
 
 // StatsTargets is the containers of the services wanted, and only the nodes
 // that run one of them: there is nothing to report from the others, and
 // asking them costs a round trip each.
-func StatsTargets(cands []resolve.Candidate, nodes []resolve.Node, wanted func(svc string) bool) (mine []resolve.Candidate, ask []resolve.Node) {
+//
+// all asks every node instead. A node running nothing but containers outside
+// swarm would otherwise never be asked, and that is precisely the node whose
+// load nothing else can explain.
+func StatsTargets(cands []resolve.Candidate, nodes []resolve.Node, wanted func(svc string) bool, all bool) (mine []resolve.Candidate, ask []resolve.Node) {
 	onNode := map[string]bool{}
 	for _, cd := range cands {
 		if wanted(cd.Service) {
@@ -91,7 +103,7 @@ func StatsTargets(cands []resolve.Candidate, nodes []resolve.Node, wanted func(s
 		}
 	}
 	for _, n := range nodes {
-		if onNode[n.ID] {
+		if all || onNode[n.ID] {
 			ask = append(ask, n)
 		}
 	}
@@ -141,7 +153,13 @@ func PollUsage(ctx context.Context, ac *agentcall.Client, ask []resolve.Node, mi
 
 // StatsRows is one row per container: its reading, or why there is none.
 // Never nil, so an empty answer encodes as [] rather than null.
-func StatsRows(mine []resolve.Candidate, usage map[string]agentcall.ContainerUsage, answered map[string]bool) []StatsRow {
+//
+// all appends the containers the agents reported that no candidate claims —
+// everything running outside swarm. Those rows carry no service and no slot;
+// their handle is the container's own name, which is why the name travels with
+// the reading. They are sorted by node and name so two runs of the same
+// command do not reorder them: usage is a map, and its iteration order is not.
+func StatsRows(mine []resolve.Candidate, usage map[string]agentcall.ContainerUsage, answered map[string]bool, all bool) []StatsRow {
 	rows := []StatsRow{}
 	for _, cd := range mine {
 		row := StatsRow{Service: cd.Service, Slot: cd.Slot, Node: dockerfmt.OrDash(cd.NodeName), Container: dockerfmt.ShortID(cd.ContainerID)}
@@ -159,7 +177,53 @@ func StatsRows(mine []resolve.Candidate, usage map[string]agentcall.ContainerUsa
 		}
 		rows = append(rows, row)
 	}
+	if all {
+		rows = append(rows, outsideSwarmRows(mine, usage)...)
+	}
 	return rows
+}
+
+// outsideSwarmRows is one row per reported container that no candidate claims.
+// A candidate's container id is the full one; usage is keyed the same way, so
+// the two compare directly.
+func outsideSwarmRows(mine []resolve.Candidate, usage map[string]agentcall.ContainerUsage) []StatsRow {
+	claimed := make(map[string]bool, len(mine))
+	for _, cd := range mine {
+		claimed[cd.ContainerID] = true
+	}
+	var out []StatsRow
+	for id, u := range usage {
+		if claimed[id] {
+			continue
+		}
+		// Without a name — an agent older than the field — the id is all there
+		// is. It still beats dropping the row: the node total already counts
+		// this container, and an unnamed row at least says how much of it is
+		// not swarm.
+		name := u.Name
+		if name == "" {
+			name = dockerfmt.ShortID(id)
+		}
+		row := StatsRow{
+			Service:   "-",
+			Node:      dockerfmt.OrDash(u.Node),
+			Container: name,
+			CPU:       FormatCPUUsage(u),
+			Memory:    FormatMemUsage(u),
+			Health:    u.Health,
+		}
+		if !u.CPUReady {
+			row.CPU, row.Note = StatsWarmingUp, StatsWarmingUpNote
+		}
+		out = append(out, row)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Node != out[j].Node {
+			return out[i].Node < out[j].Node
+		}
+		return out[i].Container < out[j].Container
+	})
+	return out
 }
 
 // NoAgentAnswered reports whether rows are a reading no agent contributed to:

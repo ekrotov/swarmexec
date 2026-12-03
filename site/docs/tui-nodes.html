@@ -173,6 +173,19 @@
         or too old gets no block at all rather than a row of zeros that would read as
         “idle”.
       </p>
+      <p>
+        <strong>Outside swarm.</strong> A node's agent samples every container running on
+        it, not only the swarm tasks — so the bars above already include a CI job's
+        container or anything started by hand. When such containers are present the block
+        closes with a line naming their share: <em>outside swarm (counted in the bars
+        above): 3 container(s), 2.10 cores, 4GiB</em>. Without it a node can sit at 90%
+        with every service on it idle and nothing on screen explaining the gap. It is a
+        total, not a list; <a href="/docs/agents#stats"><code>swarmexec stats --all</code></a>
+        names the individual containers. The line stays away when nothing outside swarm is
+        running, and also while the service tree has not been loaded — swarm and non-swarm
+        are told apart by the task list, and without it every container would read as a
+        stranger.
+      </p>
       <div class="note">
         <strong>Containers only.</strong> This counts the node's <strong>containers</strong>
         — the kernel, the docker daemon and anything running outside docker are

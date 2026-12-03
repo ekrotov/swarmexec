@@ -10,6 +10,7 @@ import (
 	"github.com/gdamore/tcell/v2"
 
 	"swarmexec/client/internal/clusterread"
+	"swarmexec/client/internal/resolve"
 )
 
 // T-18: the Nodes tab's CPU% and MEM% come from the usage pass the tree
@@ -81,5 +82,52 @@ func TestNodesTabShowsUsageColumns(t *testing.T) {
 	nt.yank(&b)
 	if !strings.Contains(b.String(), "CPU%\tMEM%") || !strings.Contains(b.String(), "\t25%\t25%\t") {
 		t.Errorf("y copy lacks the usage columns:\n%s", b.String())
+	}
+}
+
+// The node bars count every container the agent sampled, swarm or not. This
+// line is what names the part that is not swarm — the gap between "every
+// service here is idle" and "this node is at 90%".
+func TestOutsideSwarmSection(t *testing.T) {
+	cands := []resolve.Candidate{{Service: "web", NodeName: "n1", ContainerID: "swarm1"}}
+	usage := map[string]containerUsage{
+		"swarm1": {Node: "n1", CPUPercent: 50, MemBytes: 1 << 30},
+		"ci1":    {Node: "n1", CPUPercent: 150, MemBytes: 2 << 30, Name: "runner-job-7"},
+		"ci2":    {Node: "n1", CPUPercent: 50, MemBytes: 1 << 30, Name: "runner-job-8"},
+		"other":  {Node: "n2", CPUPercent: 900, MemBytes: 9 << 30, Name: "elsewhere"},
+	}
+	got := outsideSwarmSection("n1", usage, cands, true)
+	if !strings.Contains(got, "2 container(s)") {
+		t.Errorf("count missing: %q", got)
+	}
+	// 150+50 = 200 % of one cpu = two cores. The swarm container and the one on
+	// the other node must not be in it.
+	if !strings.Contains(got, "2.00 cores") {
+		t.Errorf("cpu = %q, want the two CI containers only (2.00 cores)", got)
+	}
+	if !strings.Contains(got, "3GiB") {
+		t.Errorf("memory = %q, want 3GiB", got)
+	}
+}
+
+// Without candidates nothing can be told apart, and every container would read
+// as a stranger. The line must stay away rather than lie.
+func TestOutsideSwarmSection_SilentWithoutCandidates(t *testing.T) {
+	usage := map[string]containerUsage{"c": {Node: "n1", CPUPercent: 100, MemBytes: 1 << 30}}
+	if got := outsideSwarmSection("n1", usage, nil, true); got != "" {
+		t.Errorf("no candidates = %q, want nothing", got)
+	}
+	if got := outsideSwarmSection("n1", usage, []resolve.Candidate{{ContainerID: "x"}}, false); got != "" {
+		t.Errorf("no agent answer = %q, want nothing", got)
+	}
+}
+
+// A node whose containers are all swarm tasks gets no line at all — an
+// "outside swarm: 0" would be noise on every healthy node.
+func TestOutsideSwarmSection_NothingOutside(t *testing.T) {
+	cands := []resolve.Candidate{{Service: "web", ContainerID: "c1"}}
+	usage := map[string]containerUsage{"c1": {Node: "n1", CPUPercent: 10, MemBytes: 1 << 20}}
+	if got := outsideSwarmSection("n1", usage, cands, true); got != "" {
+		t.Errorf("all swarm = %q, want nothing", got)
 	}
 }

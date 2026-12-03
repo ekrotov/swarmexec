@@ -99,16 +99,20 @@ still succeeds, with an empty `releases.json`.
 
 ## Deploy (Docker Swarm)
 
-Routing and TLS are handled by the shared Traefik on the external `gateway` network
-(same as the rest of the logle.io infra). On a manager:
+**The stack file does not live here.** It is `docker-stack.release.yml` in
+`infrastruktur/swar-exec-site`, rendered by that project's CI and deployed over
+SSH as the stack `swarm-exec-site`. A semver tag in this repo fires
+`deploy-site` (`.gitlab-ci.yml`), which triggers that pipeline with the version
+to roll out; nothing here deploys the site directly.
 
-```sh
-docker stack deploy -c site/deploy/site-stack.yml swarmexec-site
-```
+This repo used to carry `deploy/site-stack.yml` as a second, divergent copy —
+different stack name, different router names, hardening the live service never
+had. It deployed nothing and contradicted what was running, so it is gone.
+Change the deploy in `infrastruktur/swar-exec-site`.
 
-The stack uses `${SWARMEXEC_SITE_IMAGE}`, by default the registry's `:latest`.
-Point a DNS record for `swarmshell.dev` at the swarm ingress; Traefik
-requests the certificate via the `letsencrypt` resolver on first request.
+Routing and TLS: the shared Traefik on the external `gateway` network, with
+Caddy (`caddy-docker-proxy`) alongside it on the same network. A DNS record for
+`swarmshell.dev` points at the swarm ingress.
 
 ## Hardening
 
@@ -192,8 +196,6 @@ and busybox `wget` tries `::1` without falling back.
   removed pages.
 - `Dockerfile` — `nginx-unprivileged` (non-root); bakes `VERSION`, the sitemap
   date, `releases.json` and the docs search index (`/pagefind/`) in.
-- `deploy/site-stack.yml` — Swarm stack (Traefik labels, gateway net, non-root +
-  read-only + cap-drop).
 - `proposals/` — design drafts; not part of the image.
 
 The pages load Umami (self-hosted at `stats.cloud-surfers.net`) for page views

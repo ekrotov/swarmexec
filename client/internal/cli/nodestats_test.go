@@ -379,3 +379,18 @@ func TestNodeGroupAndAliases(t *testing.T) {
 		t.Errorf("security group: %q, %d commands", sec.Short, len(sec.Commands()))
 	}
 }
+
+// --all means every container on every node; naming services means a chosen
+// few. Letting one quietly win would make the output a guess about which was
+// meant, so the pair is refused as a usage error before anything is dialled.
+func TestStatsAllRejectsServiceNames(t *testing.T) {
+	g := cliCluster(t, nodeOpsSwarm(), &opsAgent{})
+	_, _, err := runCmd(t, newStatsCmd(g), "--wait", "0", "--all", "web")
+	if exitCode(err) != 2 || !strings.Contains(err.Error(), "cannot be combined with service names") {
+		t.Errorf("--all with a service name: %v (exit %d)", err, exitCode(err))
+	}
+	// Alone it is accepted — the guard must not also block the normal use.
+	if _, _, err := runCmd(t, newStatsCmd(g), "--wait", "0", "--all"); exitCode(err) == 2 {
+		t.Errorf("--all alone was refused: %v", err)
+	}
+}

@@ -70,6 +70,7 @@ func (c *clusterConn) agents() (*agentcall.Client, error) {
 
 type statsFlags struct {
 	json           bool
+	all            bool
 	connectTimeout time.Duration
 	wait           time.Duration
 }
@@ -87,9 +88,15 @@ func newStatsCmd(g *globalFlags) *cobra.Command {
 			"prints what it has: \"warming up\" for a container still without a reading,\n" +
 			"\"unavailable\" where the node's agent did not answer. Same data as the MCP\n" +
 			"tool stats. When no agent answered at all, stats exits 125 and prints no\n" +
-			"table: an empty reading is not a measurement.",
+			"table: an empty reading is not a measurement.\n\n" +
+			"--all adds every container that belongs to no service — CI jobs, anything\n" +
+			"started by hand. They show \"-\" as the service and their own name as the\n" +
+			"container. The node totals in the ui always counted them; this is what\n" +
+			"names them. An agent older than this release reports no name, and such a\n" +
+			"row falls back to the short id.",
 		Example: "  swarmexec stats\n" +
 			"  swarmexec stats web api\n" +
+			"  swarmexec stats --all\n" +
 			"  swarmexec stats --json web",
 		Args: cobra.ArbitraryArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -97,12 +104,18 @@ func newStatsCmd(g *globalFlags) *cobra.Command {
 		},
 	}
 	cmd.Flags().BoolVar(&f.json, "json", false, "output JSON instead of a table")
+	cmd.Flags().BoolVar(&f.all, "all", false, "also show containers that belong to no service")
 	cmd.Flags().DurationVar(&f.connectTimeout, "connect-timeout", 10*time.Second, "per-node connect timeout")
 	cmd.Flags().DurationVar(&f.wait, "wait", clusterread.StatsWaitDefault, "how long to wait for agents still warming up (0: ask once)")
 	return cmd
 }
 
 func runStats(cmd *cobra.Command, g *globalFlags, f *statsFlags, args []string) error {
+	// Naming services and asking for everything are contradictory requests, and
+	// silently letting one win would make the output a guess about which.
+	if f.all && len(args) > 0 {
+		return &cliError{code: exitUsage, err: errors.New("--all shows every container on every node; it cannot be combined with service names")}
+	}
 	c, err := connectCluster(cmd, g)
 	if err != nil {
 		return err
@@ -120,7 +133,7 @@ func runStats(cmd *cobra.Command, g *globalFlags, f *statsFlags, args []string) 
 	for _, a := range args {
 		wanted[a] = true
 	}
-	rows, err := clusterread.GatherStats(c.ctx, c.r, ac, func(svc string) bool { return len(wanted) == 0 || wanted[svc] },
+	rows, err := clusterread.GatherStats(c.ctx, c.r, ac, func(svc string) bool { return len(wanted) == 0 || wanted[svc] }, f.all,
 		clusterread.StatsPoll{ConnectTimeout: f.connectTimeout, Wait: f.wait, Interval: clusterread.StatsPollDefault})
 	if err != nil {
 		return &cliError{code: exitTransport, err: err}

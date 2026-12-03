@@ -848,13 +848,16 @@ swarmexec stack [command]</div>
       <div class="cmd">swarmexec stats [service...] [flags]</div>
       <p>One reading of every running container of the named services (all services when none is named): CPU, memory against its limit, and health. The agents measure on the nodes; the manager API only knows what was reserved.</p>
       <p>An agent samples only while someone asks, so a first reading can take a few seconds — stats waits up to --wait for CPU (a delta of two samples) and then prints what it has: &#34;warming up&#34; for a container still without a reading, &#34;unavailable&#34; where the node&#39;s agent did not answer. Same data as the MCP tool stats. When no agent answered at all, stats exits 125 and prints no table: an empty reading is not a measurement.</p>
+      <p>--all adds every container that belongs to no service — CI jobs, anything started by hand. They show &#34;-&#34; as the service and their own name as the container. The node totals in the ui always counted them; this is what names them. An agent older than this release reports no name, and such a row falls back to the short id.</p>
       <p class="climeta">Examples</p>
       <div class="cmd">swarmexec stats
 swarmexec stats web api
+swarmexec stats --all
 swarmexec stats --json web</div>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
+          <tr><td><code>--all</code></td><td><code>false</code></td><td>also show containers that belong to no service</td></tr>
           <tr><td><code>--connect-timeout duration</code></td><td><code>10s</code></td><td>per-node connect timeout</td></tr>
           <tr><td><code>--json</code></td><td><code>false</code></td><td>output JSON instead of a table</td></tr>
           <tr><td><code>--wait duration</code></td><td><code>12s</code></td><td>how long to wait for agents still warming up (0: ask once)</td></tr>

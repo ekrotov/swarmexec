@@ -365,6 +365,14 @@ message ContainerStats {
   // it: a swarm task reads "running" while its container fails every probe, so
   // health is only knowable on the node itself.
   string health = 7;
+
+  // name is the container's name as docker reports it, without the leading
+  // slash. It travels with the reading so a client can name a container the
+  // manager API has never heard of: the sampler measures everything running on
+  // the node, swarm task or not, and a bare id says nothing about a CI job or a
+  // hand-started container. Empty from agents that predate the field — a client
+  // MUST fall back to the id rather than render a blank name.
+  string name = 8;
 }
 
 message ListImagesRequest {}

@@ -59,6 +59,7 @@ func (s *Server) Stats(ctx context.Context, req *pb.StatsRequest) (*pb.StatsResp
 func statsProto(id string, s statsampler.Sample, nodeMem int64) *pb.ContainerStats {
 	out := &pb.ContainerStats{
 		ContainerId:   id,
+		Name:          s.Name,
 		MemoryBytes:   s.MemBytes,
 		CpuLimitCores: s.CPULimit,
 		MemoryLimited: s.MemIsOwn,
