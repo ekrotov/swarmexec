@@ -165,8 +165,8 @@ func TestServiceRow_VersionMarkerIsCapped(t *testing.T) {
 	base := serviceRow(resolve.Service{Name: "web"}, svcColumns{name: 3}, "", "", "")
 	long := "[green]↑ " + strings.Repeat("v", 200) + "[-]"
 	got := serviceRow(resolve.Service{Name: "web"}, svcColumns{name: 3}, "", "", strings.Replace(long, "[green]", "", 1))
-	if extra := tview.TaggedStringWidth(got) - tview.TaggedStringWidth(base); extra > 2+versionMarkerWidth {
-		t.Errorf("marker added %d columns, want at most %d", extra, 2+versionMarkerWidth)
+	if extra := tview.TaggedStringWidth(got) - tview.TaggedStringWidth(base); extra != 2+versionMarkerWidth {
+		t.Errorf("marker added %d columns, want exactly %d", extra, 2+versionMarkerWidth)
 	}
 	if !strings.Contains(got, imageref.Ellipsis) {
 		t.Errorf("row = %q, want a cut marker to end in the ellipsis", got)

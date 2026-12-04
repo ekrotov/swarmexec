@@ -49,9 +49,12 @@ type treeTab struct {
 	// so it survives a switch.
 	imageFull bool
 
-	// suffixOverride replaces the registry lookup in versionSuffixFor. Tests
-	// only: the cache answers from the network and cannot be scripted.
-	suffixOverride func(resolve.Service) string
+	// suffixOverride replaces the registry lookup in versionMarkerFor and
+	// versionSuffixFor. Tests only: the cache answers from the network and
+	// cannot be scripted. It returns the two values separately because it
+	// stands in for two helpers that read one status (swarmops.UpdateMarker and
+	// swarmops.VersionSuffix), not for one string that two readers cut up.
+	suffixOverride func(resolve.Service) (marker, suffix string)
 
 	per perCluster[treeState]
 	seq loadSeq // orders overlapping loads and polls (see loadSeq)
@@ -310,7 +313,8 @@ func (t *treeTab) remarkServices() {
 // uses versionMarkerFor instead.
 func (t *treeTab) versionSuffixFor(s resolve.Service) string {
 	if t.suffixOverride != nil {
-		return t.suffixOverride(s)
+		_, suffix := t.suffixOverride(s)
+		return suffix
 	}
 	u := t.u
 	if u.regCache == nil {
@@ -319,16 +323,11 @@ func (t *treeTab) versionSuffixFor(s resolve.Service) string {
 	return swarmops.VersionSuffix(u.regCache.Status(u.ctx, s.ImageRef))
 }
 
-// versionMarkerFor is the row's marker: only "↑ 2.12.0", or "". It honours
-// suffixOverride by cutting the arrow part out of the override text, so the
-// test seam drives both helpers.
+// versionMarkerFor is the row's marker: only "↑ 2.12.0", or "".
 func (t *treeTab) versionMarkerFor(s resolve.Service) string {
 	if t.suffixOverride != nil {
-		suffix := t.suffixOverride(s)
-		if i := strings.Index(suffix, "↑"); i >= 0 {
-			return suffix[i:]
-		}
-		return ""
+		marker, _ := t.suffixOverride(s)
+		return marker
 	}
 	u := t.u
 	if u.regCache == nil {

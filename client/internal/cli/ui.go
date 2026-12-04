@@ -993,9 +993,10 @@ func serviceRow(s resolve.Service, c svcColumns, health, usage, version string) 
 const versionMarkerWidth = 18
 
 // versionMarker is the row's trailing version annotation: two spaces of
-// separation, then the text capped to versionMarkerWidth columns. Width is
-// measured with tview's tag-aware width, not len(), as the text may carry
-// colour tags or wide runes. Empty in, empty out.
+// separation, then the text capped to versionMarkerWidth columns. The input is
+// plain text ("↑ 2.12.0", from swarmops.UpdateMarker), never colour-tagged, so
+// cutting it by rune with clampWidth cannot split a tag; tview's width is used
+// only because the arrow is not one byte. Empty in, empty out.
 func versionMarker(version string) string {
 	version = strings.TrimSpace(version)
 	if version == "" {

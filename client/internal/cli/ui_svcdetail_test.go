@@ -13,6 +13,7 @@ import (
 
 	"swarmexec/client/internal/imageref"
 	"swarmexec/client/internal/resolve"
+	"swarmexec/client/internal/swarmops"
 	"swarmexec/internal/dockerfmt"
 )
 
@@ -279,7 +280,7 @@ func TestARegistryResultRefreshesTheDetail(t *testing.T) {
 	}, nil)
 	tt := u.treeTab()
 	suffix := ""
-	tt.suffixOverride = func(resolve.Service) string { return suffix }
+	tt.suffixOverride = func(resolve.Service) (string, string) { return "", suffix }
 	tt.render()
 	tt.tree.SetCurrentNode(svcNodeNamed(t, tt, "web"))
 	tt.detail.setRender(tt.detailFor(tt.tree.GetCurrentNode()))
@@ -332,10 +333,30 @@ func TestRowMarkerOmitsTheCurrentVersion(t *testing.T) {
 		{Name: "web", Mode: "replicated", Running: 1, Desired: 1, Image: "nginx:1.27"},
 	}, nil)
 	tt := u.treeTab()
-	tt.suffixOverride = func(resolve.Service) string { return " (3.9.0) ↑ 3.10.1" }
+	tt.suffixOverride = func(resolve.Service) (string, string) { return "↑ 3.10.1", " (3.9.0) ↑ 3.10.1" }
 	tt.render()
 	row := stripTags(svcNodeNamed(t, tt, "web").GetText())
 	if !strings.Contains(row, "↑ 3.10.1") || strings.Contains(row, "3.9.0") {
 		t.Errorf("row = %q, want the arrow and 3.10.1 without the parenthesised current version", row)
+	}
+}
+
+// Without an override the marker comes from the registry cache. A nil cache
+// and a ref the cache does not check (no :latest, no version tag) both leave
+// the row bare. Seeding a newer status needs unexported swarmops state; see
+// the fix report for why no test-only constructor was added.
+func TestRowMarkerWithoutOverrideIsEmptyWhenNothingIsKnown(t *testing.T) {
+	u := treeUI("cs", []resolve.Service{
+		{Name: "web", Mode: "replicated", Running: 1, Desired: 1, Image: "nginx"},
+	}, nil)
+	tt := u.treeTab()
+	svc := resolve.Service{Name: "web", ImageRef: "nginx"}
+	u.regCache = nil
+	if got := tt.versionMarkerFor(svc); got != "" {
+		t.Errorf("nil cache: marker = %q, want empty", got)
+	}
+	u.regCache = swarmops.NewRegistryCache(nil)
+	if got := tt.versionMarkerFor(svc); got != "" {
+		t.Errorf("unchecked ref: marker = %q, want empty", got)
 	}
 }
