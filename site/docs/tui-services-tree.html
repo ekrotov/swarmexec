@@ -143,8 +143,11 @@
         delta, see <a href="#tui-usage">below</a>). The colour is what marks an alarm:
         nothing below 70%, orange from 70%, red from 90%. The container leaves under a
         service show the same two cells, drawn by the same code, and the leaves line up with
-        each other. They do <strong>not</strong> line up with the columns of the service row
-        they hang under.
+        each other: everything in front of the readings is a measured column, the
+        port-forward annotation and the health marker included, so a leaf that turns
+        <span class="tc-amber">◌&nbsp;starting</span> or carries an open forward does not
+        push its own numbers out of line with its siblings'. They do <strong>not</strong>
+        line up with the columns of the service row they hang under.
       </p>
       <p>
         <strong>An available newer image version is a marker at the end of the row</strong>,

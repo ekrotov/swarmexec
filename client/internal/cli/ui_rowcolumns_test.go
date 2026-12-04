@@ -11,6 +11,7 @@ import (
 	"github.com/rivo/tview"
 
 	"swarmexec/client/internal/clusterread"
+	"swarmexec/client/internal/portfwd"
 	"swarmexec/client/internal/resolve"
 )
 
@@ -149,5 +150,51 @@ func TestLeafLabels_UptimeIsAColumn(t *testing.T) {
 		if oa, ob := offsetOf(a+badge, badge), offsetOf(b+badge, badge); oa != ob {
 			t.Errorf("slot=%v: badge starts at %d and %d", withSlot, oa, ob)
 		}
+	}
+}
+
+// The uptime was padded, but the two things drawn between it and the readings
+// were not: the port-forward annotation and the health marker. A leaf that is
+// "◌ starting", "✖ unhealthy" or has a forward open put its cpu and mem cells
+// 12-13 columns right of its siblings' — during a rolling update, which is
+// exactly when an operator expands a service to read them.
+func TestLeafRows_TheMarkersAreColumnsToo(t *testing.T) {
+	cands := []resolve.Candidate{
+		{ContainerID: "aaaaaaaaaaaa1", NodeName: "n1", Slot: 1, Uptime: 3 * 24 * time.Hour},
+		{ContainerID: "bbbbbbbbbbbb2", NodeName: "n1", Slot: 2, Uptime: 17*time.Hour + 4*time.Minute},
+		{ContainerID: "cccccccccccc3", NodeName: "n1", Slot: 3, Uptime: time.Hour},
+	}
+	fwd := forwardMarker([]portfwd.Entry{{State: portfwd.StateActive, LocalAddr: "127.0.0.1:9090", Remote: 8080}})
+	marks := []struct{ fwd, health string }{
+		{"", ""},
+		{"", containerHealthBadge(clusterread.HealthUnhealthy)},
+		{fwd, containerHealthBadge(clusterread.HealthStarting)},
+	}
+	w := leafColumnsOf(cands)
+	for _, m := range marks {
+		w.growMarkers(m.fwd, m.health)
+	}
+
+	u := containerUsage{CPUReady: true, CPURatio: 0.5}
+	badge := usageBadge(u)
+	want := -1
+	for i, m := range marks {
+		row := w.row(w.label(cands[i]), m.fwd, m.health, u)
+		at := offsetOf(row, badge)
+		if at < 0 {
+			t.Fatalf("row %q carries no usage cells", row)
+		}
+		if want < 0 {
+			want = at
+			continue
+		}
+		if at != want {
+			t.Errorf("the readings start at column %d on a row with %q%q and at %d on the plain row:\n%q", at, m.fwd, m.health, want, row)
+		}
+	}
+	// And a cluster with neither marker pays nothing for the two columns.
+	plain := leafColumnsOf(cands)
+	if got, bare := plain.row(plain.label(cands[0]), "", "", u), plain.label(cands[0])+badge; got != bare {
+		t.Errorf("row with no markers = %q, want exactly the label and the cells %q", got, bare)
 	}
 }

@@ -237,7 +237,7 @@ func TestRenderRevealsTheSelectedContainer(t *testing.T) {
 		t.Error("the service holding the cursor must be unfolded and marked so")
 	}
 	if base := tt.st().leafBase["bbb222"]; !strings.Contains(base, "node-b") {
-		t.Errorf("leafBase = %q, want the badge-free row", base)
+		t.Errorf("leafBase = %q, want the marker-free label", base)
 	}
 }
 
@@ -290,13 +290,71 @@ func TestRemarkUsageKeepsTheTree(t *testing.T) {
 
 	u.usage = map[string]containerUsage{"aaa111": {Health: clusterread.HealthUnhealthy}}
 	tt.remarkUsage()
-	if got := leaf.GetText(); got != tt.st().leafBase["aaa111"]+containerHealthBadge(clusterread.HealthUnhealthy)+usageBadge(containerUsage{}) {
-		t.Errorf("re-marked leaf = %q", got)
+	st := tt.st()
+	want := st.leafCols.row(st.leafBase["aaa111"], "", containerHealthBadge(clusterread.HealthUnhealthy), containerUsage{Health: clusterread.HealthUnhealthy})
+	if got := leaf.GetText(); got != want {
+		t.Errorf("re-marked leaf = %q, want the row renderer's %q", got, want)
 	}
 	if !web.IsExpanded() || tt.root.GetChildren()[0] != web {
 		t.Error("re-marking rebuilt or refolded the tree")
 	}
 	if !strings.Contains(web.GetText(), "unhealthy") {
 		t.Errorf("service row %q should carry its container's health", web.GetText())
+	}
+}
+
+// The leaves under one service line up with each other — the claim the docs
+// make — and they only do so if the tree measures the markers, not just the
+// renderer. One container unhealthy, one with a forward open, one plain: all
+// three must put their readings in the same column, before and after a
+// re-marking that widens a column.
+func TestRenderLeavesLineUpThroughTheMarkers(t *testing.T) {
+	cands := []resolve.Candidate{
+		{Service: "shop_web", ContainerID: "aaa111", NodeName: "node-a", Slot: 1},
+		{Service: "shop_web", ContainerID: "bbb222", NodeName: "node-b", Slot: 2},
+		{Service: "shop_web", ContainerID: "ccc333", NodeName: "node-c", Slot: 3},
+	}
+	u := treeUI("a", svcList("shop_web"), cands)
+	u.usage = map[string]containerUsage{
+		"aaa111": {CPUReady: true, CPURatio: 0.1, MemBytes: 1, MemRatio: 0.1},
+		"bbb222": {CPUReady: true, CPURatio: 0.2, MemBytes: 1, MemRatio: 0.2, Health: clusterread.HealthUnhealthy},
+		"ccc333": {CPUReady: true, CPURatio: 0.3, MemBytes: 1, MemRatio: 0.3},
+	}
+	u.forwards.Add("a", cands[2], 9090, 8080, func() {})
+	tt := u.treeTab()
+	tt.groupByStack = false
+	tt.render()
+
+	readingsAt := func(t *testing.T, when string) int {
+		t.Helper()
+		leaves := tt.root.GetChildren()[0].GetChildren()
+		if len(leaves) != len(cands) {
+			t.Fatalf("%s: %d leaves, want %d", when, len(leaves), len(cands))
+		}
+		at := -1
+		for _, leaf := range leaves {
+			row := leaf.GetText()
+			col := offsetOf(row, cpuGlyph)
+			if col < 0 {
+				t.Fatalf("%s: leaf %q carries no reading", when, row)
+			}
+			if at < 0 {
+				at = col
+				continue
+			}
+			if col != at {
+				t.Errorf("%s: the readings start at column %d here and %d on a sibling:\n%q", when, col, at, row)
+			}
+		}
+		return at
+	}
+	before := readingsAt(t, "after render")
+
+	// A second container turns unhealthy between measurements: the column has
+	// to grow for every leaf at once, not for the one that changed.
+	u.usage["ccc333"] = containerUsage{CPUReady: true, CPURatio: 0.3, MemBytes: 1, MemRatio: 0.3, Health: clusterread.HealthStarting}
+	tt.remarkUsage()
+	if after := readingsAt(t, "after remarkUsage"); after < before {
+		t.Errorf("the readings moved left to column %d from %d", after, before)
 	}
 }

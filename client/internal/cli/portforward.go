@@ -125,14 +125,20 @@ func runForwarder(ctx context.Context, ac *agentcall.Client, ep resolve.Endpoint
 	})
 }
 
-// annotateForwards appends the forward markers for a container to its tree row.
-func annotateForwards(label string, fws []portfwd.Entry) string {
+// forwardMarker is the forward annotation for a container's tree row: its
+// separator and one marker per open forward, or nothing at all.
+//
+// It returns the marker rather than a label with the marker appended, because
+// the row pads it into a measured column (leafColumns.fwd) — a marker of
+// whatever length the forwards happen to have would move the usage cells behind
+// it from leaf to leaf, and a column that moves per row is not a column.
+func forwardMarker(fws []portfwd.Entry) string {
 	if len(fws) == 0 {
-		return label
+		return ""
 	}
 	parts := make([]string, 0, len(fws))
 	for i := range fws {
 		parts = append(parts, fws[i].Label())
 	}
-	return label + "  " + strings.Join(parts, " ")
+	return "  " + strings.Join(parts, " ")
 }
