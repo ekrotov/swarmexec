@@ -451,19 +451,25 @@ func serviceWidths(svcs []resolve.Service) svcColumns {
 	return w
 }
 
-// leafColumns are the widths of a container row's node and slot cells,
+// leafColumns are the widths of a container row's node, slot and uptime cells,
 // measured over every container so the rows line up regardless of node-name
-// length or whether a task carries a slot.
-type leafColumns struct{ node, slot int }
+// length, whether a task carries a slot, or how long a container has run
+// ("3d0h" against "17h4m"). The uptime is the last cell of the label, so an
+// unpadded one moved the usage cells that follow it from leaf to leaf.
+type leafColumns struct{ node, slot, up int }
 
 func leafColumnsOf(cands []resolve.Candidate) leafColumns {
 	var w leafColumns
 	for _, c := range cands {
 		w.node = max(w.node, len(dockerfmt.OrDash(c.NodeName)))
 		w.slot = max(w.slot, len(slotText(c)))
+		w.up = max(w.up, len(uptimeText(c)))
 	}
 	return w
 }
+
+// uptimeText is a container's uptime cell.
+func uptimeText(c resolve.Candidate) string { return "up " + uptime(c.Uptime) }
 
 // slotText is a task's slot cell, empty for a global service's task.
 func slotText(c resolve.Candidate) string {
@@ -477,9 +483,9 @@ func slotText(c resolve.Candidate) string {
 // when some task has a slot.
 func (w leafColumns) label(c resolve.Candidate) string {
 	if w.slot > 0 {
-		return fmt.Sprintf("%-12s  %-*s  %-*s  up %s", dockerfmt.ShortID(c.ContainerID), w.node, dockerfmt.OrDash(c.NodeName), w.slot, slotText(c), uptime(c.Uptime))
+		return fmt.Sprintf("%-12s  %-*s  %-*s  %-*s", dockerfmt.ShortID(c.ContainerID), w.node, dockerfmt.OrDash(c.NodeName), w.slot, slotText(c), w.up, uptimeText(c))
 	}
-	return fmt.Sprintf("%-12s  %-*s  up %s", dockerfmt.ShortID(c.ContainerID), w.node, dockerfmt.OrDash(c.NodeName), uptime(c.Uptime))
+	return fmt.Sprintf("%-12s  %-*s  %-*s", dockerfmt.ShortID(c.ContainerID), w.node, dockerfmt.OrDash(c.NodeName), w.up, uptimeText(c))
 }
 
 // shownService is a service row the "/" filter keeps, with the containers to

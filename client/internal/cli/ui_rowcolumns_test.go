@@ -6,6 +6,7 @@ package cli
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/rivo/tview"
 
@@ -123,5 +124,30 @@ func TestOneLongImageNoLongerWidensTheList(t *testing.T) {
 	beside := serviceRow(short, serviceWidths([]resolve.Service{short, long}), "", "", "")
 	if alone != beside {
 		t.Errorf("a long image elsewhere changed this row:\n alone: %q\nbeside: %q", alone, beside)
+	}
+}
+
+// The uptime is the last field of a leaf label and used to be unpadded, so
+// every leaf's usage cells started at a different column. "3d" and "17h 4m"
+// are different widths and the cells behind them moved with them.
+func TestLeafLabels_UptimeIsAColumn(t *testing.T) {
+	for _, withSlot := range []bool{false, true} {
+		slot := 0
+		if withSlot {
+			slot = 2
+		}
+		cands := []resolve.Candidate{
+			{ContainerID: "aaaaaaaaaaaa1", NodeName: "n1", Slot: slot, Uptime: 3 * 24 * time.Hour},
+			{ContainerID: "bbbbbbbbbbbb2", NodeName: "n1", Slot: slot, Uptime: 17*time.Hour + 4*time.Minute},
+		}
+		w := leafColumnsOf(cands)
+		a, b := w.label(cands[0]), w.label(cands[1])
+		if wa, wb := tview.TaggedStringWidth(a), tview.TaggedStringWidth(b); wa != wb {
+			t.Errorf("slot=%v: labels are %d and %d wide, so the badge after them moves:\n%q\n%q", withSlot, wa, wb, a, b)
+		}
+		badge := usageBadge(containerUsage{CPUReady: true, CPURatio: 0.5})
+		if oa, ob := offsetOf(a+badge, badge), offsetOf(b+badge, badge); oa != ob {
+			t.Errorf("slot=%v: badge starts at %d and %d", withSlot, oa, ob)
+		}
 	}
 }
