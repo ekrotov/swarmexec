@@ -364,6 +364,35 @@
         forwards open at once (<a href="/docs/tui-tabs#tui-forwards">Forwards tab</a>).
       </p>
 
+      <h3 id="vs-mcp">Letting an AI assistant near the swarm</h3>
+      <p>
+        swarmexec is not alone here any more. <a href="https://github.com/swarmpit/mcp">Swarmpit
+        ships an MCP server</a> whose tools are all <code>list_</code> and <code>get_</code>, with
+        secrets and configs redacted; there are several community MCP servers for
+        <a href="https://github.com/portainer/portainer-mcp">Portainer</a>, one of them offering
+        a read-only mode, and a third-party one for Komodo. If you already run one of those
+        platforms, its server is the shorter path.
+      </p>
+      <p>
+        What differs is <strong>the unit the permission is attached to</strong>. Those servers
+        expose the platform: whatever the Swarmpit or Portainer instance can see, the assistant
+        can see, and read-only is a property of the whole server. swarmexec attaches it to the
+        service. A service is visible only with <code>swarmexec.mcp.enable=true</code> on it,
+        its logs only with <code>swarmexec.mcp.logs</code>, and a single command in it only with
+        <code>swarmexec.mcp.exec</code> — three separate decisions, each one a label you can read
+        back off the cluster, each made per service rather than once for the connection. That is
+        the difference between showing an assistant the cluster and giving it the cluster.
+      </p>
+      <p>
+        Two consequences of the rest of the tool come with it: the live facts — health and
+        resource use — are measured on the nodes by the same agents the operator uses, not read
+        off the scheduler's bookkeeping, and
+        the assistant and the operator run the same code underneath — so the two cannot be told
+        different things about the same container. There is also nothing to deploy for it beyond
+        the agents: the server is the same binary on stdin/stdout, with no web application and no
+        API token. See <a href="/docs/mcp">the MCP docs</a>.
+      </p>
+
       <h3 id="vs-d4s-swarmcli">The close relatives: d4s and swarmcli</h3>
       <p>
         Two Go TUIs for Swarm are close in spirit. <a href="https://github.com/jr-k/d4s">d4s</a>
