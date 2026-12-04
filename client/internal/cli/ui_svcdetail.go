@@ -29,10 +29,14 @@ const detailLabelWidth = 7
 // cluster and a realistic detail (a stack of three services with replicas,
 // usage readings, a health marker and an update marker; the image reference
 // "registry.logle.io/internal-tools/cloud-prices-idealo/admin:c0996582" with
-// the annotation " (2.11.1) ↑ 2.12.0", 85 columns in all). How to redo it is
-// in the task-4 report: draw t.tree onto a 300-column simulation screen and
-// take the widest row, then walk serviceDetailLines' width and note where its
-// output changes.
+// the annotation " (2.11.1) ↑ 2.12.0", 85 columns in all).
+//
+// To re-derive the 101: draw that tree onto a simulation screen far wider than
+// it needs (300 columns, so nothing is clipped) and take the width of the
+// widest row it draws. To re-derive the 41: call serviceDetailLines on that
+// reference at falling widths and note the last width whose output still
+// carries the final path element and the tag whole — one column less and
+// imageref.Elide starts eating the tag.
 const (
 	// detailContentLines is the height of the block under the tree: the image
 	// line and the ports (or node) line. The narrow layout is exactly these
@@ -116,7 +120,7 @@ const (
 // split at the column limit and its continuation takes line 2, indented under
 // the value and without a label, in place of the ports. The height stays two
 // lines, which is why "uncapped" is not on offer: a digest-pinned reference is
-// about 120 columns and no terminal shows that on one line, but two lines hold
+// about 120 columns and a narrow terminal has no line that long, but two hold
 // about 2*(width-detailLabelWidth) columns. Beyond that the second line ends
 // in a marked cut, as everywhere else. A value that fits on line 1 leaves
 // line 2 alone.

@@ -343,8 +343,7 @@ func TestRowMarkerOmitsTheCurrentVersion(t *testing.T) {
 
 // Without an override the marker comes from the registry cache. A nil cache
 // and a ref the cache does not check (no :latest, no version tag) both leave
-// the row bare. Seeding a newer status needs unexported swarmops state; see
-// the fix report for why no test-only constructor was added.
+// the row bare. Seeding a newer status needs unexported swarmops state.
 func TestRowMarkerWithoutOverrideIsEmptyWhenNothingIsKnown(t *testing.T) {
 	u := treeUI("cs", []resolve.Service{
 		{Name: "web", Mode: "replicated", Running: 1, Desired: 1, Image: "nginx"},
