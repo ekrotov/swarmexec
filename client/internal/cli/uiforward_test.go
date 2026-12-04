@@ -30,20 +30,23 @@ func TestPortConflictNamesTheClusterAndService(t *testing.T) {
 }
 
 // The tree row carries one marker per forward on that container. The markers
-// themselves are portfwd's (Entry.Label); joining them onto a row is this
-// package's, and an empty list must leave the row exactly as it was.
-func TestAnnotateForwards(t *testing.T) {
-	base := "abc123  node-1  up 3h"
-	if got := annotateForwards(base, nil); got != base {
-		t.Errorf("no forwards should leave the label untouched, got %q", got)
+// themselves are portfwd's (Entry.Label); joining them into the row's forward
+// column is this package's, and an empty list must contribute nothing at all —
+// the column is zero wide on a cluster with no forward open.
+func TestForwardMarker(t *testing.T) {
+	if got := forwardMarker(nil); got != "" {
+		t.Errorf("no forwards should give no marker, got %q", got)
 	}
 
 	active := portfwd.Entry{State: portfwd.StateActive, LocalAddr: "127.0.0.1:9090", Remote: 8080}
 	starting := portfwd.Entry{State: portfwd.StateStarting, Local: 6000, Remote: 5432}
 	failed := portfwd.Entry{State: portfwd.StateFailed, Local: 7070, Remote: 443}
 
-	got := annotateForwards(base, []portfwd.Entry{active, starting, failed})
-	for _, want := range []string{base, "9090→8080", "…→5432", "✗→443"} {
+	got := forwardMarker([]portfwd.Entry{active, starting, failed})
+	if !strings.HasPrefix(got, "  ") {
+		t.Errorf("marker %q must carry its own separator", got)
+	}
+	for _, want := range []string{"9090→8080", "…→5432", "✗→443"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("annotation %q missing %q", got, want)
 		}

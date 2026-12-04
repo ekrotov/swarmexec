@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/gdamore/tcell/v2"
+	"github.com/rivo/tview"
 
 	"swarmexec/client/internal/agentcall"
 	"swarmexec/client/internal/clusterread"
@@ -69,8 +70,9 @@ func TestUsageIgnoresUnreadyCPU(t *testing.T) {
 	if got := clusterread.FormatCPUUsage(u); got != "…" {
 		t.Errorf("cpu display = %q, want a placeholder rather than a number", got)
 	}
-	if strings.Contains(usageBadge(u), cpuGlyph) {
-		t.Error("an unmeasured cpu must not produce a cpu badge")
+	// The cell stays, as a dash: an unmeasured cpu is not a 0%.
+	if got := usageBadge(u); !strings.Contains(got, cpuGlyph+"  –") || strings.Contains(got, cpuGlyph+" 0%") {
+		t.Errorf("an unmeasured cpu must render as a dash, got %q", got)
 	}
 }
 
@@ -90,19 +92,21 @@ func TestLevelThresholds(t *testing.T) {
 	}
 }
 
-// The badge is a signal, so it must be absent on a healthy row and must name
-// the resource that is actually hot.
+// The badge always carries both numbers; colour, from the warn threshold up,
+// is what names the resource that is actually hot.
 func TestUsageBadge(t *testing.T) {
-	if got := usageBadge(containerUsage{CPUReady: true, CPURatio: 0.4, MemRatio: 0.5}); got != "" {
-		t.Errorf("a healthy container should carry no badge, got %q", got)
+	healthy := usageBadge(containerUsage{CPUReady: true, CPURatio: 0.4, MemRatio: 0.5})
+	if !strings.Contains(healthy, "cpu 40%") || !strings.Contains(healthy, "mem 50%") ||
+		strings.Contains(healthy, "red") || strings.Contains(healthy, "orange") {
+		t.Errorf("a healthy container should carry both numbers, uncoloured, got %q", healthy)
 	}
 
 	hotCPU := usageBadge(containerUsage{CPUReady: true, CPURatio: 0.95, MemRatio: 0.1})
 	if !strings.Contains(hotCPU, cpuGlyph) || !strings.Contains(hotCPU, "red") {
 		t.Errorf("cpu at 95%% should badge red: %q", hotCPU)
 	}
-	if strings.Contains(hotCPU, memGlyph) {
-		t.Errorf("memory is fine and must not be badged: %q", hotCPU)
+	if !strings.Contains(hotCPU, "mem 10%") || strings.Contains(hotCPU, "orange") {
+		t.Errorf("memory is fine: its number shows, uncoloured: %q", hotCPU)
 	}
 
 	warmMem := usageBadge(containerUsage{CPUReady: true, CPURatio: 0.1, MemRatio: 0.75})
@@ -435,4 +439,96 @@ func worst(a, b usageLevel) usageLevel {
 		return b
 	}
 	return a
+}
+
+func TestUsageCell_AlwaysFilled(t *testing.T) {
+	if got := usageCell(true, 0.52, cpuGlyph); got != "cpu 52%" {
+		t.Errorf("below threshold = %q, want the bare number", got)
+	}
+	got := usageCell(false, 0, cpuGlyph)
+	if !strings.Contains(got, "–") || strings.Contains(got, "0%") {
+		t.Errorf("unmeasured = %q, want a dash and no percentage", got)
+	}
+	if !strings.Contains(usageCell(true, 0.75, cpuGlyph), "orange") {
+		t.Error("0.75 lost its warn colour")
+	}
+	if !strings.Contains(usageCell(true, 0.95, cpuGlyph), "red") {
+		t.Error("0.95 lost its crit colour")
+	}
+}
+
+func TestUsageBadge_NeverEmpty(t *testing.T) {
+	got := usageBadge(containerUsage{})
+	if tview.TaggedStringWidth(got) == 0 {
+		t.Fatalf("an unmeasured container rendered nothing: %q", got)
+	}
+	for _, want := range []string{cpuGlyph, memGlyph, "–"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("badge %q is missing %q", got, want)
+		}
+	}
+}
+
+// Review Focus 1: a measured zero and an unmeasured cell must differ.
+func TestUsageBadge_ZeroIsNotUnmeasured(t *testing.T) {
+	zero := usageBadge(containerUsage{CPUReady: true, CPURatio: 0, MemBytes: 1, MemRatio: 0})
+	none := usageBadge(containerUsage{})
+	if zero == none {
+		t.Errorf("a measured 0%% renders the same as no reading: %q", zero)
+	}
+	if !strings.Contains(zero, "cpu 0%") {
+		t.Errorf("a measured zero lost its number: %q", zero)
+	}
+}
+
+// The leaves share the renderer with the service rows on purpose: the same
+// number rendered two ways in two places is the defect this avoids.
+func TestLeafRowsUseTheSameUsageRenderer(t *testing.T) {
+	u := containerUsage{CPUReady: true, CPURatio: 0.52, MemRatio: 0.88}
+	if usageBadge(u) == "" {
+		t.Fatal("a measured leaf rendered nothing")
+	}
+	if tview.TaggedStringWidth(usageBadge(u)) != tview.TaggedStringWidth(usageBadge(containerUsage{})) {
+		t.Error("a measured and an unmeasured badge differ in width; the columns will not line up")
+	}
+}
+
+// Review Focus 2: CPU and memory can peak on different replicas. Folding them
+// onto one "worst replica" would name a replica that is worst at nothing.
+func TestServiceUsage_SeparateWorstPerResource(t *testing.T) {
+	cands := []resolve.Candidate{
+		{Service: "web", Slot: 1, NodeName: "a", ContainerID: "c1"},
+		{Service: "web", Slot: 2, NodeName: "b", ContainerID: "c2"},
+		{Service: "web", Slot: 3, NodeName: "c", ContainerID: "c3"},
+	}
+	usage := map[string]containerUsage{
+		"c1": {CPUReady: true, CPURatio: 0.90, CPULimitCores: 4, MemRatio: 0.10},
+		"c2": {CPUReady: true, CPURatio: 0.10, MemRatio: 0.95},
+	}
+	got, ok := serviceUsage(usage, cands, "web")
+	if !ok {
+		t.Fatal("a measured service reported nothing")
+	}
+	if got.WorstCPU == nil || got.WorstCPU.Slot != 1 {
+		t.Errorf("worst cpu = %+v, want slot 1", got.WorstCPU)
+	}
+	if got.WorstMem == nil || got.WorstMem.Slot != 2 {
+		t.Errorf("worst mem = %+v, want slot 2", got.WorstMem)
+	}
+	if got.CPULimitCores != 4 {
+		t.Errorf("cpu limit = %v, want 4 (from the worst cpu replica)", got.CPULimitCores)
+	}
+	// Review Focus 5: c3 was never measured and that has to be visible.
+	if got.Measured != 2 || got.Total != 3 {
+		t.Errorf("coverage = %d/%d, want 2/3", got.Measured, got.Total)
+	}
+}
+
+func TestServiceUsage_UnmeasuredResourceHasNoWorst(t *testing.T) {
+	cands := []resolve.Candidate{{Service: "web", Slot: 1, ContainerID: "c1"}}
+	usage := map[string]containerUsage{"c1": {MemRatio: 0.5}} // CPUReady false
+	got, _ := serviceUsage(usage, cands, "web")
+	if got.WorstCPU != nil {
+		t.Errorf("worst cpu = %+v, want nil while cpu is unmeasured", got.WorstCPU)
+	}
 }

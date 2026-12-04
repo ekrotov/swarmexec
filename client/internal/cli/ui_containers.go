@@ -32,10 +32,12 @@ import (
 type treeTab struct {
 	u    *ui
 	tree *tview.TreeView
-	// detail is the two-line block under the tree; panel holds both and is
-	// what the tab shows. Focus goes to the tree inside it.
+	// detail is the framed detail block for the row under the cursor; panel
+	// holds it and the tree and decides, from the width the tab is given,
+	// whether it hangs under the tree or beside it. Focus goes to the tree
+	// inside it, in either layout.
 	detail *svcDetail
-	panel  *tview.Flex
+	panel  *treePanel
 	root   *tview.TreeNode // synthetic, hidden: stacks or services hang under it
 
 	// Nest services under their stack. A preference of the operator's, not a
@@ -49,9 +51,12 @@ type treeTab struct {
 	// so it survives a switch.
 	imageFull bool
 
-	// suffixOverride replaces the registry lookup in versionSuffixFor. Tests
-	// only: the cache answers from the network and cannot be scripted.
-	suffixOverride func(resolve.Service) string
+	// suffixOverride replaces the registry lookup in versionMarkerFor and
+	// versionSuffixFor. Tests only: the cache answers from the network and
+	// cannot be scripted. It returns the two values separately because it
+	// stands in for two helpers that read one status (swarmops.UpdateMarker and
+	// swarmops.VersionSuffix), not for one string that two readers cut up.
+	suffixOverride func(resolve.Service) (marker, suffix string)
 
 	per perCluster[treeState]
 	seq loadSeq // orders overlapping loads and polls (see loadSeq)
@@ -95,9 +100,12 @@ type treeState struct {
 	// removed, a stack being deployed. The background poll must never set it,
 	// or the widths follow every transient service again.
 	resetCols bool
-	// leafBase is each container row without its usage badge, so new readings
-	// re-mark a row in place (remarkUsage).
+	// leafBase is each container row's label — its fixed cells, without the
+	// markers and the usage cells — so new readings re-mark a row in place
+	// (remarkUsage) instead of trying to cut the old markers back off.
+	// leafCols holds the widths those markers and cells are padded to.
 	leafBase map[string]string
+	leafCols leafColumns
 
 	// filter is the "/" query; empty shows everything. A candidate matches when
 	// it is a substring of its service, container id or node (case-insensitive).
@@ -118,9 +126,7 @@ func newTreeTab(u *ui) *treeTab {
 	t.tree.SetInputCapture(t.keys)
 	t.detail = newSvcDetail()
 	t.tree.SetChangedFunc(func(n *tview.TreeNode) { t.detail.setRender(t.detailFor(n)) })
-	t.panel = tview.NewFlex().SetDirection(tview.FlexRow).
-		AddItem(t.tree, 0, 1, true).
-		AddItem(t.detail, 2, 0, false)
+	t.panel = newTreePanel(t.tree, t.detail)
 	u.ctree = t.tree
 	return t
 }
@@ -294,28 +300,43 @@ func (t *treeTab) onSelect(node *tview.TreeNode) {
 }
 
 // remarkServices is what a finished background version check calls. The
-// "↑ 2.12.0" annotation lives in the detail block, whose renderer captured the
-// suffix when it was built, so the detail is rebuilt for the node under the
-// cursor. The service rows no longer carry the annotation: re-marking them is
-// text-identical today and kept only so a future row field fed by the registry
-// would not be forgotten here.
+// "↑ 2.12.0" annotation appears twice: as the marker at the end of every
+// service row, and in the detail block, whose renderer captured the suffix when
+// it was built. So every row is re-marked (markService asks versionSuffixFor
+// again, and the registry has answered by now), and the detail is rebuilt for
+// the node under the cursor.
 func (t *treeTab) remarkServices() {
 	eachServiceNode(t.root, t.markService)
 	t.detail.setRender(t.detailFor(t.tree.GetCurrentNode()))
 }
 
-// versionSuffixFor is the "↑ 2.12.0" annotation for a service, or "". One
-// helper because the width calculation and the row rendering must agree: when
-// they disagreed, the suffix overflowed the cell it was measured out of.
+// versionSuffixFor is the full annotation for a service, " (2.11.1) ↑ 2.12.0",
+// or "". It serves the detail block, where it follows the image reference and
+// so can say what the tag resolved to. The service row has no reference, so it
+// uses versionMarkerFor instead.
 func (t *treeTab) versionSuffixFor(s resolve.Service) string {
 	if t.suffixOverride != nil {
-		return t.suffixOverride(s)
+		_, suffix := t.suffixOverride(s)
+		return suffix
 	}
 	u := t.u
 	if u.regCache == nil {
 		return ""
 	}
 	return swarmops.VersionSuffix(u.regCache.Status(u.ctx, s.ImageRef))
+}
+
+// versionMarkerFor is the row's marker: only "↑ 2.12.0", or "".
+func (t *treeTab) versionMarkerFor(s resolve.Service) string {
+	if t.suffixOverride != nil {
+		marker, _ := t.suffixOverride(s)
+		return marker
+	}
+	u := t.u
+	if u.regCache == nil {
+		return ""
+	}
+	return swarmops.UpdateMarker(u.regCache.Status(u.ctx, s.ImageRef))
 }
 
 // markService (re)renders a service row in place: the fold marker, the
@@ -328,7 +349,7 @@ func (t *treeTab) markService(n *tview.TreeNode) {
 	}
 	svc := st.byName[ref.name]
 	health, usage := t.svcBadges(ref.name)
-	row := serviceRow(svc, st.cols, health, usage)
+	row := serviceRow(svc, st.cols, health, usage, t.versionMarkerFor(svc))
 	switch {
 	case len(n.GetChildren()) == 0:
 		n.SetText("  " + row)
@@ -350,7 +371,8 @@ func (t *treeTab) render() {
 	t.measure(st)
 	// Rebuilt with the tree, so a container that has gone leaves no entry behind.
 	st.leafBase = make(map[string]string, len(st.cands))
-	leaves := leafColumnsOf(st.cands)
+	st.leafCols = leafColumnsOf(st.cands)
+	t.growLeafMarkers(st)
 
 	var cur treeCursor
 	// Group by stack unless the operator turned it off, and only when at least
@@ -366,7 +388,7 @@ func (t *treeTab) render() {
 		if n, ok := stacks[stackNameOf(row.svc)]; ok {
 			parent = n
 		}
-		t.addService(st, parent, row, leaves, pos, &cur)
+		t.addService(st, parent, row, pos, &cur)
 	}
 	if grouped {
 		t.pruneStacks()
@@ -422,6 +444,37 @@ func (t *treeTab) growHealthColumn(st *treeState) {
 	st.cols.growTo(svcColumns{health: w})
 }
 
+// growLeafMarkers is growHealthColumn for the container rows: it widens the
+// forward and health columns to fit the markers the current forwards and
+// readings produce.
+//
+// Separate from leafColumnsOf for the same reason growHealthColumn is separate
+// from serviceWidths — neither marker is a property of the container's spec.
+// Both land after the tree is built and change between refreshes, hence also
+// the call from remarkUsage: a container that turns unhealthy, or gains a
+// forward, between measurements still has to be able to claim its column. It
+// only ever grows between rebuilds, so a marker that goes away does not pull
+// the readings left under the operator's eyes mid-refresh; the next render
+// measures from scratch.
+func (t *treeTab) growLeafMarkers(st *treeState) {
+	for _, c := range st.cands {
+		st.leafCols.growMarkers(t.leafForwards(c), containerHealthBadge(t.u.usage[c.ContainerID].Health))
+	}
+}
+
+// leafForwards is the forward annotation of one container on the visible
+// cluster.
+func (t *treeTab) leafForwards(c resolve.Candidate) string {
+	return forwardMarker(t.u.forwards.ForContainer(t.u.activeCtx, c.ContainerID))
+}
+
+// leafText assembles a container row from its cached label and what is
+// currently known about it.
+func (t *treeTab) leafText(st *treeState, c resolve.Candidate) string {
+	u := t.u.usage[c.ContainerID]
+	return st.leafCols.row(st.leafBase[c.ContainerID], t.leafForwards(c), containerHealthBadge(u.Health), u)
+}
+
 // serviceWidths is the widest cell of each service-row column over svcs.
 func serviceWidths(svcs []resolve.Service) svcColumns {
 	var w svcColumns
@@ -433,19 +486,58 @@ func serviceWidths(svcs []resolve.Service) svcColumns {
 	return w
 }
 
-// leafColumns are the widths of a container row's node and slot cells,
-// measured over every container so the rows line up regardless of node-name
-// length or whether a task carries a slot.
-type leafColumns struct{ node, slot int }
+// leafColumns are the widths of everything a container row carries in front of
+// its usage cells: the node, slot and uptime cells of the label, then the port-
+// forward annotation and the health marker. All of them are measured over every
+// container so the readings at the end of the row line up down the screen,
+// whatever the node names are, whether a task carries a slot, how long a
+// container has run ("3d0h" against "17h4m"), whether a forward is open on it
+// and whether its healthcheck is failing.
+//
+// The two marker columns are the same answer serviceRow gives for the service
+// row's health marker, and for the same reason: appended at whatever length
+// they happen to have, "◌ starting" or "✖ unhealthy" put a leaf's cpu and mem
+// cells 13 columns right of its siblings' — during a rolling update, which is
+// exactly when an operator expands a service to read them.
+//
+// node, slot and up come from the candidates alone; fwd and health are readings
+// that land after the tree is built and change between refreshes, so they are
+// grown separately (growMarkers, from treeTab.growLeafMarkers) rather than
+// measured here. Both are zero wide while the cluster shows neither, which is
+// the usual case, and then the row is exactly what it was.
+type leafColumns struct{ node, slot, up, fwd, health int }
 
 func leafColumnsOf(cands []resolve.Candidate) leafColumns {
 	var w leafColumns
 	for _, c := range cands {
 		w.node = max(w.node, len(dockerfmt.OrDash(c.NodeName)))
 		w.slot = max(w.slot, len(slotText(c)))
+		w.up = max(w.up, len(uptimeText(c)))
 	}
 	return w
 }
+
+// growMarkers widens the forward and health columns to fit one leaf's markers.
+func (w *leafColumns) growMarkers(fwd, health string) {
+	w.fwd = max(w.fwd, tview.TaggedStringWidth(fwd))
+	w.health = max(w.health, tview.TaggedStringWidth(health))
+}
+
+// row is a container row as it is drawn: the label, the two marker columns
+// padded to their measured width, then the usage cells. It is the one place
+// the parts are put together — the tree builds rows here and remarkUsage
+// rebuilds them here, so a re-marked row cannot be assembled differently from
+// the one it replaces.
+//
+// label is passed in rather than built from c because the tree caches it
+// (treeState.leafBase): the label is fixed for the life of a row while the
+// markers and the readings behind them are not.
+func (w leafColumns) row(label, fwd, health string, u containerUsage) string {
+	return label + pad(fwd, w.fwd) + pad(health, w.health) + usageBadge(u)
+}
+
+// uptimeText is a container's uptime cell.
+func uptimeText(c resolve.Candidate) string { return "up " + uptime(c.Uptime) }
 
 // slotText is a task's slot cell, empty for a global service's task.
 func slotText(c resolve.Candidate) string {
@@ -459,9 +551,9 @@ func slotText(c resolve.Candidate) string {
 // when some task has a slot.
 func (w leafColumns) label(c resolve.Candidate) string {
 	if w.slot > 0 {
-		return fmt.Sprintf("%-12s  %-*s  %-*s  up %s", dockerfmt.ShortID(c.ContainerID), w.node, dockerfmt.OrDash(c.NodeName), w.slot, slotText(c), uptime(c.Uptime))
+		return fmt.Sprintf("%-12s  %-*s  %-*s  %-*s", dockerfmt.ShortID(c.ContainerID), w.node, dockerfmt.OrDash(c.NodeName), w.slot, slotText(c), w.up, uptimeText(c))
 	}
-	return fmt.Sprintf("%-12s  %-*s  up %s", dockerfmt.ShortID(c.ContainerID), w.node, dockerfmt.OrDash(c.NodeName), uptime(c.Uptime))
+	return fmt.Sprintf("%-12s  %-*s  %-*s", dockerfmt.ShortID(c.ContainerID), w.node, dockerfmt.OrDash(c.NodeName), w.up, uptimeText(c))
 }
 
 // shownService is a service row the "/" filter keeps, with the containers to
@@ -567,10 +659,10 @@ func (t *treeTab) addStackNodes(svcs []resolve.Service, pos treePos, cur *treeCu
 // addService hangs one service row and its container leaves under parent.
 // Services start collapsed (spec); one the operator expanded stays open, and
 // so does the one holding the container the cursor stood on.
-func (t *treeTab) addService(st *treeState, parent *tview.TreeNode, row shownService, leaves leafColumns, pos treePos, cur *treeCursor) {
+func (t *treeTab) addService(st *treeState, parent *tview.TreeNode, row shownService, pos treePos, cur *treeCursor) {
 	s := row.svc
-	svcHealth, svcUsage := t.svcBadges(s.Name)
-	svcNode := tview.NewTreeNode(serviceRow(s, st.cols, svcHealth, svcUsage)).
+	health, usage := t.svcBadges(s.Name)
+	svcNode := tview.NewTreeNode(serviceRow(s, st.cols, health, usage, t.versionMarkerFor(s))).
 		SetColor(t.svcColor(s)).
 		SetReference(svcRef{name: s.Name}).
 		SetExpanded(pos.svcFolds[s.Name])
@@ -582,13 +674,11 @@ func (t *treeTab) addService(st *treeState, parent *tview.TreeNode, row shownSer
 		cur.service = svcNode
 	}
 	for _, c := range row.cands {
-		label := annotateForwards(leaves.label(c), t.u.forwards.ForContainer(t.u.activeCtx, c.ContainerID))
-		// Keep the badge-free label: re-marking a row when new readings land
-		// then just re-appends, instead of trying to cut the old marker back
-		// off a string that also carries the forward and update markers.
-		st.leafBase[c.ContainerID] = label
-		usage := t.u.usage[c.ContainerID]
-		leaf := tview.NewTreeNode(label + containerHealthBadge(usage.Health) + usageBadge(usage)).SetReference(c)
+		// Keep the marker-free label: re-marking a row when new readings land
+		// then just re-assembles it, instead of trying to cut the old markers
+		// back off a string that also carries the forward annotation.
+		st.leafBase[c.ContainerID] = st.leafCols.label(c)
+		leaf := tview.NewTreeNode(t.leafText(st, c)).SetReference(c)
 		svcNode.AddChild(leaf)
 		if c.ContainerID == pos.container {
 			cur.leaf = leaf
@@ -1025,18 +1115,18 @@ func (u *ui) confirmKillTask(c resolve.Candidate, ep resolve.Endpoint) {
 // worst across its containers — kept apart because each lands in its own
 // column and a single string could not be padded into two.
 //
-// Both are empty when nothing is known yet or nothing is hot.
+// The usage cell is never empty — before the first reading it is the
+// unmeasured badge, so the first frame already has its columns. Health is
+// empty when there is nothing to say.
 func (t *treeTab) svcBadges(service string) (health, usage string) {
 	st := t.st()
 	u := t.u
 	if len(u.usage) == 0 {
-		return "", ""
+		return "", usageBadge(containerUsage{})
 	}
 	health = strings.TrimSpace(healthBadge(clusterread.HealthOf(u.usage, st.cands, service)))
-	if agg, ok := serviceUsage(u.usage, st.cands, service); ok {
-		usage = usageBadge(agg)
-	}
-	return health, usage
+	agg, _ := serviceUsage(u.usage, st.cands, service)
+	return health, usageBadge(agg.containerUsage)
 }
 
 // stackHealth folds the healthcheck verdicts of every container under a stack
@@ -1133,8 +1223,8 @@ func (u *ui) loadUsage() {
 // shape, cursor and fold state alone.
 func (t *treeTab) remarkUsage() {
 	st := t.st()
-	u := t.u
 	t.growHealthColumn(st)
+	t.growLeafMarkers(st)
 	t.root.Walk(func(n, parent *tview.TreeNode) bool {
 		switch ref := n.GetReference().(type) {
 		case svcRef:
@@ -1143,9 +1233,8 @@ func (t *treeTab) remarkUsage() {
 				n.SetColor(t.svcColor(svc))
 			}
 		case resolve.Candidate:
-			if base, ok := st.leafBase[ref.ContainerID]; ok {
-				usage := u.usage[ref.ContainerID]
-				n.SetText(base + containerHealthBadge(usage.Health) + usageBadge(usage))
+			if _, ok := st.leafBase[ref.ContainerID]; ok {
+				n.SetText(t.leafText(st, ref))
 			}
 		}
 		return true

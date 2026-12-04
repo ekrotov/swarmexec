@@ -124,7 +124,8 @@
         <code>docker service ls</code> line, cut down to what answers "which service is
         running, and what is it using": name, mode, running/desired count and the resource
         readings. The image and the published ports are not on the row; they are in the
-        <a href="#tui-image">detail block</a> under the tree. Each row is coloured by how it is actually doing: the
+        <a href="#tui-image">detail block</a>, framed, under the tree or beside it on a
+        wide terminal. Each row is coloured by how it is actually doing: the
         running/desired count sets the base colour (aqua = all tasks up, orange =
         partial, red = down, grey = scaled to zero), and a failing
         <strong>healthcheck</strong> overrides it (see below). A <code>▸</code>/<code>▾</code>
@@ -134,17 +135,70 @@
         <span class="tc-amber">↺&nbsp;rolling&nbsp;back</span> — and the same status appears
         in the service inspect overlay; it clears once the update completes.
       </p>
+      <p>
+        <strong>The CPU and memory cells are always filled.</strong> Every row carries both
+        readings, whatever they are: a service using little shows its small numbers, a
+        measured zero shows <code>0%</code>. <code>–</code> means <em>not measured</em>: no
+        agent has answered yet, or CPU is still taking its first reading (a percentage is a
+        delta, see <a href="#tui-usage">below</a>). The colour is what marks an alarm:
+        nothing below 70%, orange from 70%, red from 90%. The container leaves under a
+        service show the same two cells, drawn by the same code, and the leaves line up with
+        each other: everything in front of the readings is a measured column, the
+        port-forward annotation and the health marker included, so a leaf that turns
+        <span class="tc-amber">◌&nbsp;starting</span> or carries an open forward does not
+        push its own numbers out of line with its siblings'. They do <strong>not</strong>
+        line up with the columns of the service row they hang under.
+      </p>
+      <p>
+        <strong>An available newer image version is a marker at the end of the row</strong>,
+        just before the rolling-update badge: <span class="tc-amber">↑&nbsp;18.2.1</span>.
+        It is a marker and not a column because most services have no update, and a column
+        would be empty on nearly every row and still cost width. It is capped in width, so
+        an absurdly long tag cannot push the row under the context sidebar. While the
+        registry has not answered, <strong>nothing is shown</strong>: a placeholder would
+        look like &ldquo;no update&rdquo;. The detail block keeps its own, fuller
+        annotation, see <a href="#tui-latest">the version check</a>.
+      </p>
 
       <h2 id="tui-image">The detail block</h2>
       <p>
-        Under the tree sits a fixed block of <strong>two lines</strong> that follows the
-        cursor. On a service it shows the <strong>image</strong> (with the
+        A <strong>framed</strong> block follows the cursor. The frame is a separator: it
+        keeps the tree, the detail and the footer from reading as one surface. Below a tab
+        width of 144 columns the block sits <strong>under</strong> the tree, two lines of
+        content inside the frame (the frame costs those two rows). Above 144 columns it sits
+        <strong>beside</strong> the tree as a box, and the tree gets those rows back; see
+        <a href="#tui-box">the box beside the tree</a>. The width that counts is the one
+        the tab receives, not the screen's, because the context sidebar is its own column.
+        Under the tree, on a service it shows the <strong>image</strong> (with the
         <a href="#tui-latest">version annotation</a>, if there is one) and the
         <strong>published ports</strong>. On a container leaf it shows the service's image
         again, since a container runs its service's image, and names the
         <strong>node</strong> it runs on and its short container id in place of the ports.
-        On a stack row, or with nothing selected, it stays blank. It is always two lines
-        tall, so the tree above does not jump as the cursor moves.
+        On a stack row, or with nothing selected, it stays blank. Under the tree it is always
+        two lines of content tall, so the tree above does not jump as the cursor moves.
+      </p>
+      <h3 id="tui-box">The box beside the tree</h3>
+      <p>
+        Above a tab width of 144 columns the box may be taller than two lines, and below the
+        image and the ports it adds what the row cannot say:
+      </p>
+      <div class="prompt">seen   2 of 3 replicas measured
+cpu    52% of node's 4 cores
+       slot 1 on docker3v2
+mem    88% of 8GiB limit
+       slot 2 on docker2v2</div>
+      <p>
+        <strong>The denominator is the point.</strong> 90% of a 256&nbsp;MB limit is about
+        to be OOM-killed; 90% of a 64&nbsp;GB node is a different conversation. Each resource
+        names <strong>its own</strong> worst replica, because CPU and memory peak
+        independently and one shared &ldquo;worst replica&rdquo; line would name a replica
+        that is worst at nothing. The <code>seen</code> line appears only when some replica
+        was not measured, and it leads the readings rather than following them: it is a
+        caveat about the figures below it, and on a short terminal the box drops its last
+        lines, which must never be this one. It matters because the row shows the worst of
+        what <em>was</em> measured, with no hint that one is missing, and the unmeasured
+        replica could be the one at 99%. On a container leaf the box shows that container's own values, with no
+        replica line.
       </p>
       <p>
         The image and the ports are not on the row because the row used to carry eight
@@ -179,14 +233,18 @@
         <strong><kbd>D</kbd> lays a long reference across both lines</strong> instead of
         shortening it: the first line takes as much as fits, the second carries the rest,
         indented under the value, and the ports (or, on a container, the node) give way
-        while it is on. The height stays two lines, so the tree does not jump. That is the
+        while it is on. Under the tree the height stays two lines of content, so the tree does not jump. That is the
         switch for a <strong>digest-pinned</strong> service: a digest of which you can see
         twelve characters does not answer the question you look it up for, which is
         whether it is the digest you expect. Two lines hold about twice what one holds, less the
         label, and a digest-pinned reference is around 120 columns, so on an ordinary
         terminal it fits with room to spare. A reference longer than both lines together
         ends in <code>…</code>, and the raw JSON (<kbd>i</kbd> then <kbd>3</kbd>) still has all of
-        it. A reference that fits on one line is not affected and the ports stay. It is a
+        it. <strong>That is the narrow layout, under the tree.</strong> In the box beside the tree
+        (above 144 columns) each content line is only about 34 columns, so the two together
+        hold roughly 68: a digest-pinned reference of around 120 columns still ends in
+        <code>…</code> there, <kbd>D</kbd> or not, because the box is narrower than the strip
+        it replaces. Use the raw JSON for the whole reference. A reference that fits on one line is not affected and the ports stay. It is a
         view setting, not a cluster one: it applies to every context in the session and
         resets when you leave the UI.
         Remappable as <code>image_full</code> in
@@ -264,15 +322,16 @@
         <strong>Live CPU &amp; memory markers.</strong> Next to those badges a row can also
         carry what it is actually <em>using</em> right now — until now swarmexec could only
         show what the scheduler had <em>booked</em> (see the <a href="/docs/tui-nodes#tui-nodes">Nodes tab</a>). A container
-        or a service whose usage crosses <strong>70%</strong> gets an orange marker and
-        <strong>90%</strong> a red one, at the end of the row: the resource named in
-        <strong>words</strong> — <code>cpu</code> or <code>mem</code> — followed by the
-        percentage (<span class="tc-red">cpu&nbsp;94%</span>,
-        <span class="tc-amber">mem&nbsp;91%</span>). Both appear when both are hot.
-        Words rather than symbols, and at the same width: a marker whose meaning has to be
-        looked up is not doing its job, and letters cannot fail to render in a terminal.
-        Below 70% nothing is drawn at all, so the markers stay a signal rather than
-        wallpaper. A <strong>service</strong> row takes the <strong>worst of its
+        or a service whose usage crosses <strong>70%</strong> gets an orange reading and
+        <strong>90%</strong> a red one. The two readings are the last <em>cells</em> of the row,
+        with only the version marker and the rolling-update badge after them, and each is
+        the resource named in <strong>words</strong> — <code>cpu</code> or <code>mem</code>
+        — followed by the percentage (<span class="tc-red">cpu&nbsp;94%</span>,
+        <span class="tc-amber">mem&nbsp;91%</span>). Both cells are present on every row;
+        below 70% they carry no colour, so the colour, not the presence of the cell, is what
+        makes an alarm an alarm. Words rather than symbols, and at the same width: a
+        reading whose meaning has to be looked up is not doing its job, and letters cannot
+        fail to render in a terminal. A <strong>service</strong> row takes the <strong>worst of its
         replicas</strong>, not an average — an average hides the one container that is
         about to die, which is exactly the one worth seeing. (Absolute memory on a service
         row is the sum across replicas; the percentage is the peak.)
@@ -293,7 +352,7 @@
         on the refresh cycle it already has. Two consequences worth knowing. A
         <strong>CPU percentage is a delta between two readings</strong>, so it does not
         exist until the agent has taken two (a few seconds) — while it isn't ready the
-        views show <code>…</code>, never <code>0%</code>; memory needs no delta and appears
+        views show <code>…</code> (the row cells show <code>–</code>), never <code>0%</code>; memory needs no delta and appears
         from the first reading. And an agent only samples <strong>while someone is actually
         looking</strong>: it stops about a minute after the last request, and forgets its
         readings rather than serving stale ones. So the very first numbers after you open
@@ -304,7 +363,7 @@
         <strong>No markers anywhere? Check the agent version.</strong> Usage is
         supplementary, and it degrades quietly: a node whose agent is unreachable — or
         <strong>older than this release and therefore unaware of the <code>Stats</code>
-        RPC</strong> — simply contributes no readings. The markers stay off, the node
+        RPC</strong> — simply contributes no readings. The readings stay <code>–</code>, the node
         block stays absent, and everything else is untouched; the client also backs off
         from such a node rather than probing it every refresh. On a cluster that has not
         been re-rolled yet there are therefore <strong>no usage numbers and no health
@@ -367,13 +426,16 @@
         Swarm pins <code>:latest</code> to a digest at
         deploy time, so a service tagged <code>:latest</code> actually runs a fixed image.
         swarmexec resolves that against the registry (using your local docker credentials) and
-        annotates the service row <strong>right after the image URI</strong>: the
+        annotates the image in the <a href="#tui-image">detail block</a>, <strong>right after
+        the image reference</strong>: the
         <strong>real version</strong> in parentheses — read from the image's
         <code>org.opencontainers.image.version</code> label — and an
         <strong>up-arrow&nbsp;↑</strong> when the registry's current <code>:latest</code> is a
         newer digest than the one the service is pinned to (e.g.
         <code>nginx:latest (1.4.0) ↑</code>).
-        Best-effort and cached: registry errors just leave the row unannotated. The inspect
+        The service row carries only the <strong>↑&nbsp;version</strong> marker, see
+        <a href="#tui-rows">service rows</a>. Best-effort and cached: registry errors just
+        leave it unannotated, and until the registry has answered nothing is shown. The inspect
         overlay's <code>IMAGE</code> section shows the same version and, when a newer image
         exists, a selectable <em>newer&nbsp;version&nbsp;available</em> row — move onto it and
         press <kbd>u</kbd> (or <kbd>Enter</kbd>) to <strong>update the service</strong> — see <a href="/docs/tui-services-edit#tui-set-version">setting a version</a>.

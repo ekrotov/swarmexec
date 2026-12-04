@@ -301,3 +301,18 @@ func highestNewerTag(current string, candidates []string) string {
 	}
 	return ""
 }
+
+// The row has no image reference beside it, so its marker is the arrow and the
+// available version only, never the resolved current version.
+func TestUpdateMarker(t *testing.T) {
+	st := ImageStatus{version: "3.9.0", newer: true, latestVersion: "3.10.1"}
+	if got := UpdateMarker(st); got != "↑ 3.10.1" {
+		t.Errorf("marker = %q, want only the arrow and the new version", got)
+	}
+	if !strings.Contains(VersionSuffix(st), "(3.9.0)") {
+		t.Errorf("guard: VersionSuffix must keep the current version for the detail block")
+	}
+	if got := UpdateMarker(ImageStatus{version: "3.9.0"}); got != "" {
+		t.Errorf("nothing newer: marker = %q, want empty", got)
+	}
+}
