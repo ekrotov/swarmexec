@@ -4,13 +4,16 @@
 package cli
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
+	"swarmexec/client/internal/clusterread"
 	"swarmexec/client/internal/imageref"
 	"swarmexec/client/internal/resolve"
+	"swarmexec/client/internal/swarmops"
 	"swarmexec/internal/dockerfmt"
 )
 
@@ -212,6 +215,10 @@ func clampWidth(s string, n int) string {
 type svcDetail struct {
 	*tview.Box
 	render func(width int) []string // never nil
+	// beside is whether the block is drawn in the box beside the tree. The
+	// panel sets it in layOut, before the block draws, and the renderer
+	// reads it: the narrow block and the box are two renderers by design.
+	beside bool
 }
 
 // newSvcDetail builds the block, framed.
@@ -319,6 +326,7 @@ func (p *treePanel) layOut(beside bool) {
 		return
 	}
 	p.beside = beside
+	p.detail.beside = beside
 	p.Clear()
 	if beside {
 		p.SetDirection(tview.FlexColumn).
@@ -344,11 +352,116 @@ func (t *treeTab) detailFor(n *tview.TreeNode) func(width int) []string {
 	case svcRef:
 		s := st.byName[ref.name]
 		suffix := t.versionSuffixFor(s)
-		return func(w int) []string { return serviceDetailLines(s, suffix, w, t.imageFull) }
+		return func(w int) []string {
+			if !t.detail.beside {
+				return serviceDetailLines(s, suffix, w, t.imageFull)
+			}
+			// Read at draw time, not captured: usage refreshes under a
+			// cursor that has not moved. The pointers inside su point into
+			// st.cands, which is only ever replaced wholesale and is consumed
+			// here, within this one render.
+			su, _ := serviceUsage(t.u.usage, st.cands, ref.name)
+			return serviceBoxLines(s, suffix, w, t.imageFull, su)
+		}
 	case resolve.Candidate:
 		s := st.byName[ref.Service]
 		suffix := t.versionSuffixFor(s)
-		return func(w int) []string { return containerDetailLines(s, suffix, ref, w, t.imageFull) }
+		return func(w int) []string {
+			if !t.detail.beside {
+				return containerDetailLines(s, suffix, ref, w, t.imageFull)
+			}
+			u, ok := t.u.usage[ref.ContainerID]
+			return containerBoxLines(s, suffix, ref, w, t.imageFull, u, ok)
+		}
 	}
 	return blankDetail
+}
+
+// serviceBoxLines is the box's renderer for a service: the two lines of the
+// narrow block, then one line per resource, then the coverage when incomplete.
+//
+// The row folds a service to its worst replica per resource and keeps nothing
+// of where that came from. The box says what a scannable row cannot: what the
+// percentage is OF (90% of a 256MiB limit is about to be OOM-killed, 90% of a
+// node is another conversation) and which replica, on which node, holds it.
+// CPU and memory peak independently, so each line names its own replica and
+// the denominator of THAT replica; one shared "worst" line would name a
+// replica that is worst at nothing.
+//
+// Accepted gap in the row, recorded here so the next round sees it: when only
+// some replicas answered, the row shows the worst of what WAS measured with no
+// hint that one is missing, and the unmeasured replica could be the one at
+// 99%. The row has no room for that; the "seen" line below is where it shows.
+func serviceBoxLines(s resolve.Service, suffix string, width int, full bool, su svcUsage) []string {
+	out, _ := serviceDetail(s, suffix, width, full)
+	avail := width - detailLabelWidth
+	if avail < 1 {
+		return out
+	}
+	out = append(out, usageBoxLine("cpu", su.CPUReady && su.WorstCPU != nil, su.CPURatio, cpuDenominator(su.containerUsage), su.WorstCPU, avail))
+	// A non-nil WorstMem only means some replica answered: memory has no ready
+	// flag, so it is set even at ratio 0. It is a measurement, not an alarm.
+	out = append(out, usageBoxLine("mem", su.WorstMem != nil, su.MemRatio, memDenominator(su.containerUsage), su.WorstMem, avail))
+	if su.Measured > 0 && su.Measured < su.Total {
+		out = append(out, detailLine("seen", clampWidth(fmt.Sprintf("%d of %d replicas measured", su.Measured, su.Total), avail)))
+	}
+	return out
+}
+
+// containerBoxLines is the box's renderer for a container leaf: the leaf's own
+// readings, not the folded ones, and no replica to name since the leaf is it.
+func containerBoxLines(s resolve.Service, suffix string, c resolve.Candidate, width int, full bool, u containerUsage, measured bool) []string {
+	out := containerDetailLines(s, suffix, c, width, full)
+	avail := width - detailLabelWidth
+	if avail < 1 {
+		return out
+	}
+	out = append(out, usageBoxLine("cpu", measured && u.CPUReady, u.CPURatio, cpuDenominator(u), nil, avail))
+	out = append(out, usageBoxLine("mem", measured, u.MemRatio, memDenominator(u), nil, avail))
+	return out
+}
+
+// usageBoxLine is one resource: the ratio (coloured like the row), what it is
+// of, and the replica when there is one to name. "not measured" stands in for
+// the whole value when there is no reading, so an absence never reads as 0%.
+func usageBoxLine(label string, measured bool, ratio float64, denom string, from *resolve.Candidate, avail int) string {
+	if !measured {
+		return detailLine(label, "not measured")
+	}
+	pct := clusterread.FormatRatio(ratio)
+	rest := " of " + denom
+	if from != nil {
+		rest += fmt.Sprintf(" · #%d on %s", from.Slot, dockerfmt.OrDash(from.NodeName))
+	}
+	rest = clampWidth(rest, max(avail-len(pct), 0))
+	if c := usageColor(levelOf(ratio)); c != "" {
+		pct = "[" + c + "]" + pct + "[-]"
+	}
+	return detailLine(label, pct+rest)
+}
+
+// cpuDenominator names what a CPU ratio was computed against.
+func cpuDenominator(u containerUsage) string {
+	if u.CPULimited {
+		return fmt.Sprintf("%g-core limit", u.CPULimitCores)
+	}
+	if u.CPULimitCores == 1 {
+		return "node's 1 core"
+	}
+	if u.CPULimitCores > 0 {
+		return fmt.Sprintf("node's %g cores", u.CPULimitCores)
+	}
+	return "node's cores"
+}
+
+// memDenominator is cpuDenominator for memory.
+func memDenominator(u containerUsage) string {
+	size := swarmops.FormatMemBytes(u.MemLimitBytes)
+	switch {
+	case u.MemLimited && size != "":
+		return size + " limit"
+	case size != "":
+		return "node's " + size
+	}
+	return "node memory"
 }

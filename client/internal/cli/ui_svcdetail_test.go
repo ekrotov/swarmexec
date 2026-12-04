@@ -400,9 +400,12 @@ func TestDetailIsFramedInBothLayouts(t *testing.T) {
 	for _, tc := range []struct {
 		name string
 		w, h int
+		// lines is the content inside the frame: two under the tree, and in
+		// the box the same two plus the cpu and mem lines (here "not measured").
+		lines int
 	}{
-		{"narrow", detailSideMinWidth - 1, 20},
-		{"wide", detailSideMinWidth, 20},
+		{"narrow", detailSideMinWidth - 1, 20, detailContentLines},
+		{"wide", detailSideMinWidth, 20, detailContentLines + 2},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			tt := treeTabWith(t)
@@ -430,7 +433,7 @@ func TestDetailIsFramedInBothLayouts(t *testing.T) {
 					t.Errorf("no frame corner %q at %d,%d: row %q", string(c.want), c.x, c.y, rows[c.y])
 				}
 			}
-			// Exactly two content lines inside the frame, whatever the layout.
+			// The frame is the same in both layouts; what it holds is tc.lines.
 			var filled int
 			for i := iy; i < iy+ih; i++ {
 				inner := []rune(rows[i])
@@ -438,8 +441,8 @@ func TestDetailIsFramedInBothLayouts(t *testing.T) {
 					filled++
 				}
 			}
-			if filled != 2 {
-				t.Errorf("%d content lines inside the frame, want exactly 2", filled)
+			if filled != tc.lines {
+				t.Errorf("%d content lines inside the frame, want exactly %d", filled, tc.lines)
 			}
 		})
 	}
@@ -564,5 +567,136 @@ func TestEveryDetailRendererStillYieldsExactlyTwoLines(t *testing.T) {
 	tt := treeTabWith(t)
 	if got := tt.detail.render(detailSideInnerMin); len(got) != detailContentLines {
 		t.Errorf("the installed renderer gave %d lines, want exactly %d", len(got), detailContentLines)
+	}
+}
+
+// boxUI builds a tree tab with one service "web" and the given replicas, the
+// detail laid out beside the tree, and the given readings keyed by container id.
+func boxUI(t *testing.T, cands []resolve.Candidate, usage map[string]containerUsage) *treeTab {
+	t.Helper()
+	svcs := []resolve.Service{{Name: "web", Mode: "replicated", Running: len(cands), Desired: len(cands), Image: "nginx:1.27", Ports: "*:80->80/tcp"}}
+	u := treeUI("cs", svcs, cands)
+	u.usage = usage
+	tt := u.treeTab()
+	tt.render()
+	tt.detail.beside = true
+	return tt
+}
+
+func boxLines(tt *treeTab, n *tview.TreeNode) []string {
+	var out []string
+	for _, l := range tt.detailFor(n)(detailSideInnerMin) {
+		out = append(out, stripTags(l))
+	}
+	return out
+}
+
+func webCands() []resolve.Candidate {
+	return []resolve.Candidate{
+		{Service: "web", Slot: 1, NodeName: "a", ContainerID: "c1"},
+		{Service: "web", Slot: 2, NodeName: "b", ContainerID: "c2"},
+		{Service: "web", Slot: 3, NodeName: "c", ContainerID: "c3"},
+	}
+}
+
+// The box earns its width by naming the denominator: 93% of a 256MB limit and
+// 93% of a 64GB node are different conversations.
+func TestBox_NamesTheDenominator(t *testing.T) {
+	limited := map[string]containerUsage{"c1": {
+		CPUReady: true, CPURatio: 0.93, CPULimited: true, CPULimitCores: 0.5,
+		MemBytes: 1, MemRatio: 0.93, MemLimited: true, MemLimitBytes: 256 << 20,
+	}}
+	tt := boxUI(t, webCands()[:1], limited)
+	got := boxLines(tt, svcNodeNamed(t, tt, "web"))
+	want := []string{"cpu    93% of 0.5-core limit · #1 on a", "mem    93% of 256MiB limit · #1 on a"}
+	if len(got) != 4 || got[2] != want[0] || got[3] != want[1] {
+		t.Errorf("limited: got %q, want lines 3-4 %q", got, want)
+	}
+
+	free := map[string]containerUsage{"c1": {
+		CPUReady: true, CPURatio: 0.93, CPULimitCores: 4,
+		MemBytes: 1, MemRatio: 0.93, MemLimitBytes: 64 << 30,
+	}}
+	tt = boxUI(t, webCands()[:1], free)
+	got = boxLines(tt, svcNodeNamed(t, tt, "web"))
+	if !strings.HasPrefix(got[2], "cpu    93% of node's 4 cores") || !strings.HasPrefix(got[3], "mem    93% of node's 64GiB") {
+		t.Errorf("unlimited: got %q, want the node's capacity named", got)
+	}
+}
+
+// CPU and memory peak independently, so each line names its own replica, and
+// each carries the denominator of THAT replica.
+func TestBox_EachResourceNamesItsOwnReplica(t *testing.T) {
+	usage := map[string]containerUsage{
+		"c1": {CPUReady: true, CPURatio: 0.9, CPULimited: true, CPULimitCores: 1, MemBytes: 1, MemRatio: 0.1, MemLimitBytes: 8 << 30},
+		"c2": {CPUReady: true, CPURatio: 0.2, CPULimitCores: 4, MemBytes: 1, MemRatio: 0.7, MemLimited: true, MemLimitBytes: 256 << 20},
+		"c3": {CPUReady: true, CPURatio: 0.1, CPULimitCores: 4, MemBytes: 1, MemRatio: 0.1, MemLimitBytes: 8 << 30},
+	}
+	tt := boxUI(t, webCands(), usage)
+	got := boxLines(tt, svcNodeNamed(t, tt, "web"))
+	if got[2] != "cpu    90% of 1-core limit · #1 on a" {
+		t.Errorf("cpu line = %q", got[2])
+	}
+	if got[3] != "mem    70% of 256MiB limit · #2 on b" {
+		t.Errorf("mem line = %q", got[3])
+	}
+	if len(got) != 4 {
+		t.Errorf("3 of 3 measured: got %d lines %q, want no coverage line", len(got), got)
+	}
+}
+
+// Review Focus 5.
+func TestBox_SaysWhenNotEveryReplicaWasMeasured(t *testing.T) {
+	one := containerUsage{CPUReady: true, CPURatio: 0.5, CPULimitCores: 2, MemBytes: 1, MemRatio: 0.5, MemLimitBytes: 1 << 30}
+	tt := boxUI(t, webCands(), map[string]containerUsage{"c1": one, "c2": one})
+	got := boxLines(tt, svcNodeNamed(t, tt, "web"))
+	if len(got) != 5 || got[4] != "seen   2 of 3 replicas measured" {
+		t.Errorf("2 of 3: got %q, want a coverage line", got)
+	}
+}
+
+// Not measured must never look like 0%, and a non-nil WorstMem at ratio 0 is
+// a measurement, not an absence.
+func TestBox_UnmeasuredIsNotZero(t *testing.T) {
+	// memory measured, cpu still waiting for its second sample
+	usage := map[string]containerUsage{"c1": {CPUReady: false, MemBytes: 1, MemRatio: 0, MemLimitBytes: 1 << 30}}
+	tt := boxUI(t, webCands()[:1], usage)
+	got := boxLines(tt, svcNodeNamed(t, tt, "web"))
+	if got[2] != "cpu    not measured" || !strings.HasPrefix(got[3], "mem    0% of node's 1GiB") {
+		t.Errorf("got %q", got)
+	}
+	// nothing measured at all
+	tt = boxUI(t, webCands()[:1], nil)
+	got = boxLines(tt, svcNodeNamed(t, tt, "web"))
+	if got[2] != "cpu    not measured" || got[3] != "mem    not measured" {
+		t.Errorf("no readings: got %q", got)
+	}
+}
+
+// A container leaf shows its own values, not the service's folded ones.
+func TestBox_ALeafShowsItsOwnValues(t *testing.T) {
+	usage := map[string]containerUsage{
+		"c1": {CPUReady: true, CPURatio: 0.9, CPULimitCores: 4, MemBytes: 1, MemRatio: 0.9, MemLimitBytes: 8 << 30},
+		"c2": {CPUReady: true, CPURatio: 0.2, CPULimited: true, CPULimitCores: 2, MemBytes: 1, MemRatio: 0.3, MemLimited: true, MemLimitBytes: 512 << 20},
+	}
+	tt := boxUI(t, webCands()[:2], usage)
+	leaf := tview.NewTreeNode("x").SetReference(webCands()[1])
+	got := boxLines(tt, leaf)
+	want := []string{"cpu    20% of 2-core limit", "mem    30% of 512MiB limit"}
+	if len(got) != 4 || got[2] != want[0] || got[3] != want[1] {
+		t.Errorf("leaf: got %q, want lines 3-4 %q (its own values, no replica to name)", got, want)
+	}
+	if !strings.HasPrefix(got[1], "node") {
+		t.Errorf("leaf line 2 = %q, want the node line kept", got[1])
+	}
+}
+
+// The narrow layout is still exactly two lines.
+func TestNarrowDetailStaysTwoLines(t *testing.T) {
+	usage := map[string]containerUsage{"c1": {CPUReady: true, CPURatio: 0.9, CPULimitCores: 4, MemBytes: 1, MemRatio: 0.9, MemLimitBytes: 8 << 30}}
+	tt := boxUI(t, webCands(), usage)
+	tt.detail.beside = false
+	if n := len(tt.detailFor(svcNodeNamed(t, tt, "web"))(80)); n != detailContentLines {
+		t.Errorf("narrow block has %d lines, want %d", n, detailContentLines)
 	}
 }
