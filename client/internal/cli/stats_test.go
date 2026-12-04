@@ -492,3 +492,43 @@ func TestLeafRowsUseTheSameUsageRenderer(t *testing.T) {
 		t.Error("a measured and an unmeasured badge differ in width; the columns will not line up")
 	}
 }
+
+// Review Focus 2: CPU and memory can peak on different replicas. Folding them
+// onto one "worst replica" would name a replica that is worst at nothing.
+func TestServiceUsage_SeparateWorstPerResource(t *testing.T) {
+	cands := []resolve.Candidate{
+		{Service: "web", Slot: 1, NodeName: "a", ContainerID: "c1"},
+		{Service: "web", Slot: 2, NodeName: "b", ContainerID: "c2"},
+		{Service: "web", Slot: 3, NodeName: "c", ContainerID: "c3"},
+	}
+	usage := map[string]containerUsage{
+		"c1": {CPUReady: true, CPURatio: 0.90, CPULimitCores: 4, MemRatio: 0.10},
+		"c2": {CPUReady: true, CPURatio: 0.10, MemRatio: 0.95},
+	}
+	got, ok := serviceUsage(usage, cands, "web")
+	if !ok {
+		t.Fatal("a measured service reported nothing")
+	}
+	if got.WorstCPU == nil || got.WorstCPU.Slot != 1 {
+		t.Errorf("worst cpu = %+v, want slot 1", got.WorstCPU)
+	}
+	if got.WorstMem == nil || got.WorstMem.Slot != 2 {
+		t.Errorf("worst mem = %+v, want slot 2", got.WorstMem)
+	}
+	if got.CPULimitCores != 4 {
+		t.Errorf("cpu limit = %v, want 4 (from the worst cpu replica)", got.CPULimitCores)
+	}
+	// Review Focus 5: c3 was never measured and that has to be visible.
+	if got.Measured != 2 || got.Total != 3 {
+		t.Errorf("coverage = %d/%d, want 2/3", got.Measured, got.Total)
+	}
+}
+
+func TestServiceUsage_UnmeasuredResourceHasNoWorst(t *testing.T) {
+	cands := []resolve.Candidate{{Service: "web", Slot: 1, ContainerID: "c1"}}
+	usage := map[string]containerUsage{"c1": {MemRatio: 0.5}} // CPUReady false
+	got, _ := serviceUsage(usage, cands, "web")
+	if got.WorstCPU != nil {
+		t.Errorf("worst cpu = %+v, want nil while cpu is unmeasured", got.WorstCPU)
+	}
+}

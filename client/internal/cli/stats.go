@@ -130,34 +130,50 @@ func pad(cell string, w int) string {
 	return cell
 }
 
+// svcUsage is a service's folded reading plus where each worst value came
+// from. CPU and memory peak independently, so each carries its own candidate:
+// one "worst replica" would name a replica that is worst at nothing.
+type svcUsage struct {
+	containerUsage                        // the folded values, as the row shows them
+	WorstCPU, WorstMem *resolve.Candidate // nil when that resource was never measured
+	Measured, Total    int                // replicas with a reading, and replicas in all
+}
+
 // serviceUsage folds a service's containers into one reading for its row: the
 // highest ratio per resource, not the sum or the average. A service is as
 // stressed as its worst replica — averaging would hide exactly the one about to
 // be OOM-killed, and summing would invent a number that is no container's.
-func serviceUsage(usage map[string]containerUsage, cands []resolve.Candidate, service string) (containerUsage, bool) {
-	var out containerUsage
-	found := false
-	for _, c := range cands {
+// The replica each maximum came from is kept, and so is how many replicas had
+// a reading at all: a worst of three means less when only one was measured.
+func serviceUsage(usage map[string]containerUsage, cands []resolve.Candidate, service string) (svcUsage, bool) {
+	var out svcUsage
+	for i := range cands {
+		c := &cands[i]
 		if c.Service != service {
 			continue
 		}
+		out.Total++
 		u, ok := usage[c.ContainerID]
 		if !ok {
 			continue
 		}
-		found = true
-		if u.CPUReady && u.CPURatio > out.CPURatio {
-			out.CPURatio, out.CPUPercent, out.CPULimited = u.CPURatio, u.CPUPercent, u.CPULimited
+		out.Measured++
+		// Memory has no ready flag: a reading exists, so memory was measured.
+		// CPU needs CPUReady (a first sample has no rate yet).
+		if u.CPUReady && (out.WorstCPU == nil || u.CPURatio > out.CPURatio) {
+			out.CPURatio, out.CPUPercent, out.CPULimited, out.CPULimitCores = u.CPURatio, u.CPUPercent, u.CPULimited, u.CPULimitCores
+			out.WorstCPU = c
 		}
 		out.CPUReady = out.CPUReady || u.CPUReady
-		if u.MemRatio > out.MemRatio {
+		if out.WorstMem == nil || u.MemRatio > out.MemRatio {
 			out.MemRatio, out.MemLimited, out.MemLimitBytes = u.MemRatio, u.MemLimited, u.MemLimitBytes
+			out.WorstMem = c
 		}
 		// Memory in absolute terms is the one figure that does add up across
 		// replicas — that is what the service is costing the cluster.
 		out.MemBytes += u.MemBytes
 	}
-	return out, found
+	return out, out.Measured > 0
 }
 
 // healthBadge names a failing healthcheck on a row. Healthy and un-checked

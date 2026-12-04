@@ -569,8 +569,8 @@ func (t *treeTab) addStackNodes(svcs []resolve.Service, pos treePos, cur *treeCu
 // so does the one holding the container the cursor stood on.
 func (t *treeTab) addService(st *treeState, parent *tview.TreeNode, row shownService, leaves leafColumns, pos treePos, cur *treeCursor) {
 	s := row.svc
-	svcHealth, svcUsage := t.svcBadges(s.Name)
-	svcNode := tview.NewTreeNode(serviceRow(s, st.cols, svcHealth, svcUsage)).
+	health, usage := t.svcBadges(s.Name)
+	svcNode := tview.NewTreeNode(serviceRow(s, st.cols, health, usage)).
 		SetColor(t.svcColor(s)).
 		SetReference(svcRef{name: s.Name}).
 		SetExpanded(pos.svcFolds[s.Name])
@@ -1036,7 +1036,7 @@ func (t *treeTab) svcBadges(service string) (health, usage string) {
 	}
 	health = strings.TrimSpace(healthBadge(clusterread.HealthOf(u.usage, st.cands, service)))
 	agg, _ := serviceUsage(u.usage, st.cands, service)
-	return health, usageBadge(agg)
+	return health, usageBadge(agg.containerUsage)
 }
 
 // stackHealth folds the healthcheck verdicts of every container under a stack
