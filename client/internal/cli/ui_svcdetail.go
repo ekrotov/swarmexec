@@ -268,26 +268,6 @@ func blankDetail(int) []string { return make([]string, detailContentLines) }
 // rather than drawn over the frame or over the tree beside it. Under the tree
 // the box is detailNarrowHeight and the lines are two, so nothing is dropped;
 // the guard is for the box beside the tree, which is as tall as the tab.
-// MouseHandler declines every mouse event, deliberately.
-//
-// tview's Box.MouseHandler consumes a left click inside the primitive's rect by
-// focusing it, and Flex offers an event to each child until one consumes it: the
-// tree declines a click outside its own rect, so this block would take it. It
-// has no InputHandler, and the application's global keys are Ctrl-C and help
-// alone — so a single click anywhere on the block left j/k, Enter, the tab
-// digits and D doing nothing until the operator clicked back onto the tree.
-// Mouse input is on by default, and beside the tree this block is a 43-column,
-// full-height target on the right half of the screen.
-//
-// The block is not interactive: it shows what the cursor stands on and has no
-// state of its own to point at. Declining leaves the click with the Flex, which
-// drops it, and the keyboard where it was — on the tree.
-func (d *svcDetail) MouseHandler() func(tview.MouseAction, *tcell.EventMouse, func(p tview.Primitive)) (bool, tview.Primitive) {
-	return func(tview.MouseAction, *tcell.EventMouse, func(p tview.Primitive)) (bool, tview.Primitive) {
-		return false, nil
-	}
-}
-
 func (d *svcDetail) Draw(screen tcell.Screen) {
 	d.Box.DrawForSubclass(screen, d)
 	x, y, width, height := d.GetInnerRect()
@@ -297,6 +277,30 @@ func (d *svcDetail) Draw(screen tcell.Screen) {
 		}
 		tview.Print(screen, line, x, y+i, width, tview.AlignLeft, tcell.ColorDefault)
 	}
+}
+
+// MouseHandler declines every mouse event, deliberately.
+//
+// The block is not interactive: it shows what the cursor in the tree stands on
+// and has no state of its own to point at, so it must never hold the focus.
+// tview's default Box.MouseHandler would give it exactly that — it consumes
+// MouseLeftDown inside the primitive's rect by focusing it, and Flex offers an
+// event to each child until one consumes it, so a click the tree declines (not
+// in its rect) landed here. This block has no InputHandler and the
+// application's global keys are Ctrl-C and the help key alone, so that one
+// click left j/k, Enter, the tab digits and D doing nothing until the operator
+// clicked back onto the tree. Mouse input is on by default, and beside the
+// tree this block is a 43-column, full-height target on the right half of the
+// screen — where a mouse lands.
+//
+// Declining leaves the click with the Flex, which drops it, and the keyboard
+// where it was. It is wrapped like every other mouse override in this package,
+// so a SetMouseCapture on the block would still be consulted rather than
+// silently dead.
+func (d *svcDetail) MouseHandler() func(tview.MouseAction, *tcell.EventMouse, func(p tview.Primitive)) (bool, tview.Primitive) {
+	return d.WrapMouseHandler(func(tview.MouseAction, *tcell.EventMouse, func(p tview.Primitive)) (bool, tview.Primitive) {
+		return false, nil
+	})
 }
 
 // treePanel is the Stacks/Services tab's body: the tree and the detail block,
