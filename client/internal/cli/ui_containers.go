@@ -304,9 +304,10 @@ func (t *treeTab) remarkServices() {
 	t.detail.setRender(t.detailFor(t.tree.GetCurrentNode()))
 }
 
-// versionSuffixFor is the "↑ 2.12.0" annotation for a service, or "". One
-// helper because the width calculation and the row rendering must agree: when
-// they disagreed, the suffix overflowed the cell it was measured out of.
+// versionSuffixFor is the full annotation for a service, " (2.11.1) ↑ 2.12.0",
+// or "". It serves the detail block, where it follows the image reference and
+// so can say what the tag resolved to. The service row has no reference, so it
+// uses versionMarkerFor instead.
 func (t *treeTab) versionSuffixFor(s resolve.Service) string {
 	if t.suffixOverride != nil {
 		return t.suffixOverride(s)
@@ -316,6 +317,24 @@ func (t *treeTab) versionSuffixFor(s resolve.Service) string {
 		return ""
 	}
 	return swarmops.VersionSuffix(u.regCache.Status(u.ctx, s.ImageRef))
+}
+
+// versionMarkerFor is the row's marker: only "↑ 2.12.0", or "". It honours
+// suffixOverride by cutting the arrow part out of the override text, so the
+// test seam drives both helpers.
+func (t *treeTab) versionMarkerFor(s resolve.Service) string {
+	if t.suffixOverride != nil {
+		suffix := t.suffixOverride(s)
+		if i := strings.Index(suffix, "↑"); i >= 0 {
+			return suffix[i:]
+		}
+		return ""
+	}
+	u := t.u
+	if u.regCache == nil {
+		return ""
+	}
+	return swarmops.UpdateMarker(u.regCache.Status(u.ctx, s.ImageRef))
 }
 
 // markService (re)renders a service row in place: the fold marker, the
@@ -328,7 +347,7 @@ func (t *treeTab) markService(n *tview.TreeNode) {
 	}
 	svc := st.byName[ref.name]
 	health, usage := t.svcBadges(ref.name)
-	row := serviceRow(svc, st.cols, health, usage, t.versionSuffixFor(svc))
+	row := serviceRow(svc, st.cols, health, usage, t.versionMarkerFor(svc))
 	switch {
 	case len(n.GetChildren()) == 0:
 		n.SetText("  " + row)
@@ -570,7 +589,7 @@ func (t *treeTab) addStackNodes(svcs []resolve.Service, pos treePos, cur *treeCu
 func (t *treeTab) addService(st *treeState, parent *tview.TreeNode, row shownService, leaves leafColumns, pos treePos, cur *treeCursor) {
 	s := row.svc
 	health, usage := t.svcBadges(s.Name)
-	svcNode := tview.NewTreeNode(serviceRow(s, st.cols, health, usage, t.versionSuffixFor(s))).
+	svcNode := tview.NewTreeNode(serviceRow(s, st.cols, health, usage, t.versionMarkerFor(s))).
 		SetColor(t.svcColor(s)).
 		SetReference(svcRef{name: s.Name}).
 		SetExpanded(pos.svcFolds[s.Name])

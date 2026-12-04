@@ -473,9 +473,10 @@ func (c *RegistryCache) fetch(ctx context.Context, specRef string) {
 	}
 }
 
-// VersionSuffix is the compact annotation appended to a service row: the resolved
-// version in parens and an up-arrow when a newer image is available. Empty when
-// nothing is known yet.
+// VersionSuffix is the compact annotation that follows an image reference: the
+// resolved version in parens and an up-arrow when a newer image is available.
+// Empty when nothing is known yet. The detail block uses it because it sits
+// directly after the reference, so it can say what the tag resolved to.
 func VersionSuffix(st ImageStatus) string {
 	var b strings.Builder
 	if st.version != "" {
@@ -490,4 +491,19 @@ func VersionSuffix(st ImageStatus) string {
 		}
 	}
 	return b.String()
+}
+
+// UpdateMarker is only the "↑ 2.12.0" part of VersionSuffix, empty when nothing
+// newer is known. There are two helpers over the same ImageStatus because the
+// service row has no image reference next to it: a resolved version in parens
+// there would name a version of nothing and eat the row's width cap, so the row
+// says only what is available.
+func UpdateMarker(st ImageStatus) string {
+	if !st.newer {
+		return ""
+	}
+	if st.latestVersion == "" {
+		return "↑"
+	}
+	return "↑ " + st.latestVersion
 }

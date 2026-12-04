@@ -324,3 +324,18 @@ func TestImageFullReachesTheInstalledDetail(t *testing.T) {
 		t.Error("with D off, the digest must be shortened again")
 	}
 }
+
+// The row marker is the arrow and the new version; the resolved current
+// version belongs beside the image in the detail block, not in the row.
+func TestRowMarkerOmitsTheCurrentVersion(t *testing.T) {
+	u := treeUI("cs", []resolve.Service{
+		{Name: "web", Mode: "replicated", Running: 1, Desired: 1, Image: "nginx:1.27"},
+	}, nil)
+	tt := u.treeTab()
+	tt.suffixOverride = func(resolve.Service) string { return " (3.9.0) ↑ 3.10.1" }
+	tt.render()
+	row := stripTags(svcNodeNamed(t, tt, "web").GetText())
+	if !strings.Contains(row, "↑ 3.10.1") || strings.Contains(row, "3.9.0") {
+		t.Errorf("row = %q, want the arrow and 3.10.1 without the parenthesised current version", row)
+	}
+}
