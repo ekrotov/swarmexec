@@ -378,7 +378,7 @@ func (t *treeTab) detailFor(n *tview.TreeNode) func(width int) []string {
 }
 
 // serviceBoxLines is the box's renderer for a service: the two lines of the
-// narrow block, then one line per resource, then the coverage when incomplete.
+// narrow block, the coverage when it is incomplete, then one line per resource.
 //
 // The row folds a service to its worst replica per resource and keeps nothing
 // of where that came from. The box says what a scannable row cannot: what the
@@ -391,20 +391,29 @@ func (t *treeTab) detailFor(n *tview.TreeNode) func(width int) []string {
 // Accepted gap in the row, recorded here so the next round sees it: when only
 // some replicas answered, the row shows the worst of what WAS measured with no
 // hint that one is missing, and the unmeasured replica could be the one at
-// 99%. The row has no room for that; the "seen" line below is where it shows.
+// 99%. The row has no room for that; the "seen" line is where it shows.
+//
+// Why "seen" comes BEFORE the readings and not after them, where it was first
+// written. Draw stops at the box's height and drops whatever is left, from the
+// bottom — so last meant first to go, and on a 12-row terminal (four rows of
+// chrome, two of frame, six lines of box) the coverage line was the one line
+// that vanished, silently, while every other cut in this panel is marked. It
+// is a caveat about the numbers that follow, so stating it first both reads
+// correctly and costs nothing: what a short box now drops is a replica
+// continuation line, whose resource line above it still carries the figure.
 func serviceBoxLines(s resolve.Service, suffix string, width int, full bool, su svcUsage) []string {
 	out, _ := serviceDetail(s, suffix, width, full)
 	avail := width - detailLabelWidth
 	if avail < 1 {
 		return out
 	}
+	if su.Measured > 0 && su.Measured < su.Total {
+		out = append(out, detailLine("seen", clampWidth(fmt.Sprintf("%d of %d replicas measured", su.Measured, su.Total), avail)))
+	}
 	out = append(out, usageBoxLine("cpu", su.CPUReady && su.WorstCPU != nil, su.CPURatio, cpuDenominator(su.containerUsage), su.WorstCPU, avail)...)
 	// A non-nil WorstMem only means some replica answered: memory has no ready
 	// flag, so it is set even at ratio 0. It is a measurement, not an alarm.
 	out = append(out, usageBoxLine("mem", su.WorstMem != nil, su.MemRatio, memDenominator(su.containerUsage), su.WorstMem, avail)...)
-	if su.Measured > 0 && su.Measured < su.Total {
-		out = append(out, detailLine("seen", clampWidth(fmt.Sprintf("%d of %d replicas measured", su.Measured, su.Total), avail)))
-	}
 	return out
 }
 

@@ -179,20 +179,22 @@
         Above a tab width of 144 columns the box may be taller than two lines, and below the
         image and the ports it adds what the row cannot say:
       </p>
-      <div class="prompt">cpu    52% of node's 4 cores
+      <div class="prompt">seen   2 of 3 replicas measured
+cpu    52% of node's 4 cores
        slot 1 on docker3v2
 mem    88% of 8GiB limit
-       slot 2 on docker2v2
-seen   2 of 3 replicas measured</div>
+       slot 2 on docker2v2</div>
       <p>
         <strong>The denominator is the point.</strong> 90% of a 256&nbsp;MB limit is about
         to be OOM-killed; 90% of a 64&nbsp;GB node is a different conversation. Each resource
         names <strong>its own</strong> worst replica, because CPU and memory peak
         independently and one shared &ldquo;worst replica&rdquo; line would name a replica
         that is worst at nothing. The <code>seen</code> line appears only when some replica
-        was not measured. It matters because the row shows the worst of what <em>was</em>
-        measured, with no hint that one is missing, and the unmeasured replica could be the
-        one at 99%. On a container leaf the box shows that container's own values, with no
+        was not measured, and it leads the readings rather than following them: it is a
+        caveat about the figures below it, and on a short terminal the box drops its last
+        lines, which must never be this one. It matters because the row shows the worst of
+        what <em>was</em> measured, with no hint that one is missing, and the unmeasured
+        replica could be the one at 99%. On a container leaf the box shows that container's own values, with no
         replica line.
       </p>
       <p>

@@ -651,9 +651,60 @@ func TestBox_SaysWhenNotEveryReplicaWasMeasured(t *testing.T) {
 	one := containerUsage{CPUReady: true, CPURatio: 0.5, CPULimitCores: 2, MemBytes: 1, MemRatio: 0.5, MemLimitBytes: 1 << 30}
 	tt := boxUI(t, webCands(), map[string]containerUsage{"c1": one, "c2": one})
 	got := boxLines(tt, svcNodeNamed(t, tt, "web"))
-	if len(got) != 7 || got[6] != "seen   2 of 3 replicas measured" {
-		t.Errorf("2 of 3: got %q, want a coverage line", got)
+	// It leads the readings: a caveat about figures belongs before them, and
+	// Draw drops a short box's LAST lines (see TestBox_AShortBoxKeepsTheCoverage).
+	if len(got) != 7 || got[2] != "seen   2 of 3 replicas measured" {
+		t.Errorf("2 of 3: got %q, want a coverage line right after the ports", got)
 	}
+}
+
+// Draw stops at the box's height and drops what is left, so the last line is
+// the first to go. On a 12-row terminal — four rows of tab chrome, two of
+// frame — the box holds six lines and the seventh falls off. That must not be
+// the coverage line: without it a service measured on 2 of 3 replicas shows
+// its figures with full confidence, and the unmeasured replica could be the
+// one at 99%. What falls off instead is a replica continuation line, whose
+// resource line above it still carries the number.
+func TestBox_AShortBoxKeepsTheCoverage(t *testing.T) {
+	usage := map[string]containerUsage{
+		"c1": {CPUReady: true, CPURatio: 0.9, CPULimited: true, CPULimitCores: 1, MemBytes: 1, MemRatio: 0.1, MemLimitBytes: 8 << 30},
+		"c2": {CPUReady: true, CPURatio: 0.2, CPULimitCores: 4, MemBytes: 1, MemRatio: 0.7, MemLimited: true, MemLimitBytes: 256 << 20},
+	}
+	tt := boxUI(t, webCands(), usage)
+	box := boxDrawn(t, tt, detailSideMinWidth, 8)
+	if len(box) != 6 {
+		t.Fatalf("the box drew %d inner lines, want the six a 12-row terminal leaves: %q", len(box), box)
+	}
+	if box[2] != "seen   2 of 3 replicas measured" {
+		t.Errorf("drawn box = %q, want the coverage line to survive the cut", box)
+	}
+	// Guard: the box really was too short, or the assertion above holds for a
+	// box that dropped nothing.
+	if last := box[len(box)-1]; !strings.HasPrefix(last, "mem ") {
+		t.Errorf("last drawn line = %q, want the mem line with its replica cut off", last)
+	}
+}
+
+// boxDrawn draws the whole tab at w x h and returns what landed inside the
+// detail's frame, trailing blanks trimmed — the drawn cells, so the question
+// is what the operator actually sees.
+func boxDrawn(t *testing.T, tt *treeTab, w, h int) []string {
+	t.Helper()
+	rows := drawPrimitive(t, tt.widget(), w, h)
+	x, y, iw, ih := tt.detail.GetInnerRect()
+	var out []string
+	for i := y; i < y+ih && i < len(rows); i++ {
+		r := []rune(rows[i])
+		if x >= len(r) {
+			out = append(out, "")
+			continue
+		}
+		out = append(out, strings.TrimRight(string(r[x:min(x+iw, len(r))]), " "))
+	}
+	for len(out) > 0 && out[len(out)-1] == "" {
+		out = out[:len(out)-1]
+	}
+	return out
 }
 
 // Not measured must never look like 0%, and a non-nil WorstMem at ratio 0 is
