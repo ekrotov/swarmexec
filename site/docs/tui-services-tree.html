@@ -323,9 +323,10 @@ mem    88% of 8GiB limit
         carry what it is actually <em>using</em> right now — until now swarmexec could only
         show what the scheduler had <em>booked</em> (see the <a href="/docs/tui-nodes#tui-nodes">Nodes tab</a>). A container
         or a service whose usage crosses <strong>70%</strong> gets an orange reading and
-        <strong>90%</strong> a red one, at the end of the row: the resource named in
-        <strong>words</strong> — <code>cpu</code> or <code>mem</code> — followed by the
-        percentage (<span class="tc-red">cpu&nbsp;94%</span>,
+        <strong>90%</strong> a red one. The two readings are the last <em>cells</em> of the row,
+        with only the version marker and the rolling-update badge after them, and each is
+        the resource named in <strong>words</strong> — <code>cpu</code> or <code>mem</code>
+        — followed by the percentage (<span class="tc-red">cpu&nbsp;94%</span>,
         <span class="tc-amber">mem&nbsp;91%</span>). Both cells are present on every row;
         below 70% they carry no colour, so the colour, not the presence of the cell, is what
         makes an alarm an alarm. Words rather than symbols, and at the same width: a
