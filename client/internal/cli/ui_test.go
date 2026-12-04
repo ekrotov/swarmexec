@@ -153,7 +153,9 @@ func serviceParent(root, leaf *tview.TreeNode) *tview.TreeNode {
 
 func TestServiceRow_VersionMarkerBeforeUpdateBadge(t *testing.T) {
 	s := resolve.Service{Name: "web", Mode: "replicated", UpdateState: "updating"}
-	got := serviceRow(s, svcColumns{name: 3}, "", "", "[green]↑ 2.5.0[-]")
+	// Plain text, as versionMarker's contract says the input is: it is the
+	// reason the rune-wise clampWidth behind it cannot split a colour tag.
+	got := serviceRow(s, svcColumns{name: 3}, "", "", "↑ 2.5.0")
 	iv, iu := strings.Index(got, "2.5.0"), strings.Index(got, "updating")
 	if iv < 0 || iu < 0 || iv > iu {
 		t.Errorf("row = %q, want the available version before the rolling-update badge", got)
@@ -163,8 +165,12 @@ func TestServiceRow_VersionMarkerBeforeUpdateBadge(t *testing.T) {
 // A pathological tag must not push the row under the context sidebar.
 func TestServiceRow_VersionMarkerIsCapped(t *testing.T) {
 	base := serviceRow(resolve.Service{Name: "web"}, svcColumns{name: 3}, "", "", "")
-	long := "[green]↑ " + strings.Repeat("v", 200) + "[-]"
-	got := serviceRow(resolve.Service{Name: "web"}, svcColumns{name: 3}, "", "", strings.Replace(long, "[green]", "", 1))
+	// Plain text: that is what versionMarker is handed in the tab (a tag
+	// would make its rune-wise cut unsafe, which is why the contract says so),
+	// and the test passed before only because clampWidth happened to strip the
+	// trailing tag cleanly.
+	long := "↑ " + strings.Repeat("v", 200)
+	got := serviceRow(resolve.Service{Name: "web"}, svcColumns{name: 3}, "", "", long)
 	if extra := tview.TaggedStringWidth(got) - tview.TaggedStringWidth(base); extra != 2+versionMarkerWidth {
 		t.Errorf("marker added %d columns, want exactly %d", extra, 2+versionMarkerWidth)
 	}
