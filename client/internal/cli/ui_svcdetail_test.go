@@ -793,3 +793,46 @@ func TestBox_AGlobalServiceNamesOnlyTheNode(t *testing.T) {
 		t.Errorf("got %q, want each replica line to be the node alone", got)
 	}
 }
+
+// A left click on the detail block must not take the keyboard. tview's default
+// Box.MouseHandler consumes MouseLeftDown by focusing the box, and Flex offers
+// the event to each child until one takes it — so a click on the block (beside
+// the tree, a 43-column full-height target) left j/k, Enter, the tab digits and
+// D doing nothing until the operator clicked back onto the tree.
+func TestDetailBlockDeclinesAClick(t *testing.T) {
+	tt := treeTabWith(t)
+	app := tview.NewApplication()
+	app.SetFocus(tt.widget())
+	setFocus := func(p tview.Primitive) { app.SetFocus(p) }
+	drawPrimitive(t, tt.widget(), detailSideMinWidth, 20)
+	if got := app.GetFocus(); got != tview.Primitive(tt.tree) {
+		t.Fatalf("guard: focus is %T, want the tree before any click", got)
+	}
+	x, y, w, h := tt.detail.GetRect()
+	if x <= 0 || w <= 0 || h <= 0 {
+		t.Fatalf("guard: the block is at %d,%d %dx%d, want it beside the tree", x, y, w, h)
+	}
+
+	click := func(cx, cy int) bool {
+		ev := tcell.NewEventMouse(cx, cy, tcell.Button1, tcell.ModNone)
+		consumed, _ := tt.widget().MouseHandler()(tview.MouseLeftDown, ev, setFocus)
+		return consumed
+	}
+	// Guard: the same machinery does deliver a click the tree wants.
+	if tx, ty, tw, th := tt.tree.GetRect(); !click(tx+tw/2, ty+th/2) {
+		t.Fatalf("guard: a click at %d,%d on the tree was not consumed", tx+tw/2, ty+th/2)
+	}
+	if consumed := click(x+w/2, y+h/2); consumed {
+		t.Errorf("the detail block consumed a left click; it is not interactive")
+	}
+	if got := app.GetFocus(); got != tview.Primitive(tt.tree) {
+		t.Fatalf("after the click the focus is %T, want it still on the tree", got)
+	}
+	// The real symptom: the keyboard still reaches the tab, dispatched where
+	// the application would dispatch it.
+	was := tt.imageFull
+	app.GetFocus().InputHandler()(tcell.NewEventKey(tcell.KeyRune, 'D', tcell.ModNone), setFocus)
+	if tt.imageFull == was {
+		t.Errorf("after the click D did not reach the tab: image_full stayed %v", was)
+	}
+}
