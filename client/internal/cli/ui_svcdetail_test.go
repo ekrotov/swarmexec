@@ -723,3 +723,22 @@ func TestBox_ACutReplicaIsMarked(t *testing.T) {
 		t.Errorf("short node: %q, want it whole", short)
 	}
 }
+
+// A global service's task carries no slot — resolve leaves Slot at 0 — which is
+// why slotText returns nothing for one and the leaf label omits the cell. The
+// box has to agree: "slot 0 on node-a" names a replica that does not exist, and
+// for a global service the node is the whole answer.
+func TestBox_AGlobalServiceNamesOnlyTheNode(t *testing.T) {
+	cands := []resolve.Candidate{{Service: "web", NodeName: "node-a", ContainerID: "c1"}}
+	one := containerUsage{CPUReady: true, CPURatio: 0.5, CPULimited: true, CPULimitCores: 2, MemBytes: 1, MemRatio: 0.5, MemLimitBytes: 1 << 30}
+	tt := boxUI(t, cands, map[string]containerUsage{"c1": one})
+	got := boxLines(tt, svcNodeNamed(t, tt, "web"))
+	for _, line := range got {
+		if strings.Contains(line, "slot") {
+			t.Fatalf("global service: line %q invents a slot; all lines %q", line, got)
+		}
+	}
+	if len(got) != 6 || got[3] != "       node-a" || got[5] != "       node-a" {
+		t.Errorf("got %q, want each replica line to be the node alone", got)
+	}
+}

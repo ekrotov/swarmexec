@@ -446,7 +446,16 @@ func usageBoxLine(label string, measured bool, ratio float64, denom string, from
 	if from == nil {
 		return out
 	}
-	who := fmt.Sprintf("slot %d on %s", from.Slot, dockerfmt.OrDash(from.NodeName))
+	// The slot cell comes from slotText, the same function the leaf label uses,
+	// so the two surfaces cannot drift: a global service's task carries Slot 0
+	// (resolve fills no slot for one), and "slot 0 on node-a" would name a
+	// replica that does not exist. slotText is empty for those, and then the
+	// node name is the whole answer — which is exactly what the line is for,
+	// saying WHICH replica this reading came from.
+	who := dockerfmt.OrDash(from.NodeName)
+	if slot := slotText(*from); slot != "" {
+		who = slot + " on " + who
+	}
 	if tview.TaggedStringWidth(who) > avail {
 		who = clampWidth(who, max(avail-1, 0)) + imageref.Ellipsis
 		who = clampWidth(who, avail)
