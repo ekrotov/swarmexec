@@ -700,3 +700,24 @@ func TestNarrowDetailStaysTwoLines(t *testing.T) {
 		t.Errorf("narrow block has %d lines, want %d", n, detailContentLines)
 	}
 }
+
+// A cut replica is marked, never silent: two long node names that differ only
+// at the end must not render as the same string.
+func TestBox_ACutReplicaIsMarked(t *testing.T) {
+	one := containerUsage{CPUReady: true, CPURatio: 0.5, CPULimited: true, CPULimitCores: 2, MemBytes: 1, MemRatio: 0.5, MemLimitBytes: 1 << 30}
+	line := func(node string) string {
+		cands := []resolve.Candidate{{Service: "web", Slot: 1, NodeName: node, ContainerID: "c1"}}
+		tt := boxUI(t, cands, map[string]containerUsage{"c1": one})
+		return boxLines(tt, svcNodeNamed(t, tt, "web"))[2]
+	}
+	long := line("docker3v2-production-old")
+	if !strings.HasSuffix(long, imageref.Ellipsis) || tview.TaggedStringWidth(long) > detailSideInnerMin {
+		t.Errorf("long node: %q, want a marked cut within %d columns", long, detailSideInnerMin)
+	}
+	if !strings.Contains(long, "50% of 2-core limit") {
+		t.Errorf("long node: %q, want the denominator kept whole", long)
+	}
+	if short := line("node-a"); strings.Contains(short, imageref.Ellipsis) || !strings.HasSuffix(short, "#1 on node-a") {
+		t.Errorf("short node: %q, want it whole", short)
+	}
+}

@@ -433,7 +433,14 @@ func usageBoxLine(label string, measured bool, ratio float64, denom string, from
 	if from != nil {
 		rest += fmt.Sprintf(" · #%d on %s", from.Slot, dockerfmt.OrDash(from.NodeName))
 	}
-	rest = clampWidth(rest, max(avail-len(pct), 0))
+	// The line may not hold both halves. The replica yields, not the
+	// denominator: the denominator is the reason the line exists, and the
+	// cut is marked like an elided image reference, so an operator can tell
+	// a whole node name from a cut one.
+	if budget := max(avail-len(pct), 0); tview.TaggedStringWidth(rest) > budget {
+		rest = clampWidth(rest, max(budget-1, 0)) + imageref.Ellipsis
+		rest = clampWidth(rest, budget)
+	}
 	if c := usageColor(levelOf(ratio)); c != "" {
 		pct = "[" + c + "]" + pct + "[-]"
 	}
