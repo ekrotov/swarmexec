@@ -111,7 +111,7 @@
         (manager / worker), <code>AVAIL</code> (active / pause / drain, colour-coded),
         <code>STATE</code> (ready / down), <code>CPU%</code> and <code>MEM%</code> (what the
         node's containers use, as a share of the node's cores and memory — measured by its
-        agent on the same pass that puts usage badges on the tree, so containers only, not
+        agent on the same pass that fills the <a href="/docs/tui-services-tree#tui-rows">CPU and MEM cells of every service row</a>, so containers only, not
         the kernel or anything outside docker; yellow from 80&nbsp;%, red from 90&nbsp;%,
         <code>–</code> when the agent did not answer and <code>…</code> while it has its
         first CPU sample only), <code>TASKS</code>
@@ -168,7 +168,7 @@
         blocks are kept deliberately apart because they answer different questions and are
         routinely far apart: a node can be fully booked and idle, or barely booked and on
         fire. The figures come from that node's agent, the same source as the
-        <a href="/docs/tui#tui">usage markers in the service tree</a> — while the CPU delta isn't
+        <a href="/docs/tui-services-tree#tui-usage">CPU and MEM cells in the service tree</a>, which use the same <code>–</code> for &ldquo;not measured&rdquo; — while the CPU delta isn't
         ready yet the line reads <em>measuring…</em>, and a node whose agent is unreachable
         or too old gets no block at all rather than a row of zeros that would read as
         “idle”.
