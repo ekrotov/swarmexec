@@ -1025,18 +1025,18 @@ func (u *ui) confirmKillTask(c resolve.Candidate, ep resolve.Endpoint) {
 // worst across its containers — kept apart because each lands in its own
 // column and a single string could not be padded into two.
 //
-// Both are empty when nothing is known yet or nothing is hot.
+// The usage cell is never empty — before the first reading it is the
+// unmeasured badge, so the first frame already has its columns. Health is
+// empty when there is nothing to say.
 func (t *treeTab) svcBadges(service string) (health, usage string) {
 	st := t.st()
 	u := t.u
 	if len(u.usage) == 0 {
-		return "", ""
+		return "", usageBadge(containerUsage{})
 	}
 	health = strings.TrimSpace(healthBadge(clusterread.HealthOf(u.usage, st.cands, service)))
-	if agg, ok := serviceUsage(u.usage, st.cands, service); ok {
-		usage = usageBadge(agg)
-	}
-	return health, usage
+	agg, _ := serviceUsage(u.usage, st.cands, service)
+	return health, usageBadge(agg)
 }
 
 // stackHealth folds the healthcheck verdicts of every container under a stack

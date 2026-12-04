@@ -57,6 +57,10 @@ func levelOf(ratio float64) usageLevel {
 // their colour tags cannot disturb the alignment — the same place the
 // rolling-update badge lives.
 //
+// Always shown, even when nothing is wrong: the panel's job is "show me how it
+// stands", not "warn me when it gets tight". Presence used to be the alarm and
+// would have been wallpaper on every row; now the colour is.
+//
 // Words, not glyphs. These were ⚡ and ▣, which cost the same width and read as
 // neither cpu nor memory to anyone who had not been told — and a marker whose
 // meaning has to be looked up is not doing its job. "cpu"/"mem" also cannot
@@ -66,9 +70,8 @@ const (
 	memGlyph = "mem"
 )
 
-// usageColor maps a level to a tview colour tag. usageOK has none — a row that
-// is fine gets no marker at all, or the badges would be wallpaper rather than a
-// signal.
+// usageColor maps a level to a tview colour tag. usageOK has none: a reading
+// that is fine is shown plain, and the colour is what makes the alarm an alarm.
 func usageColor(l usageLevel) string {
 	switch l {
 	case usageCrit:
@@ -80,43 +83,40 @@ func usageColor(l usageLevel) string {
 	}
 }
 
-// usageBadge renders the markers for one container: one per resource that has
-// crossed the warning threshold, each with its own colour. Empty below the
-// threshold, and empty for CPU while the agent has only taken one reading —
-// "not measured yet" must not look like "fine".
 // usageSlot is the width of one reading ("cpu 100%"), and every row reserves
 // both slots whether it fills them or not.
 //
-// Only a reading past the warn threshold is shown, so a service that is busy
-// on memory and idle on CPU prints one marker. Appending the markers that
-// happen to exist put that lone "mem 87%" exactly where every other row
-// carries its CPU figure, and the column stopped meaning anything — the two
-// are read down the screen, not across one line.
+// Both slots are always filled: the number below the thresholds, a dash when
+// there is no reading. Printing only what crossed a threshold put a lone
+// "mem 87%" exactly where every other row carries its CPU figure, and the
+// column stopped meaning anything — the two are read down the screen, not
+// across one line.
 const usageSlot = len("cpu 100%")
 
 // usageBadge renders a container's CPU and memory readings into those two
-// fixed slots. Both empty is still the empty string: a quiet service gets no
-// trailing whitespace and no highlight running past its text.
+// fixed slots. It is never empty and its cells are padded, not trimmed, so a
+// measured and an unmeasured badge have the same width and the columns line up
+// down the screen — for service rows and container leaves alike.
 func usageBadge(u containerUsage) string {
 	cpu := usageCell(u.CPUReady, u.CPURatio, cpuGlyph)
-	mem := usageCell(true, u.MemRatio, memGlyph)
-	if cpu == "" && mem == "" {
-		return ""
-	}
-	return strings.TrimRight("  "+pad(cpu, usageSlot)+"  "+pad(mem, usageSlot), " ")
+	// Memory has no ready flag; a running container holds some bytes, so
+	// neither bytes nor ratio means no reading rather than a measured zero.
+	mem := usageCell(u.MemBytes > 0 || u.MemRatio > 0, u.MemRatio, memGlyph)
+	return "  " + pad(cpu, usageSlot) + "  " + pad(mem, usageSlot)
 }
 
-// usageCell is one reading, or "" when there is nothing to report — no
-// reading yet, or one below the warn threshold.
+// usageCell is one reading: the number, coloured from the warn threshold up,
+// or a dash when there is no reading yet — "not measured" must never look
+// like 0%.
 func usageCell(ready bool, ratio float64, glyph string) string {
 	if !ready {
-		return ""
+		return glyph + "  –"
 	}
-	c := usageColor(levelOf(ratio))
-	if c == "" {
-		return ""
+	text := glyph + " " + clusterread.FormatRatio(ratio)
+	if c := usageColor(levelOf(ratio)); c != "" {
+		return "[" + c + "]" + text + "[-]"
 	}
-	return fmt.Sprintf("[%s]%s %s[-]", c, glyph, clusterread.FormatRatio(ratio))
+	return text
 }
 
 // pad widens a cell to w columns, counting what the terminal shows rather than

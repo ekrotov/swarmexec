@@ -287,11 +287,10 @@ func TestRemarkUsageKeepsTheTree(t *testing.T) {
 	web := tt.root.GetChildren()[0]
 	web.SetExpanded(true)
 	leaf := web.GetChildren()[0]
-	before := leaf.GetText()
 
 	u.usage = map[string]containerUsage{"aaa111": {Health: clusterread.HealthUnhealthy}}
 	tt.remarkUsage()
-	if got := leaf.GetText(); got != before+containerHealthBadge(clusterread.HealthUnhealthy) {
+	if got := leaf.GetText(); got != tt.st().leafBase["aaa111"]+containerHealthBadge(clusterread.HealthUnhealthy)+usageBadge(containerUsage{}) {
 		t.Errorf("re-marked leaf = %q", got)
 	}
 	if !web.IsExpanded() || tt.root.GetChildren()[0] != web {
