@@ -10,6 +10,7 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
+	"swarmexec/client/internal/imageref"
 	"swarmexec/client/internal/resolve"
 )
 
@@ -85,13 +86,13 @@ func TestServiceRow(t *testing.T) {
 	// Every row opens with the fixed security-marker slot (blank when clean).
 	blank := strings.Repeat(" ", securityBadgeWidth)
 	// The image and the ports are in the detail block, not the row.
-	if got, want := serviceRow(web, cols, "", ""), blank+"web     replicated  1/3"; got != want {
+	if got, want := serviceRow(web, cols, "", "", ""), blank+"web     replicated  1/3"; got != want {
 		t.Errorf("serviceRow(web) = %q, want %q", got, want)
 	}
 	// Nothing follows the count, so the padded columns must not leave a
 	// trailing space.
 	db := resolve.Service{Name: "db", Mode: "global", Running: 2, Desired: 2, Image: "postgres:15"}
-	got := serviceRow(db, cols, "", "")
+	got := serviceRow(db, cols, "", "", "")
 	if strings.HasSuffix(got, " ") {
 		t.Errorf("serviceRow(db) has trailing space: %q", got)
 	}
@@ -148,4 +149,36 @@ func serviceParent(root, leaf *tview.TreeNode) *tview.TreeNode {
 		return p
 	}
 	return nil
+}
+
+func TestServiceRow_VersionMarkerBeforeUpdateBadge(t *testing.T) {
+	s := resolve.Service{Name: "web", Mode: "replicated", UpdateState: "updating"}
+	got := serviceRow(s, svcColumns{name: 3}, "", "", "[green]↑ 2.5.0[-]")
+	iv, iu := strings.Index(got, "2.5.0"), strings.Index(got, "updating")
+	if iv < 0 || iu < 0 || iv > iu {
+		t.Errorf("row = %q, want the available version before the rolling-update badge", got)
+	}
+}
+
+// A pathological tag must not push the row under the context sidebar.
+func TestServiceRow_VersionMarkerIsCapped(t *testing.T) {
+	base := serviceRow(resolve.Service{Name: "web"}, svcColumns{name: 3}, "", "", "")
+	long := "[green]↑ " + strings.Repeat("v", 200) + "[-]"
+	got := serviceRow(resolve.Service{Name: "web"}, svcColumns{name: 3}, "", "", strings.Replace(long, "[green]", "", 1))
+	if extra := tview.TaggedStringWidth(got) - tview.TaggedStringWidth(base); extra > 2+versionMarkerWidth {
+		t.Errorf("marker added %d columns, want at most %d", extra, 2+versionMarkerWidth)
+	}
+	if !strings.Contains(got, imageref.Ellipsis) {
+		t.Errorf("row = %q, want a cut marker to end in the ellipsis", got)
+	}
+}
+
+// The marker must not disturb what is lined up to its left.
+func TestServiceRow_VersionDoesNotMoveTheCells(t *testing.T) {
+	c := svcColumns{name: 10, mode: 10, repl: 5}
+	with := serviceRow(resolve.Service{Name: "web", Ports: "80"}, c, "", "cpu 10%", "↑ 2.5.0")
+	without := serviceRow(resolve.Service{Name: "web", Ports: "80"}, c, "", "cpu 10%", "")
+	if !strings.HasPrefix(with, strings.TrimRight(without, " ")) {
+		t.Errorf("the marker moved the cells:\n%q\n%q", with, without)
+	}
 }

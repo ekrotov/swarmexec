@@ -294,11 +294,11 @@ func (t *treeTab) onSelect(node *tview.TreeNode) {
 }
 
 // remarkServices is what a finished background version check calls. The
-// "↑ 2.12.0" annotation lives in the detail block, whose renderer captured the
-// suffix when it was built, so the detail is rebuilt for the node under the
-// cursor. The service rows no longer carry the annotation: re-marking them is
-// text-identical today and kept only so a future row field fed by the registry
-// would not be forgotten here.
+// "↑ 2.12.0" annotation appears twice: as the marker at the end of every
+// service row, and in the detail block, whose renderer captured the suffix when
+// it was built. So every row is re-marked (markService asks versionSuffixFor
+// again, and the registry has answered by now), and the detail is rebuilt for
+// the node under the cursor.
 func (t *treeTab) remarkServices() {
 	eachServiceNode(t.root, t.markService)
 	t.detail.setRender(t.detailFor(t.tree.GetCurrentNode()))
@@ -328,7 +328,7 @@ func (t *treeTab) markService(n *tview.TreeNode) {
 	}
 	svc := st.byName[ref.name]
 	health, usage := t.svcBadges(ref.name)
-	row := serviceRow(svc, st.cols, health, usage)
+	row := serviceRow(svc, st.cols, health, usage, t.versionSuffixFor(svc))
 	switch {
 	case len(n.GetChildren()) == 0:
 		n.SetText("  " + row)
@@ -570,7 +570,7 @@ func (t *treeTab) addStackNodes(svcs []resolve.Service, pos treePos, cur *treeCu
 func (t *treeTab) addService(st *treeState, parent *tview.TreeNode, row shownService, leaves leafColumns, pos treePos, cur *treeCursor) {
 	s := row.svc
 	health, usage := t.svcBadges(s.Name)
-	svcNode := tview.NewTreeNode(serviceRow(s, st.cols, health, usage)).
+	svcNode := tview.NewTreeNode(serviceRow(s, st.cols, health, usage, t.versionSuffixFor(s))).
 		SetColor(t.svcColor(s)).
 		SetReference(svcRef{name: s.Name}).
 		SetExpanded(pos.svcFolds[s.Name])

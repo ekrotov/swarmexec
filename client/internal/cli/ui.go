@@ -21,6 +21,7 @@ import (
 	"swarmexec/client/internal/config"
 	"swarmexec/client/internal/dockerctx"
 	"swarmexec/client/internal/endpoint"
+	"swarmexec/client/internal/imageref"
 	"swarmexec/client/internal/portfwd"
 	"swarmexec/client/internal/resolve"
 	"swarmexec/client/internal/secscan"
@@ -946,12 +947,22 @@ func (c *svcColumns) growTo(other svcColumns) {
 // of every row and pushed the readings under the context sidebar. They live in
 // the detail block under the tree (see serviceDetailLines).
 //
-// The update badge is the one thing still appended raw, at the very end: it is
-// transient by definition, and nothing is lined up behind it.
+// What the row does carry of the image is the one-word verdict: the available
+// version ("↑ 2.12.0"), so an operator sees which services have an update
+// without moving the cursor onto each. It is a marker, not a column: most
+// services have none, so a column would be empty on nearly every row and still
+// cost every row its width. It is appended after the padded cells, capped at
+// versionMarkerWidth, and empty (not a placeholder) while the registry has not
+// answered, because "not asked yet" must not look like "no update". The detail
+// block keeps its own copy of the annotation.
+//
+// The update badge follows it, at the very end: it is transient by definition,
+// and nothing is lined up behind either of them. Availability comes first, then
+// the running update.
 //
 // Trailing padding is trimmed, so a row that fills none of the optional cells
 // ends at its text and a selected row's highlight does not run past it.
-func serviceRow(s resolve.Service, c svcColumns, health, usage string) string {
+func serviceRow(s resolve.Service, c svcColumns, health, usage, version string) string {
 	var b strings.Builder
 	// The security marker leads the row, in a fixed-width slot every service
 	// occupies, so the shields form a vertical scan column and the name column
@@ -970,7 +981,30 @@ func serviceRow(s resolve.Service, c svcColumns, health, usage string) string {
 		b.WriteString("  " + pad(health, c.health))
 	}
 	b.WriteString(usage)
-	return strings.TrimRight(b.String(), " ") + updateBadge(s.UpdateState)
+	return strings.TrimRight(b.String(), " ") + versionMarker(version) + updateBadge(s.UpdateState)
+}
+
+// versionMarkerWidth caps the available-version marker at the end of a service
+// row. An image tag is a string an operator can make arbitrarily long, and an
+// uncapped marker at the row's end would push the row under the context
+// sidebar, which is exactly what moving the image reference out of the row was
+// for. Wide enough for "↑ 12.345.6-rc.1"; anything longer is cut like a
+// reference, with imageref.Ellipsis.
+const versionMarkerWidth = 18
+
+// versionMarker is the row's trailing version annotation: two spaces of
+// separation, then the text capped to versionMarkerWidth columns. Width is
+// measured with tview's tag-aware width, not len(), as the text may carry
+// colour tags or wide runes. Empty in, empty out.
+func versionMarker(version string) string {
+	version = strings.TrimSpace(version)
+	if version == "" {
+		return ""
+	}
+	if tview.TaggedStringWidth(version) > versionMarkerWidth {
+		version = clampWidth(version, versionMarkerWidth-1) + imageref.Ellipsis
+	}
+	return "  " + version
 }
 
 // securityBadgeWidth is the fixed leading slot every service row reserves for

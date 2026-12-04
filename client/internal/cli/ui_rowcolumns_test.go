@@ -37,9 +37,9 @@ func TestMemoryReadingKeepsItsColumnWithoutACPUReading(t *testing.T) {
 	cols := rowCols(svcs)
 
 	both := serviceRow(svcs[0], cols, "",
-		usageBadge(containerUsage{CPUReady: true, CPURatio: 0.93, MemRatio: 0.91}))
+		usageBadge(containerUsage{CPUReady: true, CPURatio: 0.93, MemRatio: 0.91}), "")
 	memOnly := serviceRow(svcs[0], cols, "",
-		usageBadge(containerUsage{CPUReady: true, CPURatio: 0.05, MemRatio: 0.88}))
+		usageBadge(containerUsage{CPUReady: true, CPURatio: 0.05, MemRatio: 0.88}), "")
 
 	want, got := offsetOf(both, "mem "), offsetOf(memOnly, "mem ")
 	if want < 0 || got < 0 {
@@ -61,8 +61,8 @@ func TestReadingsAlignWhetherOrNotAServicePublishesPorts(t *testing.T) {
 	cols := rowCols(svcs)
 	badge := usageBadge(containerUsage{CPUReady: true, CPURatio: 0.93, MemRatio: 0.91})
 
-	withPorts := serviceRow(svcs[0], cols, "", badge)
-	without := serviceRow(svcs[1], cols, "", badge)
+	withPorts := serviceRow(svcs[0], cols, "", badge, "")
+	without := serviceRow(svcs[1], cols, "", badge, "")
 	if a, b := offsetOf(withPorts, "cpu "), offsetOf(without, "cpu "); a != b || a < 0 {
 		t.Errorf("CPU reading at column %d with ports, %d without\n with:    %q\n without: %q",
 			a, b, withPorts, without)
@@ -77,8 +77,8 @@ func TestHealthMarkerDoesNotMoveTheReadings(t *testing.T) {
 	cols.growTo(svcColumns{health: tview.TaggedStringWidth(sick)})
 	badge := usageBadge(containerUsage{CPUReady: true, CPURatio: 0.93, MemRatio: 0.91})
 
-	healthy := serviceRow(svcs[0], cols, "", badge)
-	unhealthy := serviceRow(svcs[0], cols, sick, badge)
+	healthy := serviceRow(svcs[0], cols, "", badge, "")
+	unhealthy := serviceRow(svcs[0], cols, sick, badge, "")
 	if a, b := offsetOf(healthy, "cpu "), offsetOf(unhealthy, "cpu "); a != b || a < 0 {
 		t.Errorf("CPU reading at column %d when healthy, %d when not\n healthy:   %q\n unhealthy: %q",
 			a, b, healthy, unhealthy)
@@ -93,7 +93,7 @@ func TestHealthMarkerDoesNotMoveTheReadings(t *testing.T) {
 func TestHealthMarkerShowsBeforeItsColumnIsMeasured(t *testing.T) {
 	svcs := []resolve.Service{{Name: "web", Mode: "replicated", Image: "nginx:1.27"}}
 	sick := strings.TrimSpace(healthBadge(clusterread.ServiceHealth{Starting: 1}))
-	row := serviceRow(svcs[0], rowCols(svcs), sick, "")
+	row := serviceRow(svcs[0], rowCols(svcs), sick, "", "")
 	if !strings.Contains(row, "1 starting") {
 		t.Errorf("row = %q, want the health marker shown with a zero-width column", row)
 	}
@@ -102,7 +102,7 @@ func TestHealthMarkerShowsBeforeItsColumnIsMeasured(t *testing.T) {
 func TestTheServiceRowNoLongerCarriesImageOrPorts(t *testing.T) {
 	s := resolve.Service{Name: "web", Mode: "replicated", Running: 1, Desired: 1,
 		Image: "nginx:1.27", Ports: "*:80->80/tcp"}
-	row := serviceRow(s, serviceWidths([]resolve.Service{s}), "", "")
+	row := serviceRow(s, serviceWidths([]resolve.Service{s}), "", "", "")
 	for _, gone := range []string{"nginx", "80->80"} {
 		if strings.Contains(row, gone) {
 			t.Errorf("row = %q, still carries %q", row, gone)
@@ -119,8 +119,8 @@ func TestOneLongImageNoLongerWidensTheList(t *testing.T) {
 	short := resolve.Service{Name: "web", Mode: "replicated", Running: 1, Desired: 1, Image: "nginx:1.27"}
 	long := resolve.Service{Name: "adm", Mode: "replicated", Running: 1, Desired: 1,
 		Image: "registry.logle.io/internal-tools/cloud-prices-idealo/admin:c0996582"}
-	alone := serviceRow(short, serviceWidths([]resolve.Service{short}), "", "")
-	beside := serviceRow(short, serviceWidths([]resolve.Service{short, long}), "", "")
+	alone := serviceRow(short, serviceWidths([]resolve.Service{short}), "", "", "")
+	beside := serviceRow(short, serviceWidths([]resolve.Service{short, long}), "", "", "")
 	if alone != beside {
 		t.Errorf("a long image elsewhere changed this row:\n alone: %q\nbeside: %q", alone, beside)
 	}
