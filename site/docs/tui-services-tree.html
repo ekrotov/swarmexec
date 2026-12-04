@@ -235,7 +235,11 @@ seen   2 of 3 replicas measured</div>
         label, and a digest-pinned reference is around 120 columns, so on an ordinary
         terminal it fits with room to spare. A reference longer than both lines together
         ends in <code>…</code>, and the raw JSON (<kbd>i</kbd> then <kbd>3</kbd>) still has all of
-        it. A reference that fits on one line is not affected and the ports stay. It is a
+        it. <strong>That is the narrow layout, under the tree.</strong> In the box beside the tree
+        (above 144 columns) each content line is only about 34 columns, so the two together
+        hold roughly 68: a digest-pinned reference of around 120 columns still ends in
+        <code>…</code> there, <kbd>D</kbd> or not, because the box is narrower than the strip
+        it replaces. Use the raw JSON for the whole reference. A reference that fits on one line is not affected and the ports stay. It is a
         view setting, not a cluster one: it applies to every context in the session and
         resets when you leave the UI.
         Remappable as <code>image_full</code> in
