@@ -398,10 +398,10 @@ func serviceBoxLines(s resolve.Service, suffix string, width int, full bool, su 
 	if avail < 1 {
 		return out
 	}
-	out = append(out, usageBoxLine("cpu", su.CPUReady && su.WorstCPU != nil, su.CPURatio, cpuDenominator(su.containerUsage), su.WorstCPU, avail))
+	out = append(out, usageBoxLine("cpu", su.CPUReady && su.WorstCPU != nil, su.CPURatio, cpuDenominator(su.containerUsage), su.WorstCPU, avail)...)
 	// A non-nil WorstMem only means some replica answered: memory has no ready
 	// flag, so it is set even at ratio 0. It is a measurement, not an alarm.
-	out = append(out, usageBoxLine("mem", su.WorstMem != nil, su.MemRatio, memDenominator(su.containerUsage), su.WorstMem, avail))
+	out = append(out, usageBoxLine("mem", su.WorstMem != nil, su.MemRatio, memDenominator(su.containerUsage), su.WorstMem, avail)...)
 	if su.Measured > 0 && su.Measured < su.Total {
 		out = append(out, detailLine("seen", clampWidth(fmt.Sprintf("%d of %d replicas measured", su.Measured, su.Total), avail)))
 	}
@@ -416,35 +416,42 @@ func containerBoxLines(s resolve.Service, suffix string, c resolve.Candidate, wi
 	if avail < 1 {
 		return out
 	}
-	out = append(out, usageBoxLine("cpu", measured && u.CPUReady, u.CPURatio, cpuDenominator(u), nil, avail))
-	out = append(out, usageBoxLine("mem", measured, u.MemRatio, memDenominator(u), nil, avail))
+	out = append(out, usageBoxLine("cpu", measured && u.CPUReady, u.CPURatio, cpuDenominator(u), nil, avail)...)
+	out = append(out, usageBoxLine("mem", measured, u.MemRatio, memDenominator(u), nil, avail)...)
 	return out
 }
 
-// usageBoxLine is one resource: the ratio (coloured like the row), what it is
-// of, and the replica when there is one to name. "not measured" stands in for
-// the whole value when there is no reading, so an absence never reads as 0%.
-func usageBoxLine(label string, measured bool, ratio float64, denom string, from *resolve.Candidate, avail int) string {
+// usageBoxLine is one resource: the ratio (coloured like the row) and what it
+// is of, then, when there is a replica to name, a continuation line under the
+// value with that replica and its node. "not measured" stands in for the whole
+// value when there is no reading, so an absence never reads as 0%.
+//
+// The replica has its own line, as in the design's mockup, because appended to
+// the percentage it did not fit: at the narrowest box the value area is 34
+// columns and "50% of 2-core limit · #1 on docker3v2" is 37. The continuation
+// is the same shape serviceDetail uses for an image that overflows: an empty
+// label, the value indented under the value above. The one cut that remains is
+// a node name too long for a whole line, and it is marked like an elided image
+// reference, so an operator can tell a whole name from a cut one.
+func usageBoxLine(label string, measured bool, ratio float64, denom string, from *resolve.Candidate, avail int) []string {
 	if !measured {
-		return detailLine(label, "not measured")
+		return []string{detailLine(label, "not measured")}
 	}
 	pct := clusterread.FormatRatio(ratio)
-	rest := " of " + denom
-	if from != nil {
-		rest += fmt.Sprintf(" · #%d on %s", from.Slot, dockerfmt.OrDash(from.NodeName))
-	}
-	// The line may not hold both halves. The replica yields, not the
-	// denominator: the denominator is the reason the line exists, and the
-	// cut is marked like an elided image reference, so an operator can tell
-	// a whole node name from a cut one.
-	if budget := max(avail-len(pct), 0); tview.TaggedStringWidth(rest) > budget {
-		rest = clampWidth(rest, max(budget-1, 0)) + imageref.Ellipsis
-		rest = clampWidth(rest, budget)
-	}
+	rest := clampWidth(" of "+denom, max(avail-len(pct), 0))
 	if c := usageColor(levelOf(ratio)); c != "" {
 		pct = "[" + c + "]" + pct + "[-]"
 	}
-	return detailLine(label, pct+rest)
+	out := []string{detailLine(label, pct+rest)}
+	if from == nil {
+		return out
+	}
+	who := fmt.Sprintf("slot %d on %s", from.Slot, dockerfmt.OrDash(from.NodeName))
+	if tview.TaggedStringWidth(who) > avail {
+		who = clampWidth(who, max(avail-1, 0)) + imageref.Ellipsis
+		who = clampWidth(who, avail)
+	}
+	return append(out, detailLine("", who))
 }
 
 // cpuDenominator names what a CPU ratio was computed against.

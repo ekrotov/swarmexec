@@ -608,9 +608,9 @@ func TestBox_NamesTheDenominator(t *testing.T) {
 	}}
 	tt := boxUI(t, webCands()[:1], limited)
 	got := boxLines(tt, svcNodeNamed(t, tt, "web"))
-	want := []string{"cpu    93% of 0.5-core limit · #1 on a", "mem    93% of 256MiB limit · #1 on a"}
-	if len(got) != 4 || got[2] != want[0] || got[3] != want[1] {
-		t.Errorf("limited: got %q, want lines 3-4 %q", got, want)
+	want := []string{"cpu    93% of 0.5-core limit", "       slot 1 on a", "mem    93% of 256MiB limit", "       slot 1 on a"}
+	if len(got) != 6 || strings.Join(got[2:], "|") != strings.Join(want, "|") {
+		t.Errorf("limited: got %q, want lines 3-6 %q", got, want)
 	}
 
 	free := map[string]containerUsage{"c1": {
@@ -619,7 +619,7 @@ func TestBox_NamesTheDenominator(t *testing.T) {
 	}}
 	tt = boxUI(t, webCands()[:1], free)
 	got = boxLines(tt, svcNodeNamed(t, tt, "web"))
-	if !strings.HasPrefix(got[2], "cpu    93% of node's 4 cores") || !strings.HasPrefix(got[3], "mem    93% of node's 64GiB") {
+	if !strings.HasPrefix(got[2], "cpu    93% of node's 4 cores") || !strings.HasPrefix(got[4], "mem    93% of node's 64GiB") {
 		t.Errorf("unlimited: got %q, want the node's capacity named", got)
 	}
 }
@@ -634,13 +634,14 @@ func TestBox_EachResourceNamesItsOwnReplica(t *testing.T) {
 	}
 	tt := boxUI(t, webCands(), usage)
 	got := boxLines(tt, svcNodeNamed(t, tt, "web"))
-	if got[2] != "cpu    90% of 1-core limit · #1 on a" {
-		t.Errorf("cpu line = %q", got[2])
+	// each replica is on its own line, directly under its resource
+	if got[2] != "cpu    90% of 1-core limit" || got[3] != "       slot 1 on a" {
+		t.Errorf("cpu lines = %q", got[2:4])
 	}
-	if got[3] != "mem    70% of 256MiB limit · #2 on b" {
-		t.Errorf("mem line = %q", got[3])
+	if got[4] != "mem    70% of 256MiB limit" || got[5] != "       slot 2 on b" {
+		t.Errorf("mem lines = %q", got[4:6])
 	}
-	if len(got) != 4 {
+	if len(got) != 6 {
 		t.Errorf("3 of 3 measured: got %d lines %q, want no coverage line", len(got), got)
 	}
 }
@@ -650,7 +651,7 @@ func TestBox_SaysWhenNotEveryReplicaWasMeasured(t *testing.T) {
 	one := containerUsage{CPUReady: true, CPURatio: 0.5, CPULimitCores: 2, MemBytes: 1, MemRatio: 0.5, MemLimitBytes: 1 << 30}
 	tt := boxUI(t, webCands(), map[string]containerUsage{"c1": one, "c2": one})
 	got := boxLines(tt, svcNodeNamed(t, tt, "web"))
-	if len(got) != 5 || got[4] != "seen   2 of 3 replicas measured" {
+	if len(got) != 7 || got[6] != "seen   2 of 3 replicas measured" {
 		t.Errorf("2 of 3: got %q, want a coverage line", got)
 	}
 }
@@ -662,7 +663,7 @@ func TestBox_UnmeasuredIsNotZero(t *testing.T) {
 	usage := map[string]containerUsage{"c1": {CPUReady: false, MemBytes: 1, MemRatio: 0, MemLimitBytes: 1 << 30}}
 	tt := boxUI(t, webCands()[:1], usage)
 	got := boxLines(tt, svcNodeNamed(t, tt, "web"))
-	if got[2] != "cpu    not measured" || !strings.HasPrefix(got[3], "mem    0% of node's 1GiB") {
+	if len(got) != 5 || got[2] != "cpu    not measured" || !strings.HasPrefix(got[3], "mem    0% of node's 1GiB") || got[4] != "       slot 1 on a" {
 		t.Errorf("got %q", got)
 	}
 	// nothing measured at all
@@ -708,16 +709,17 @@ func TestBox_ACutReplicaIsMarked(t *testing.T) {
 	line := func(node string) string {
 		cands := []resolve.Candidate{{Service: "web", Slot: 1, NodeName: node, ContainerID: "c1"}}
 		tt := boxUI(t, cands, map[string]containerUsage{"c1": one})
-		return boxLines(tt, svcNodeNamed(t, tt, "web"))[2]
+		return boxLines(tt, svcNodeNamed(t, tt, "web"))[3]
 	}
-	long := line("docker3v2-production-old")
+	long := line("docker3v2-production-cluster-node-old")
 	if !strings.HasSuffix(long, imageref.Ellipsis) || tview.TaggedStringWidth(long) > detailSideInnerMin {
 		t.Errorf("long node: %q, want a marked cut within %d columns", long, detailSideInnerMin)
 	}
-	if !strings.Contains(long, "50% of 2-core limit") {
-		t.Errorf("long node: %q, want the denominator kept whole", long)
+	// a nine-character name, the case that forced the continuation line
+	if nine := line("docker3v2"); nine != "       slot 1 on docker3v2" {
+		t.Errorf("nine-character node: %q, want it whole", nine)
 	}
-	if short := line("node-a"); strings.Contains(short, imageref.Ellipsis) || !strings.HasSuffix(short, "#1 on node-a") {
+	if short := line("node-a"); strings.Contains(short, imageref.Ellipsis) || !strings.HasSuffix(short, "slot 1 on node-a") {
 		t.Errorf("short node: %q, want it whole", short)
 	}
 }
