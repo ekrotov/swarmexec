@@ -360,3 +360,209 @@ func TestRowMarkerWithoutOverrideIsEmptyWhenNothingIsKnown(t *testing.T) {
 		t.Errorf("unchecked ref: marker = %q, want empty", got)
 	}
 }
+
+// treeTabWith is a Stacks/Services tab holding two services, rendered, with
+// the cursor on the first.
+func treeTabWith(t *testing.T) *treeTab {
+	t.Helper()
+	u := treeUI("cs", []resolve.Service{
+		{Name: "web", Mode: "replicated", Running: 1, Desired: 1, Image: "nginx:1.27", Ports: "*:80->80/tcp"},
+		{Name: "db", Mode: "replicated", Running: 1, Desired: 1, Image: "postgres:16"},
+	}, nil)
+	u.km = defaultKeybinds()
+	// D flashes a message in the footer, so the footer has to exist; the
+	// flash's timer then queues onto an application that never runs, which is
+	// a goroutine parked for the rest of the test binary's life and nothing
+	// more.
+	u.buildFooter()
+	u.app = tview.NewApplication()
+	tt := u.treeTab()
+	tt.groupByStack = false
+	tt.render()
+	tt.tree.SetCurrentNode(svcNodeNamed(t, tt, "web"))
+	return tt
+}
+
+// rowWith is the index of the first row carrying sub, or -1.
+func rowWith(rows []string, sub string) int {
+	for i, r := range rows {
+		if strings.Contains(r, sub) {
+			return i
+		}
+	}
+	return -1
+}
+
+// The user's verdict on the shipped panel was that tree, detail and footer read
+// as one surface. The frame is the separator, and it is the same frame in both
+// layouts.
+func TestDetailIsFramedInBothLayouts(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		w, h int
+	}{
+		{"narrow", detailSideMinWidth - 1, 20},
+		{"wide", detailSideMinWidth, 20},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tt := treeTabWith(t)
+			rows := drawPrimitive(t, tt.widget(), tc.w, tc.h)
+			x, y, w, h := tt.detail.GetRect()
+			ix, iy, iw, ih := tt.detail.GetInnerRect()
+			if ix != x+1 || iy != y+1 || iw != w-2 || ih != h-2 {
+				t.Fatalf("inner rect %d,%d %dx%d is not rect %d,%d %dx%d inset by a frame", ix, iy, iw, ih, x, y, w, h)
+			}
+			// The corner runes come from tview.Borders, which the theme
+			// rewrites (rounded corners), so they are read rather than spelled
+			// out here.
+			corners := []struct {
+				x, y int
+				want rune
+			}{
+				{x, y, tview.Borders.TopLeft},
+				{x + w - 1, y, tview.Borders.TopRight},
+				{x, y + h - 1, tview.Borders.BottomLeft},
+				{x + w - 1, y + h - 1, tview.Borders.BottomRight},
+			}
+			for _, c := range corners {
+				row := []rune(rows[c.y])
+				if c.x >= len(row) || row[c.x] != c.want {
+					t.Errorf("no frame corner %q at %d,%d: row %q", string(c.want), c.x, c.y, rows[c.y])
+				}
+			}
+			// Exactly two content lines inside the frame, whatever the layout.
+			var filled int
+			for i := iy; i < iy+ih; i++ {
+				inner := []rune(rows[i])
+				if ix < len(inner) && strings.TrimSpace(string(inner[ix:min(ix+iw, len(inner))])) != "" {
+					filled++
+				}
+			}
+			if filled != 2 {
+				t.Errorf("%d content lines inside the frame, want exactly 2", filled)
+			}
+		})
+	}
+}
+
+// Below the threshold the block stays under the tree; at or above it the block
+// is a box to the right and the tree gets those rows back. Asserted on the
+// drawn cells: the question is where the operator sees it.
+func TestTreeTabDetailMovesBesideTheTree(t *testing.T) {
+	const h = 20
+	t.Run("narrow", func(t *testing.T) {
+		tt := treeTabWith(t)
+		rows := drawPrimitive(t, tt.widget(), detailSideMinWidth-1, h)
+		img := rowWith(rows, "nginx:1.27")
+		if img < 0 {
+			t.Fatalf("no image line drawn at all:\n%s", strings.Join(rows, "\n"))
+		}
+		if db := rowWith(rows, "db  "); db < 0 || img <= db {
+			t.Errorf("image line on row %d, last tree row %d: want the block UNDER the tree", img, db)
+		}
+		if strings.Contains(rows[img], "db  ") {
+			t.Errorf("row %d = %q carries a tree row and the detail: the block must be under the tree", img, rows[img])
+		}
+	})
+	t.Run("wide", func(t *testing.T) {
+		tt := treeTabWith(t)
+		rows := drawPrimitive(t, tt.widget(), detailSideMinWidth, h)
+		img := rowWith(rows, "nginx:1.27")
+		if img < 0 {
+			t.Fatalf("no image line drawn at all:\n%s", strings.Join(rows, "\n"))
+		}
+		if !strings.Contains(rows[img], "db  ") {
+			t.Errorf("row %d = %q: want the detail BESIDE a tree row", img, rows[img])
+		}
+		if i := strings.Index(rows[img], "image"); i < treeRowMinWidth {
+			t.Errorf("the image line starts at column %d, want it right of the tree", i)
+		}
+		// And the tree has the bottom rows back: nothing of the block below it.
+		for i := h - 2; i < h; i++ {
+			if strings.Contains(rows[i], "image") || strings.Contains(rows[i], "ports") {
+				t.Errorf("row %d = %q: the block must not also sit under the tree", i, rows[i])
+			}
+		}
+	})
+}
+
+// Review Focus 3: dragging across the threshold must not steal the focus or
+// move the cursor. tview switches layouts inside Draw, which is exactly when
+// focus is fragile.
+func TestTreeTabThresholdKeepsFocusAndCursor(t *testing.T) {
+	tt := treeTabWith(t)
+	tt.tree.SetCurrentNode(svcNodeNamed(t, tt, "db"))
+	app := tview.NewApplication()
+	app.SetFocus(tt.widget())
+	if got := app.GetFocus(); got != tview.Primitive(tt.tree) {
+		t.Fatalf("guard: focus is %T, want the tree before any draw", got)
+	}
+
+	scr := tcell.NewSimulationScreen("UTF-8")
+	if err := scr.Init(); err != nil {
+		t.Fatal(err)
+	}
+	defer scr.Fini()
+	draw := func(w int) {
+		scr.SetSize(w, 20)
+		tt.widget().SetRect(0, 0, w, 20)
+		tt.widget().Draw(scr)
+		scr.Show()
+	}
+	for _, w := range []int{detailSideMinWidth, detailSideMinWidth - 1, detailSideMinWidth} {
+		draw(w)
+		// Guard: the drag really crossed the threshold each time, or the rest
+		// of this would hold for a layout that never moved.
+		dx, dy, _, _ := tt.detail.GetRect()
+		if beside := w >= detailSideMinWidth; beside != (dx > 0 && dy == 0) {
+			t.Fatalf("at width %d the block is at %d,%d, want it %s the tree", w, dx, dy,
+				map[bool]string{true: "beside", false: "under"}[beside])
+		}
+		if got := app.GetFocus(); got != tview.Primitive(tt.tree) {
+			t.Fatalf("at width %d the focus is %T, want the tree", w, got)
+		}
+		if !tt.tree.HasFocus() {
+			t.Fatalf("at width %d the tree does not report focus", w)
+		}
+		n := tt.tree.GetCurrentNode()
+		ref, ok := n.GetReference().(svcRef)
+		if !ok || ref.name != "db" {
+			t.Fatalf("at width %d the cursor stands on %v, want db", w, n.GetReference())
+		}
+		// D still works: dispatched at the primitive the application would
+		// dispatch it to, it reaches the tab's handler and flips image_full.
+		was := tt.imageFull
+		tt.tree.InputHandler()(tcell.NewEventKey(tcell.KeyRune, 'D', tcell.ModNone), func(tview.Primitive) {})
+		if tt.imageFull == was {
+			t.Fatalf("at width %d, D did not reach the tab: image_full stayed %v", w, was)
+		}
+	}
+}
+
+// render widened to []string so the box beside the tree can be taller than the
+// strip under it (Task 5 fills the extra lines). The renderers that exist now
+// must still yield exactly two, or the block changes height as the cursor
+// moves — which is what the fixed [2]string used to guarantee.
+func TestEveryDetailRendererStillYieldsExactlyTwoLines(t *testing.T) {
+	s := resolve.Service{Name: "web", Image: "nginx:1.27", Ports: "*:80->80/tcp"}
+	c := resolve.Candidate{Service: "web", NodeName: "node-2", ContainerID: "3f9a2b7c1d4e5f60"}
+	long := resolve.Service{Image: "registry.logle.io/internal-tools/admin@sha256:" + strings.Repeat("a", 64)}
+	for _, w := range []int{0, 1, detailLabelWidth, 40, detailSideInnerMin, 120} {
+		for name, got := range map[string][]string{
+			"blank":          blankDetail(w),
+			"service":        serviceDetailLines(s, " (1.4.0) ↑", w, false),
+			"service full":   serviceDetailLines(long, "", w, true),
+			"container":      containerDetailLines(s, "", c, w, false),
+			"container full": containerDetailLines(long, "", c, w, true),
+		} {
+			if len(got) != detailContentLines {
+				t.Errorf("width %d: %s renderer gave %d lines, want exactly %d", w, name, len(got), detailContentLines)
+			}
+		}
+	}
+	// And through the widget the tab installs.
+	tt := treeTabWith(t)
+	if got := tt.detail.render(detailSideInnerMin); len(got) != detailContentLines {
+		t.Errorf("the installed renderer gave %d lines, want exactly %d", len(got), detailContentLines)
+	}
+}

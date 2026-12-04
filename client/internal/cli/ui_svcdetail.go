@@ -18,11 +18,84 @@ import (
 // to the value included.
 const detailLabelWidth = 7
 
-// serviceDetailLines renders the two lines of the detail block under the
-// service tree: the image with its version annotation, and the published
-// ports. It is always exactly two lines, the second blank when the service
-// publishes nothing, so the block never changes height as the cursor moves.
-// Each line is tagged and at most width columns wide.
+// The geometry of the detail block. Both layouts frame it, so both pay
+// detailFrameCost, and the threshold that moves it beside the tree is the
+// space the tree needs plus the space the framed box needs.
+//
+// Every figure here was MEASURED, not guessed, by rendering a realistic
+// cluster and a realistic detail (a stack of three services with replicas,
+// usage readings, a health marker and an update marker; the image reference
+// "registry.logle.io/internal-tools/cloud-prices-idealo/admin:c0996582" with
+// the annotation " (2.11.1) ↑ 2.12.0", 85 columns in all). How to redo it is
+// in the task-4 report: draw t.tree onto a 300-column simulation screen and
+// take the widest row, then walk serviceDetailLines' width and note where its
+// output changes.
+const (
+	// detailContentLines is the height of the block under the tree: the image
+	// line and the ports (or node) line. The narrow layout is exactly these
+	// two, whatever else the box beside the tree may grow.
+	detailContentLines = 2
+
+	// detailFrameCost is what SetBorder(true) takes off each axis — one row
+	// above and below, one column left and right. GetInnerRect already
+	// subtracts it, so it is named here only because the layout has to budget
+	// for it: the block's fixed height and the threshold both include it.
+	detailFrameCost = 2
+
+	// detailNarrowHeight is the rows the framed block takes under the tree.
+	detailNarrowHeight = detailContentLines + detailFrameCost
+
+	// detailSideInnerMin is the narrowest USABLE width the box beside the tree
+	// may have. Measured on the reference above: at 41 columns the final path
+	// element and the tag survive whole ("…/admin:c0996582 (2.11.1) ↑ 2.12.0")
+	// and only the registry host is elided; at 40 imageref.Elide starts eating
+	// the tag itself, which is the part an operator identifies the image by —
+	// that would make the move a regression rather than a trade. A realistic
+	// ports line ("*:8080->8080/tcp, *:8443->8443/tcp", 34 columns + the
+	// 7-column label) needs the same 41, and a node line needs 33, so 41
+	// covers every line the block draws today.
+	//
+	// The box is still narrower than the strip it replaces, and on a very long
+	// reference it elides where the strip would not. That is the trade the
+	// move makes: two rows of list for the registry host on one line. The full
+	// reference stays one keypress away (D, and inspect).
+	detailSideInnerMin = 41
+
+	// detailSideWidth is the box's allocated width, the frame included.
+	detailSideWidth = detailSideInnerMin + detailFrameCost
+
+	// treeRowMinWidth is what the tree itself needs. Measured as the widest row
+	// a realistic cluster draws: 101 columns — tview's indentation for a
+	// service row under a stack, the fold marker, the docker service ls-style
+	// cells, the health marker, both usage cells and the update marker, which
+	// is the row that reaches furthest right. tview clips rather than wraps, so below this the
+	// readings at the end of the row are what falls off, and those are the
+	// reason to look at the tab at all.
+	treeRowMinWidth = 101
+
+	// detailSideMinWidth is the narrowest width the TAB can be given and still
+	// put the detail beside the tree instead of under it — the tab's width,
+	// never the screen's: the context sidebar is its own full-height column
+	// beside the tab, so measuring the screen would switch while the sidebar
+	// is shown and squeeze the box by the sidebar's 17 to 31 columns.
+	//
+	// 101 + 43 = 144: the first width at which neither half is short of what
+	// it was measured to need. The design's guide figure was ~130; it
+	// reproduces as the same arithmetic with the health marker left out (86 +
+	// 43), and the health marker is 15 columns that appear exactly when an
+	// operator most needs the readings it sits in front of.
+	detailSideMinWidth = treeRowMinWidth + detailSideWidth
+)
+
+// serviceDetailLines renders the two lines of the detail block: the image with
+// its version annotation, and the published ports. It is always exactly two
+// lines, the second blank when the service publishes nothing, so the block
+// never changes height as the cursor moves. Each line is tagged and at most
+// width columns wide.
+//
+// It returns a slice rather than a [2]string because the block beside the tree
+// has room for more than two lines; this renderer does not use it, and the
+// width it is handed is the block's, not the tab's, in either layout.
 //
 // Why a long reference is shortened, and how. An image reference is a URL an
 // operator can make as long as they like, which is why it left the service row:
@@ -40,26 +113,33 @@ const detailLabelWidth = 7
 // split at the column limit and its continuation takes line 2, indented under
 // the value and without a label, in place of the ports. The height stays two
 // lines, which is why "uncapped" is not on offer: a digest-pinned reference is
-// about 120 columns and a narrow terminal cannot show that on one line, but
-// two lines hold about 2*(width-detailLabelWidth) columns, which clears it on
-// any ordinary terminal. Beyond that the second line ends in a marked cut, as
-// everywhere else. A value that fits on line 1 leaves
+// about 120 columns and no terminal shows that on one line, but two lines hold
+// about 2*(width-detailLabelWidth) columns. Beyond that the second line ends
+// in a marked cut, as everywhere else. A value that fits on line 1 leaves
 // line 2 alone.
-func serviceDetailLines(s resolve.Service, suffix string, width int, full bool) [2]string {
+//
+// What that clears depends on where the block sits, because width is the
+// BLOCK's, not the terminal's. Under the tree it is nearly the whole terminal
+// and two lines hold ~220 columns, so D shows a digest-pinned reference whole.
+// Beside the tree the box is detailSideWidth and two lines hold about 68, so D
+// there ends in a marked cut and the whole reference has to be read in inspect
+// (raw json). That is part of the trade detailSideMinWidth weighs: the box
+// buys the list two rows and costs the longest references their last columns.
+func serviceDetailLines(s resolve.Service, suffix string, width int, full bool) []string {
 	out, _ := serviceDetail(s, suffix, width, full)
 	return out
 }
 
 // serviceDetail is serviceDetailLines plus whether line 2 carries the
 // continuation of the image, so a container leaf knows its node line yields.
-func serviceDetail(s resolve.Service, suffix string, width int, full bool) ([2]string, bool) {
+func serviceDetail(s resolve.Service, suffix string, width int, full bool) ([]string, bool) {
 	avail := width - detailLabelWidth
 	if avail < 1 {
 		// Not even room for a value: a label alone says nothing.
-		return [2]string{}, false
+		return make([]string, detailContentLines), false
 	}
 	image := dockerfmt.OrDash(s.Image)
-	var out [2]string
+	out := make([]string, detailContentLines)
 	if full && tview.TaggedStringWidth(image+suffix) > avail {
 		head, rest := splitWidth(image+suffix, avail)
 		if tview.TaggedStringWidth(rest) > avail {
@@ -90,7 +170,7 @@ func serviceDetail(s resolve.Service, suffix string, width int, full bool) ([2]s
 // service vanished since the render) gives a dashed image, not a panic. Like
 // serviceDetailLines, each line is at most width columns wide; with full set a
 // long reference displaces the node line the way it displaces the ports.
-func containerDetailLines(s resolve.Service, suffix string, c resolve.Candidate, width int, full bool) [2]string {
+func containerDetailLines(s resolve.Service, suffix string, c resolve.Candidate, width int, full bool) []string {
 	out, spilled := serviceDetail(s, suffix, width, full)
 	avail := width - detailLabelWidth
 	if avail < 1 || spilled {
@@ -124,23 +204,40 @@ func clampWidth(s string, n int) string {
 	return string(r)
 }
 
-// svcDetail is the two-line block under the service tree. It is dumb on
-// purpose: Draw learns the real width and hands it to render, which returns the
-// two tagged lines. Draw must not change any state, so nothing here calls
-// SetText; the cursor swaps render and the next draw shows it.
+// svcDetail is the detail block for the row under the cursor — under the tree
+// on an ordinary terminal, a box to its right on a wide one (see treePanel).
+// It is dumb on purpose: Draw learns the real width and hands it to render,
+// which returns the tagged lines. Draw must not change any state, so nothing
+// here calls SetText; the cursor swaps render and the next draw shows it.
 type svcDetail struct {
 	*tview.Box
-	render func(width int) [2]string // never nil
+	render func(width int) []string // never nil
 }
 
+// newSvcDetail builds the block, framed.
+//
+// The frame is a separator, not decoration. Unframed, the shipped panel read
+// as one undifferentiated surface — tree, detail and footer with nothing to
+// say where one ended and the next began, which is what the operator reported
+// on seeing it. A single rule line and a colour-only treatment were the other
+// two answers put to them; the frame is the one they chose.
+//
+// The two rows it costs were argued over: they come off the list, and the list
+// is the tab. They are paid because a block that cannot be told from the rows
+// above it is not read at all, and because the same two rows come back — four
+// of them — on any terminal wide enough to put the block beside the tree.
+//
+// The same frame is used in both layouts on purpose. One visual language, so
+// moving the block beside the tree changes where it is and nothing else.
 func newSvcDetail() *svcDetail {
 	d := &svcDetail{Box: tview.NewBox()}
+	d.SetBorder(true).SetBorderColor(palette.border)
 	d.clear()
 	return d
 }
 
 // setRender replaces what the block shows; a nil f blanks it.
-func (d *svcDetail) setRender(f func(width int) [2]string) {
+func (d *svcDetail) setRender(f func(width int) []string) {
 	if f == nil {
 		f = blankDetail
 	}
@@ -150,22 +247,95 @@ func (d *svcDetail) setRender(f func(width int) [2]string) {
 // clear blanks the block while keeping its two lines of height.
 func (d *svcDetail) clear() { d.render = blankDetail }
 
-func blankDetail(int) [2]string { return [2]string{} }
+func blankDetail(int) []string { return make([]string, detailContentLines) }
 
-// Draw prints the two lines inside the box's inner rectangle.
+// Draw prints the rendered lines inside the box's inner rectangle — inside,
+// so the frame is already accounted for: the width handed to render is the
+// usable width, not the allocated one.
+//
+// A renderer that returns more lines than the box is tall has them dropped
+// rather than drawn over the frame or over the tree beside it. Under the tree
+// the box is detailNarrowHeight and the lines are two, so nothing is dropped;
+// the guard is for the box beside the tree, which is as tall as the tab.
 func (d *svcDetail) Draw(screen tcell.Screen) {
 	d.Box.DrawForSubclass(screen, d)
-	x, y, width, _ := d.GetInnerRect()
+	x, y, width, height := d.GetInnerRect()
 	for i, line := range d.render(width) {
+		if i >= height {
+			return
+		}
 		tview.Print(screen, line, x, y+i, width, tview.AlignLeft, tcell.ColorDefault)
 	}
+}
+
+// treePanel is the Stacks/Services tab's body: the tree and the detail block,
+// laid out under one another or side by side. It decides which at Draw time,
+// because that is when tview first knows the size — and it measures the width
+// the TAB was given (its own rect), never the screen's: the context sidebar is
+// a full-height column beside the tab, so the screen is wider than the tab by
+// however much the sidebar takes.
+//
+// No hysteresis band, deliberately. The decision is a pure function of the
+// width this primitive is handed, and that width does not depend on the
+// decision: the sidebar is sized from the SCREEN in the root layout's draw
+// func, before any child draws, so nothing the panel does can change its own
+// width on the next frame. With no feedback there is nothing to oscillate, and
+// a band would only make the layout lag the drag. If a terminal is ever found
+// that flickers here, a band belongs in layOut with the reason in this comment.
+type treePanel struct {
+	*tview.Flex
+	tree   *tview.TreeView
+	detail *svcDetail
+	// beside is the layout currently configured, so a resize that does not
+	// cross the threshold rebuilds nothing.
+	beside bool
+}
+
+func newTreePanel(tree *tview.TreeView, detail *svcDetail) *treePanel {
+	p := &treePanel{Flex: tview.NewFlex(), tree: tree, detail: detail}
+	// Built narrow, not empty: the application focuses this primitive before
+	// the first frame is ever drawn, and an empty Flex has no item to pass
+	// that focus on to.
+	p.layOut(false)
+	return p
+}
+
+func (p *treePanel) Draw(screen tcell.Screen) {
+	_, _, width, _ := p.GetRect()
+	p.layOut(width >= detailSideMinWidth)
+	p.Flex.Draw(screen)
+}
+
+// layOut (re)builds the Flex for one of the two layouts.
+//
+// It touches no focus. tview's application holds the focused primitive itself
+// — Flex.Focus only delegates, once, when the panel is focused — so rebuilding
+// the item list mid-draw cannot move the keyboard off the tree, and the tree
+// is the same primitive in both layouts, cursor and all. Asking the
+// application who has focus from inside a draw would deadlock (see
+// sidebarFocused), so this does not ask.
+func (p *treePanel) layOut(beside bool) {
+	if beside == p.beside && p.GetItemCount() > 0 {
+		return
+	}
+	p.beside = beside
+	p.Clear()
+	if beside {
+		p.SetDirection(tview.FlexColumn).
+			AddItem(p.tree, 0, 1, true).
+			AddItem(p.detail, detailSideWidth, 0, false)
+		return
+	}
+	p.SetDirection(tview.FlexRow).
+		AddItem(p.tree, 0, 1, true).
+		AddItem(p.detail, detailNarrowHeight, 0, false)
 }
 
 // detailFor is the renderer for what the cursor stands on: a service, a
 // container leaf, or anything else (a stack row, the placeholder of an empty
 // list, no node), which gives a blank block rather than none, so the list does
 // not jump while filtering.
-func (t *treeTab) detailFor(n *tview.TreeNode) func(width int) [2]string {
+func (t *treeTab) detailFor(n *tview.TreeNode) func(width int) []string {
 	if n == nil {
 		return blankDetail
 	}
@@ -174,11 +344,11 @@ func (t *treeTab) detailFor(n *tview.TreeNode) func(width int) [2]string {
 	case svcRef:
 		s := st.byName[ref.name]
 		suffix := t.versionSuffixFor(s)
-		return func(w int) [2]string { return serviceDetailLines(s, suffix, w, t.imageFull) }
+		return func(w int) []string { return serviceDetailLines(s, suffix, w, t.imageFull) }
 	case resolve.Candidate:
 		s := st.byName[ref.Service]
 		suffix := t.versionSuffixFor(s)
-		return func(w int) [2]string { return containerDetailLines(s, suffix, ref, w, t.imageFull) }
+		return func(w int) []string { return containerDetailLines(s, suffix, ref, w, t.imageFull) }
 	}
 	return blankDetail
 }

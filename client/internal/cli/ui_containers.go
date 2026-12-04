@@ -32,10 +32,12 @@ import (
 type treeTab struct {
 	u    *ui
 	tree *tview.TreeView
-	// detail is the two-line block under the tree; panel holds both and is
-	// what the tab shows. Focus goes to the tree inside it.
+	// detail is the framed detail block for the row under the cursor; panel
+	// holds it and the tree and decides, from the width the tab is given,
+	// whether it hangs under the tree or beside it. Focus goes to the tree
+	// inside it, in either layout.
 	detail *svcDetail
-	panel  *tview.Flex
+	panel  *treePanel
 	root   *tview.TreeNode // synthetic, hidden: stacks or services hang under it
 
 	// Nest services under their stack. A preference of the operator's, not a
@@ -121,9 +123,7 @@ func newTreeTab(u *ui) *treeTab {
 	t.tree.SetInputCapture(t.keys)
 	t.detail = newSvcDetail()
 	t.tree.SetChangedFunc(func(n *tview.TreeNode) { t.detail.setRender(t.detailFor(n)) })
-	t.panel = tview.NewFlex().SetDirection(tview.FlexRow).
-		AddItem(t.tree, 0, 1, true).
-		AddItem(t.detail, 2, 0, false)
+	t.panel = newTreePanel(t.tree, t.detail)
 	u.ctree = t.tree
 	return t
 }
