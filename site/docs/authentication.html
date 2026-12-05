@@ -109,6 +109,7 @@
         <ol>
           <li><a href="#auth">Authentication</a></li>
           <li><a href="#policy">Authorization policy</a></li>
+          <li><a href="#audit">The audit log</a></li>
         </ol>
       </div>
 
@@ -274,6 +275,53 @@ rules:
         stacks goes to the swarm <em>manager</em> with your own Docker credentials and never
         passes an agent, and whoever holds those can deploy a service that is root on every
         node. Restrict the Docker credentials for that.
+      </div>
+
+      <h2 id="audit">The audit log</h2>
+      <p>
+        The agent writes one JSON object per line to the destination of
+        <code>-audit-dest</code> (<code>stdout</code>, <code>stderr</code> or a file path; see
+        <a href="/docs/agents">the agents</a>). Every line carries <code>time</code>,
+        <code>level</code> (always <code>INFO</code>), <code>msg</code> and <code>event</code>
+        (both the event name), <code>component</code> (always <code>audit</code>, so the lines can
+        be filtered out of operational logs that share a destination) and
+        <code>identity_verified</code>. The last one says what <code>identity</code> is worth:
+        <code>true</code> when it comes from a client certificate (mutual TLS or a client CA),
+        <code>false</code> in shared-secret mode, where the operator name is whatever the client
+        sent and every operator holds the same credential.
+      </p>
+      <p>
+        Every event has <code>identity</code>. Start and end records of one stream share
+        <code>container_id</code> and <code>identity</code>; there is no separate session id.
+      </p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Event</th><th>Fields beyond the common ones</th></tr></thead>
+        <tbody>
+          <tr><td><code>session_start</code></td><td><code>container_id</code>, <code>service</code>, <code>user</code> (the account the command runs as: the requested one, else the container's, else root), <code>cmd</code> (list of strings), <code>tty</code>, <code>client_addr</code></td></tr>
+          <tr><td><code>session_end</code></td><td><code>container_id</code>, <code>exit_code</code>, <code>duration_ms</code>, <code>bytes_in</code>, <code>bytes_out</code></td></tr>
+          <tr><td><code>logs_start</code> / <code>logs_end</code></td><td>start: <code>container_id</code>, <code>service</code>, <code>follow</code>, <code>client_addr</code>; end: <code>container_id</code>, <code>duration_ms</code>, <code>bytes_out</code></td></tr>
+          <tr><td><code>forward_start</code> / <code>forward_end</code></td><td>one pair per forwarded TCP connection. Start: <code>container_id</code>, <code>service</code>, <code>port</code>, <code>sidecar</code> (the agent had to join the target's network namespace), <code>client_addr</code>; end: <code>container_id</code>, <code>port</code>, <code>duration_ms</code>, <code>bytes_in</code>, <code>bytes_out</code></td></tr>
+          <tr><td><code>copy_start</code> / <code>copy_end</code></td><td>start: <code>container_id</code>, <code>service</code>, <code>direction</code> (<code>from</code> or <code>to</code>), <code>path</code> (inside the container), <code>client_addr</code>; end: <code>container_id</code>, <code>direction</code>, <code>duration_ms</code>, <code>bytes</code>, <code>ok</code>, <code>error</code>. A refused copy ends with <code>ok=false</code>, so a start always has an end</td></tr>
+          <tr><td><code>event_watch_start</code> / <code>event_watch_end</code></td><td>the container event stream behind the TUI log view. Start: <code>container_id</code>, <code>service</code>, <code>client_addr</code>; end: <code>container_id</code>, <code>duration_ms</code>, <code>events</code> (a count, never the events)</td></tr>
+          <tr><td><code>container_list</code></td><td><code>filter</code>, <code>matched</code> (how many containers; never the listing)</td></tr>
+          <tr><td><code>container_kill</code>, <code>container_inspect</code></td><td><code>container_id</code>, <code>service</code>, <code>ok</code>, <code>error</code>. The inspected document is never logged</td></tr>
+          <tr><td><code>volume_create</code>, <code>volume_remove</code></td><td><code>volume</code>, <code>ok</code>, <code>error</code></td></tr>
+          <tr><td><code>image_prune</code></td><td><code>all</code>, <code>reclaimed_bytes</code>, <code>deleted</code>, <code>ok</code>, <code>error</code></td></tr>
+          <tr><td><code>prune</code></td><td>one record per category: <code>trigger</code> (<code>manual</code>, or <code>schedule</code> with identity <code>scheduler</code>), <code>category</code>, <code>freed_bytes</code>, <code>count</code>, <code>skipped</code>, <code>ok</code>, <code>error</code></td></tr>
+          <tr><td><code>auth_decision</code></td><td><code>action</code>, <code>container_id</code>, <code>service</code>, <code>allow</code>, <code>reason</code>; when they apply <code>user</code>, <code>volume</code>, <code>client_addr</code>, <code>port</code>; <code>suppressed</code> on a throttled poll (see <a href="#policy">the policy</a>)</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note">
+        <strong>Before you ship this log to a central collector:</strong>
+        <code>session_start</code> records the <strong>complete command line</strong> as
+        <code>cmd</code>, and <code>copy_start</code> the <strong>path</strong>. The log never
+        contains stdin or stdout, but a password or token passed as an argument
+        (<code>swarmexec exec web -- mysql -pSECRET</code>) is in it, in clear text, and so is
+        every file name someone copied. Treat the audit destination like the secrets it can
+        contain: restrict who reads it, and keep secrets out of arguments (an environment
+        variable the command reads, or a file, does not show up in <code>cmd</code>).
+        <code>auth_decision</code>, by contrast, never carries the command line or the
+        environment.
       </div>
 
       <nav class="pager" aria-label="Previous and next page">
