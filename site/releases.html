@@ -55,7 +55,8 @@
       <h1>Release notes<span class="cursor">_</span></h1>
       <p class="lead">Every release of swarmexec, newest first — what changed and where to download it.</p>
       <p class="dh-hint">The per-node agent ships on Docker Hub: <a href="https://hub.docker.com/r/logleio/swarmexec-agent" data-umami-event="dockerhub">logleio/swarmexec-agent</a>.</p>
-      <div id="releases"><p class="loading">Loading release notes…</p></div>
+      <p class="dh-hint">Source and release notes live on GitLab. The binaries are on GitHub, the mirror, because GitLab's package storage does not survive the instance being rebuilt.</p>
+      <div id="releases"><noscript><p class="fallback">This list is drawn by a script, and scripts are off. The same releases, with their notes and downloads, are on <a href="https://github.com/ekrotov/swarmexec/releases">GitHub</a>; the source is on <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec/-/releases">GitLab</a>.</p></noscript></div>
 
       <footer>
         <a href="/">swarmshell.dev</a> · <a href="/docs">documentation</a> ·
@@ -78,7 +79,8 @@
       var LOCALE = 'en';
       var STR = {
         downloads: 'Downloads',
-        gitlab: 'View release on GitLab →',
+        gitlab: 'Release on GitLab (source) →',
+        github: 'Release on GitHub (mirror, binaries) →',
         fallback: 'Release notes are available on GitLab.'
       };
       var REPO = 'https://gitlab.logle.io/cs-public/swarm-remote-exec';
@@ -88,6 +90,7 @@
       // page was the one that kept the old URLs, and every download button on it
       // answered 404 — for every release, not just the old ones.
       var GH = 'https://github.com/ekrotov/swarmexec/releases/download';
+      var GH_TAG = 'https://github.com/ekrotov/swarmexec/releases/tag';
       var DL_FILES = [
         ['swarmexec-linux-amd64', 'Linux amd64', 'download-linux-amd64'],
         ['swarmexec-linux-arm64', 'Linux arm64', 'download-linux-arm64'],
@@ -225,7 +228,9 @@
                    '<div class="rel-notes">' + renderNotes(rel.message) + '</div>';
         if (isLatest) html += downloadsHtml(rel.version);
         html += '<div class="rel-links"><a class="gh-link" href="' + REPO + '/-/releases/' +
-                encodeURIComponent(rel.version) + '">' + esc(STR.gitlab) + '</a></div></div>';
+                encodeURIComponent(rel.version) + '">' + esc(STR.gitlab) + '</a> · ' +
+                '<a class="gh-link" href="' + GH_TAG + '/' + encodeURIComponent(rel.version) + '">' +
+                esc(STR.github) + '</a></div></div>';
         return html;
       }
 
@@ -235,6 +240,7 @@
           ' <a href="' + REPO + '/-/releases">' + REPO + '/-/releases</a></p>';
       }
 
+      document.getElementById('releases').innerHTML = '<p class="loading">Loading release notes…</p>';
       fetch('releases.json')
         .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
         .then(function (data) {
