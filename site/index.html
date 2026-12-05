@@ -608,7 +608,7 @@ Create anyway?</pre>
       <ul class="ticks">
         <li>The tree is coloured by healthcheck as well as replica count — the rule the stage above lets you try.</li>
         <li>A service with a finding worth acting on carries a <span class="shield">🛡</span> in a fixed-width column, so the shields line up into a vertical scan.</li>
-        <li>CPU and memory markers appear at 70&nbsp;% and 90&nbsp;%, measured against the container's own limit when it has one.</li>
+        <li>The CPU and memory cells are always filled; they turn orange from 70&nbsp;% and red from 90&nbsp;%, measured against the container's own limit when it has one and against the node's capacity when it has not.</li>
         <li>Switching context keeps your place, your filters and your forwards.</li>
         <li><kbd>?</kbd> opens the full key reference, generated from your own keymap.</li>
       </ul>
