@@ -24,6 +24,12 @@
   <meta name="twitter:description" content="Exec into a container on another Swarm node, forward a port nobody published, follow every replica's logs — every way to do it, side by side.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
+  <!-- dateModified is the only date in this page's markup and it is NOT set by
+       the build: the build date says when the image was made, not when anyone
+       checked a third-party claim. Move it by hand when the page's content
+       changes, and keep it at or after the "checked on" dates in the text
+       (#matrix and #vs-arcane-dockhand). A dateModified that is older than the
+       check it describes is worse than none. -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -34,7 +40,7 @@
         "description": "How to exec into a container on another Docker Swarm node and port-forward to an unpublished port, compared across SSH + docker exec, docker contexts, Portainer, Swarmpit, lazydocker, socat tunnels, kubectl/k9s and swarmexec.",
         "url": "https://swarmshell.dev/docker-swarm-exec-alternatives",
         "inLanguage": "en",
-        "dateModified": "2026-11-13",
+        "dateModified": "2026-12-06",
         "image": "https://swarmshell.dev/og-image.png",
         "author": { "@type": "Organization", "name": "Cloud Surfers GmbH", "url": "https://www.cloud-surfers.com/" },
         "about": { "@type": "SoftwareApplication", "name": "swarmexec", "url": "https://swarmshell.dev/" }
@@ -325,6 +331,28 @@
         <a href="https://github.com/swarmpit/swarmpit/issues/438">#438</a>) were closed in 2019
         without one — and it has no port-forward. If you want a Swarm dashboard, it fits; if you
         need to get <em>into</em> a task, it does not, and swarmexec is complementary.
+      </p>
+
+      <h3 id="vs-arcane-dockhand">swarmexec vs. Arcane and Dockhand</h3>
+      <p>
+        Two newer web UIs come up in &ldquo;Portainer alternative&rdquo; lists, and the
+        <a href="/#alone">landing page names them</a>, so here is what they are.
+        <a href="https://getarcane.app">Arcane</a> (BSD-3-Clause, v2.17.1) is the one of the two
+        that does Swarm: it has its own Swarm section — stacks, services, rollback, tasks,
+        configs and secrets — and an agent per node, authenticated by token or API key, with an
+        edge agent over mTLS. It shows live logs on a service page. What it does not document is
+        a shell into a task on <em>another</em> node, a port-forward of any kind, a diff against
+        a stack file (it shows the compose source stored when the stack was deployed), or a
+        security check of a service spec. If you want a browser and a Swarm dashboard that is
+        actively built, it is a real option, and swarmexec is complementary.
+      </p>
+      <p>
+        <a href="https://github.com/Finsys/dockhand">Dockhand</a> (v1.0.55) is in those same lists
+        but <strong>does not support Swarm at all</strong> — its own FAQ says Swarm and Kubernetes
+        support are not available — so it is not a swarmexec alternative, whatever the lists say.
+        It is also under the Business Source License: production use in a company needs a
+        commercial licence, and its RBAC is enterprise-only. Both were checked against their own
+        repositories and documentation on <strong>2026-10-27</strong>.
       </p>
 
       <h3 id="vs-lazydocker">swarmexec vs. lazydocker</h3>

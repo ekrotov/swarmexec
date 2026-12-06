@@ -288,13 +288,16 @@ node-4  Up 3 days <span class="c-aqua">(healthy)</span></pre>
 
 <section id="alone" class="band" aria-labelledby="alone-title">
   <div class="band-head">
-    <h2 id="alone-title">Four things you will not find elsewhere</h2>
+    <h2 id="alone-title">Four things we did not find in the tools we compared</h2>
     <p class="band-lead">
       Exec by itself is no longer rare — Portainer and Komodo have it in the browser,
       <a href="https://github.com/jr-k/d4s">d4s</a> over an SSH tunnel, and
       <a href="https://github.com/Eldara-Tech/swarmcli">swarmcli</a>'s Business Edition
-      behind an mTLS proxy. None of them, and neither Swarmpit, Arcane nor Dockhand,
-      has turned up with any of these:
+      behind an mTLS proxy. None of them, and neither Swarmpit nor
+      <a href="/docker-swarm-exec-alternatives#vs-arcane-dockhand">Arcane</a>, documents any of
+      these. We looked on <strong>2026-11-19</strong> (Arcane on 2026-10-27), and
+      <a href="/docker-swarm-exec-alternatives#tools">the comparison</a> says per tool what we
+      found:
     </p>
     <ol class="band-four">
       <li>a diff that compares what would change, not how it is spelled;</li>
@@ -503,7 +506,11 @@ Create anyway?</pre>
       Every command honours your Docker CLI context, including an <code>ssh://</code> one
       behind a jump host. Connections to the same host share one OpenSSH transport, so only
       the first one authenticates: <code>doctor</code> on a three-node cluster behind a jump
-      host went from 8 authentications and 3.6&nbsp;s to 2 and 1.0&nbsp;s.
+      host went from 8 authentications and 3.6&nbsp;s to 2 and 1.0&nbsp;s. Eight, because
+      without the shared transport every dial authenticates twice — once at the bastion, once
+      at the manager. Counted by putting a wrapper on <code>PATH</code> that logs each
+      <code>ssh</code> invocation, not by watching processes; see
+      <a href="/docs/contexts#sshsharing">ssh connection sharing</a>.
     </p>
   </div>
 

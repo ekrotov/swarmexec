@@ -232,6 +232,16 @@
         and 3.6&nbsp;s</strong> to <strong>2 and 1.0&nbsp;s</strong>. Nothing about the
         traffic itself changes, and the effect grows with how much you do in one session.
       </p>
+      <p>
+        <strong>How that was counted.</strong> Eight, because without the shared transport
+        every dial authenticates twice: once at the bastion and once at the manager. The
+        figure is the number of <code>ssh</code> invocations, taken from a wrapper placed
+        on <code>PATH</code> that logs each one's arguments and then calls the real
+        <code>ssh</code> — not from counting processes, which does not tell you how often
+        a key was presented. Your own numbers depend on the route and the command: a
+        single <code>exec</code> opens fewer connections than <code>doctor</code>, which
+        talks to every node.
+      </p>
       <ul>
         <li>
           The control sockets live in <code>$XDG_RUNTIME_DIR/swarmexec/ssh/</code>
