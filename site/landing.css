@@ -387,6 +387,11 @@ main { display: block; }
 .ticks li::before { content: ""; position: absolute; left: 0; top: .55em; width: .55rem; height: .55rem; border-radius: 50%; background: var(--aqua); }
 .tui-shots { display: grid; gap: 1.2rem; }
 .shot { margin: 0; }
+/* <picture> is inline by default, which would leave a baseline gap under the
+   block-level img it wraps. The element exists only to hand a still frame to a
+   visitor who asks for reduced motion (see index.html), so it must not change
+   the layout for anyone else. */
+.shot picture { display: block; }
 .shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--rule); background: var(--term); }
 .shot figcaption { color: var(--muted); font-size: .88rem; margin-top: .45rem; }
 
