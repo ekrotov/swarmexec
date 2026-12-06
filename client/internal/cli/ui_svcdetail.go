@@ -21,6 +21,11 @@ import (
 // to the value included.
 const detailLabelWidth = 7
 
+// detailAvail is the columns a detail line's value may take in a block width
+// wide. It is the one place that subtracts the label, so the narrow block, the
+// container leaf and the box cannot disagree about it.
+func detailAvail(width int) int { return width - detailLabelWidth }
+
 // The geometry of the detail block. Both layouts frame it, so both pay
 // detailFrameCost, and the threshold that moves it beside the tree is the
 // space the tree needs plus the space the framed box needs.
@@ -151,7 +156,7 @@ func serviceDetailLines(s resolve.Service, suffix string, width int, full bool) 
 // serviceDetail is serviceDetailLines plus whether line 2 carries the
 // continuation of the image, so a container leaf knows its node line yields.
 func serviceDetail(s resolve.Service, suffix string, width int, full bool) ([]string, bool) {
-	avail := width - detailLabelWidth
+	avail := detailAvail(width)
 	if avail < 1 {
 		// Not even room for a value: a label alone says nothing.
 		return make([]string, detailContentLines), false
@@ -203,7 +208,7 @@ func serviceDetail(s resolve.Service, suffix string, width int, full bool) ([]st
 // long reference displaces the node line the way it displaces the ports.
 func containerDetailLines(s resolve.Service, suffix string, c resolve.Candidate, width int, full bool) []string {
 	out, spilled := serviceDetail(s, suffix, width, full)
-	avail := width - detailLabelWidth
+	avail := detailAvail(width)
 	if avail < 1 || spilled {
 		return out
 	}
@@ -487,7 +492,7 @@ func (t *treeTab) detailFor(n *tview.TreeNode) func(width int) []string {
 // continuation line, whose resource line above it still carries the figure.
 func serviceBoxLines(s resolve.Service, suffix string, width int, full bool, su svcUsage) []string {
 	out, _ := serviceDetail(s, suffix, width, full)
-	avail := width - detailLabelWidth
+	avail := detailAvail(width)
 	if avail < 1 {
 		return out
 	}
@@ -505,7 +510,7 @@ func serviceBoxLines(s resolve.Service, suffix string, width int, full bool, su 
 // readings, not the folded ones, and no replica to name since the leaf is it.
 func containerBoxLines(s resolve.Service, suffix string, c resolve.Candidate, width int, full bool, u containerUsage, measured bool) []string {
 	out := containerDetailLines(s, suffix, c, width, full)
-	avail := width - detailLabelWidth
+	avail := detailAvail(width)
 	if avail < 1 {
 		return out
 	}
