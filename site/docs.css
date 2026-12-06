@@ -80,7 +80,9 @@ a:hover { text-decoration-thickness: 2px; }
 /* The top bar and the skip link are styled by nav.css (every page). */
 
 /* ---------- page ---------- */
-main { width: 100%; max-width: 920px; margin: 0 auto; padding: 2.5rem var(--gutter) 4rem; }
+/* The bottom room belongs to the footer now, which sits AFTER main (see
+   body > footer below). Leaving it here too would add it twice. */
+main { width: 100%; max-width: 920px; margin: 0 auto; padding: 2.5rem var(--gutter) 0; }
 .card { background: none; border: 0; padding: 0; }
 .home { display: none; } /* the top bar's mark leads home now */
 
@@ -166,6 +168,11 @@ li { margin: .3rem 0; }
 .toc a:hover { color: var(--aqua); text-decoration: underline; }
 
 footer { color: var(--muted); font-size: .88rem; margin-top: 3rem; border-top: 1px solid var(--rule); padding-top: 1.4rem; }
+/* A <footer> inside <main> is not a contentinfo landmark, so someone browsing
+   by landmark never reaches the legal links. It therefore sits after </main>,
+   like the landing page's — and carries main's own box, so leaving the element
+   that centred it does not move it on screen. */
+body > footer { width: 100%; max-width: 920px; margin-left: auto; margin-right: auto; padding-left: var(--gutter); padding-right: var(--gutter); padding-bottom: 4rem; }
 footer a { color: var(--ink-2); }
 footer code { font-size: .84em; }
 .legal { margin-top: .7rem; }
@@ -216,7 +223,13 @@ footer code { font-size: .84em; }
 .docsearch .th { display: block; font-family: var(--mono); color: var(--muted); font-size: .76rem; text-transform: uppercase; letter-spacing: .1em; margin: 0 0 .5rem; }
 .docsearch input {
   width: 100%; font: inherit; font-size: .95rem; color: var(--ink);
-  background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .7rem;
+  background: var(--card); border-radius: 8px; padding: .5rem .7rem;
+  /* --muted, not --rule: WCAG 1.4.11 wants 3:1 for the visible boundary of a
+     control, and --rule reaches 1.40:1 against the page in light mode and
+     1.38:1 against the field's own fill in dark. --muted gives 4.63:1 and
+     5.73:1. --rule is right for a line BETWEEN blocks of text; it is not
+     enough for the edge of the one control this documentation has. */
+  border: 1px solid var(--muted);
 }
 .docsearch input:focus { outline: 2px solid var(--focus); outline-offset: 1px; border-color: transparent; }
 .docsearch-status { font-size: .84rem; color: var(--muted); margin: .4rem 0 0; min-height: 1.2em; }
