@@ -21,6 +21,11 @@ import (
 // to the value included.
 const detailLabelWidth = 7
 
+// detailAvail is the columns a detail line's value may take in a block width
+// wide. It is the one place that subtracts the label, so the narrow block, the
+// container leaf and the box cannot disagree about it.
+func detailAvail(width int) int { return width - detailLabelWidth }
+
 // The geometry of the detail block. Both layouts frame it, so both pay
 // detailFrameCost, and the threshold that moves it beside the tree is the
 // space the tree needs plus the space the framed box needs.
@@ -52,6 +57,16 @@ const (
 	// detailNarrowHeight is the rows the framed block takes under the tree.
 	detailNarrowHeight = detailContentLines + detailFrameCost
 
+	// detailNarrowMinHeight is the panel height below which the block under
+	// the tree is not drawn at all: it must leave the tree two rows, the
+	// cursor row and one of context. The block's height is fixed and the
+	// tree's is what is left, which tview computes as a negative number on a
+	// very low terminal — and a negative height moves the fixed block UP, over
+	// whatever sits above the panel (the tab bar). Clamping the index does not
+	// help, the rect itself is wrong; so under this height the layout is the
+	// tree alone, and the full reference is still a keypress away in inspect.
+	detailNarrowMinHeight = detailNarrowHeight + 2
+
 	// detailSideInnerMin is the narrowest USABLE width the box beside the tree
 	// may have. Measured on the reference above: at 41 columns the final path
 	// element and the tag survive whole ("…/admin:c0996582 (2.11.1) ↑ 2.12.0")
@@ -78,6 +93,17 @@ const (
 	// is the row that reaches furthest right. tview clips rather than wraps, so below this the
 	// readings at the end of the row are what falls off, and those are the
 	// reason to look at the tab at all.
+	//
+	// The figure holds while a container leaf is no longer than the service
+	// row in front of its readings. The readings of both row types share one
+	// column (treeTab.alignUsage), so a leaf that is the longer of the two
+	// widens every service row by max(0, leaf text + 1 - service text)
+	// columns. Measured on three services named cloud-prices-admin, -api and
+	// -worker, six unhealthy leaves, slots and uptimes of 12 days: no extra
+	// column with a 2-character node name, 3 with "docker3v2", 14 with a
+	// 20-character one. The threshold is not raised for that: a cluster with
+	// long node names has a wider tree, and the figure stays what the
+	// reference cluster needs, as it always was.
 	treeRowMinWidth = 101
 
 	// detailSideMinWidth is the narrowest width the TAB can be given and still
@@ -121,8 +147,9 @@ const (
 // the value and without a label, in place of the ports. The height stays two
 // lines, which is why "uncapped" is not on offer: a digest-pinned reference is
 // about 120 columns and a narrow terminal has no line that long, but two hold
-// about 2*(width-detailLabelWidth) columns. Beyond that the second line ends
-// in a marked cut, as everywhere else. A value that fits on line 1 leaves
+// about 2*(width-detailLabelWidth) columns. Beyond that the second line starts
+// with a marked cut in the middle of the reference, so both the registry and the
+// tag stay readable. A value that fits on line 1 leaves
 // line 2 alone.
 //
 // What that clears depends on where the block sits, because width is the
@@ -140,18 +167,31 @@ func serviceDetailLines(s resolve.Service, suffix string, width int, full bool) 
 // serviceDetail is serviceDetailLines plus whether line 2 carries the
 // continuation of the image, so a container leaf knows its node line yields.
 func serviceDetail(s resolve.Service, suffix string, width int, full bool) ([]string, bool) {
-	avail := width - detailLabelWidth
+	avail := detailAvail(width)
 	if avail < 1 {
 		// Not even room for a value: a label alone says nothing.
 		return make([]string, detailContentLines), false
 	}
 	image := dockerfmt.OrDash(s.Image)
 	out := make([]string, detailContentLines)
-	if full && tview.TaggedStringWidth(image+suffix) > avail {
-		head, rest := splitWidth(image+suffix, avail)
+	if all := image + suffix; full && tview.TaggedStringWidth(all) > avail {
+		head, rest := splitWidth(all, avail)
 		if tview.TaggedStringWidth(rest) > avail {
-			rest = clampWidth(rest, avail-1) + imageref.Ellipsis
-			rest = clampWidth(rest, avail)
+			// Longer than both lines hold. The cut goes in the MIDDLE: line 1
+			// keeps the start (the registry) and line 2 keeps the end, which
+			// is where the tag and the annotation are. Cutting the end, as
+			// the first version did, broke the promise Elide makes that the
+			// tag is never cut, for exactly the references that make the
+			// operator press D. A tag followed by a full digest wider than
+			// the line still loses its tag; that is the one case left, and
+			// the digest is what such a reference is identified by.
+			tail := tailWidth(all, avail-1)
+			if tag := imageref.Tag(image); tag != "" && !strings.Contains(tail, ":"+tag) {
+				// The annotation would push the tag off the line; the tag
+				// is what identifies the image, the annotation is a hint.
+				tail = tailWidth(image, avail-1)
+			}
+			rest = imageref.Ellipsis + tail
 		}
 		out[0] = detailLine("image", head)
 		out[1] = detailLine("", rest)
@@ -179,7 +219,7 @@ func serviceDetail(s resolve.Service, suffix string, width int, full bool) ([]st
 // long reference displaces the node line the way it displaces the ports.
 func containerDetailLines(s resolve.Service, suffix string, c resolve.Candidate, width int, full bool) []string {
 	out, spilled := serviceDetail(s, suffix, width, full)
-	avail := width - detailLabelWidth
+	avail := detailAvail(width)
 	if avail < 1 || spilled {
 		return out
 	}
@@ -189,9 +229,33 @@ func containerDetailLines(s resolve.Service, suffix string, c resolve.Candidate,
 }
 
 // splitWidth cuts a plain string after the longest prefix of at most n columns.
+// It cuts the BYTES of s at a rune boundary, so head+rest == s whatever s
+// holds: an invalid byte is one column (tview draws it as U+FFFD) and stays
+// where it was, instead of becoming a three-byte replacement character that
+// makes a length taken from a rune copy overrun s.
 func splitWidth(s string, n int) (head, rest string) {
-	head = clampWidth(s, n)
-	return head, s[len(head):]
+	cut := 0
+	for i := range s {
+		if tview.TaggedStringWidth(s[:i]) > n {
+			break
+		}
+		cut = i
+	}
+	if tview.TaggedStringWidth(s) <= n {
+		cut = len(s)
+	}
+	return s[:cut], s[cut:]
+}
+
+// tailWidth is the counterpart of clampWidth from the other end: the longest
+// suffix of s that is at most n columns wide.
+func tailWidth(s string, n int) string {
+	for i := range s {
+		if tview.TaggedStringWidth(s[i:]) <= n {
+			return s[i:]
+		}
+	}
+	return ""
 }
 
 // detailLine pads the dimmed label to detailLabelWidth and appends the value
@@ -321,9 +385,10 @@ type treePanel struct {
 	*tview.Flex
 	tree   *tview.TreeView
 	detail *svcDetail
-	// beside is the layout currently configured, so a resize that does not
-	// cross the threshold rebuilds nothing.
-	beside bool
+	// beside and withBlock are the layout currently configured, so a resize
+	// that crosses neither threshold rebuilds nothing.
+	beside    bool
+	withBlock bool
 }
 
 func newTreePanel(tree *tview.TreeView, detail *svcDetail) *treePanel {
@@ -331,13 +396,13 @@ func newTreePanel(tree *tview.TreeView, detail *svcDetail) *treePanel {
 	// Built narrow, not empty: the application focuses this primitive before
 	// the first frame is ever drawn, and an empty Flex has no item to pass
 	// that focus on to.
-	p.layOut(false)
+	p.layOut(false, true)
 	return p
 }
 
 func (p *treePanel) Draw(screen tcell.Screen) {
-	_, _, width, _ := p.GetRect()
-	p.layOut(width >= detailSideMinWidth)
+	_, _, width, height := p.GetRect()
+	p.layOut(width >= detailSideMinWidth, height >= detailNarrowMinHeight)
 	p.Flex.Draw(screen)
 }
 
@@ -349,11 +414,17 @@ func (p *treePanel) Draw(screen tcell.Screen) {
 // is the same primitive in both layouts, cursor and all. Asking the
 // application who has focus from inside a draw would deadlock (see
 // sidebarFocused), so this does not ask.
-func (p *treePanel) layOut(beside bool) {
-	if beside == p.beside && p.GetItemCount() > 0 {
+//
+// withBlock only matters under the tree: beside it the box is as tall as the
+// tab, and a height too low for the stacked block is a height the tree wants
+// whole (see detailNarrowMinHeight).
+func (p *treePanel) layOut(beside, withBlock bool) {
+	withBlock = withBlock || beside
+	if beside == p.beside && withBlock == p.withBlock && p.GetItemCount() > 0 {
 		return
 	}
 	p.beside = beside
+	p.withBlock = withBlock
 	p.detail.beside = beside
 	p.Clear()
 	if beside {
@@ -362,9 +433,10 @@ func (p *treePanel) layOut(beside bool) {
 			AddItem(p.detail, detailSideWidth, 0, false)
 		return
 	}
-	p.SetDirection(tview.FlexRow).
-		AddItem(p.tree, 0, 1, true).
-		AddItem(p.detail, detailNarrowHeight, 0, false)
+	p.SetDirection(tview.FlexRow).AddItem(p.tree, 0, 1, true)
+	if withBlock {
+		p.AddItem(p.detail, detailNarrowHeight, 0, false)
+	}
 }
 
 // detailFor is the renderer for what the cursor stands on: a service, a
@@ -431,7 +503,7 @@ func (t *treeTab) detailFor(n *tview.TreeNode) func(width int) []string {
 // continuation line, whose resource line above it still carries the figure.
 func serviceBoxLines(s resolve.Service, suffix string, width int, full bool, su svcUsage) []string {
 	out, _ := serviceDetail(s, suffix, width, full)
-	avail := width - detailLabelWidth
+	avail := detailAvail(width)
 	if avail < 1 {
 		return out
 	}
@@ -449,7 +521,7 @@ func serviceBoxLines(s resolve.Service, suffix string, width int, full bool, su 
 // readings, not the folded ones, and no replica to name since the leaf is it.
 func containerBoxLines(s resolve.Service, suffix string, c resolve.Candidate, width int, full bool, u containerUsage, measured bool) []string {
 	out := containerDetailLines(s, suffix, c, width, full)
-	avail := width - detailLabelWidth
+	avail := detailAvail(width)
 	if avail < 1 {
 		return out
 	}

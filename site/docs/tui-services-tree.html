@@ -146,8 +146,13 @@
         each other: everything in front of the readings is a measured column, the
         port-forward annotation and the health marker included, so a leaf that turns
         <span class="tc-amber">◌&nbsp;starting</span> or carries an open forward does not
-        push its own numbers out of line with its siblings'. They do <strong>not</strong>
-        line up with the columns of the service row they hang under.
+        push its own numbers out of line with its siblings'. The readings of a leaf also
+        start in <strong>the same screen column as the service row's</strong>, so they read as
+        one column down the whole tree: whichever of the two rows is shorter in front of
+        the readings is padded up to the other, and the column only ever moves right
+        until you reload. The other cells of a leaf (id, node, slot, uptime) are its own
+        columns and do <strong>not</strong> line up with the service row's name, mode and
+        replica count.
       </p>
       <p>
         <strong>An available newer image version is a marker at the end of the row</strong>,
@@ -169,6 +174,8 @@
         <strong>beside</strong> the tree as a box, and the tree gets those rows back; see
         <a href="#tui-box">the box beside the tree</a>. The width that counts is the one
         the tab receives, not the screen's, because the context sidebar is its own column.
+        On a terminal so low that the tab is under six rows the block under the tree is
+        left out, so the tree keeps its rows; use <kbd>i</kbd> for the image then.
         Under the tree, on a service it shows the <strong>image</strong> (with the
         <a href="#tui-latest">version annotation</a>, if there is one) and the
         <strong>published ports</strong>. On a container leaf it shows the service's image
@@ -239,11 +246,12 @@ mem    88% of 8GiB limit
         whether it is the digest you expect. Two lines hold about twice what one holds, less the
         label, and a digest-pinned reference is around 120 columns, so on an ordinary
         terminal it fits with room to spare. A reference longer than both lines together
-        ends in <code>…</code>, and the raw JSON (<kbd>i</kbd> then <kbd>3</kbd>) still has all of
+        is cut in the middle with <code>…</code> at the start of the second line, so the
+        registry and the tag both stay readable, and the raw JSON (<kbd>i</kbd> then <kbd>3</kbd>) still has all of
         it. <strong>That is the narrow layout, under the tree.</strong> In the box beside the tree
         (from 144 columns on) each content line is only about 34 columns, so the two together
-        hold roughly 68: a digest-pinned reference of around 120 columns still ends in
-        <code>…</code> there, <kbd>D</kbd> or not, because the box is narrower than the strip
+        hold roughly 68: a digest-pinned reference of around 120 columns still has a
+        <code>…</code> in the middle there, <kbd>D</kbd> or not, because the box is narrower than the strip
         it replaces. Use the raw JSON for the whole reference. A reference that fits on one line is not affected and the ports stay. It is a
         view setting, not a cluster one: it applies to every context in the session and
         resets when you leave the UI.
