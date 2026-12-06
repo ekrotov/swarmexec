@@ -160,6 +160,7 @@
         <thead><tr><th>Capability</th><th>CLI</th><th>TUI</th><th>MCP</th></tr></thead>
         <tbody>
           <tr><td>Logs of a container, a service or a whole stack</td><td><code>logs</code> (<code>--stack</code>, <code>-f</code>)</td><td><kbd>L</kbd>, the log view</td><td><code>logs_read</code> (bounded, never follows)</td></tr>
+          <tr><td>The container's runtime events: OOM kill, exit code, restart, healthcheck changes<br><span class="pm-why"><span class="pm-only">TUI only</span> they are woven into the log view of one container, in order with its output; <code>logs</code> prints output only and <code>logs_read</code> is bounded and never follows.</span></td><td><span class="pm-no">—</span></td><td>the single-container log view (<kbd>L</kbd>)</td><td><span class="pm-no">—</span></td></tr>
           <tr><td>Interactive shell in a container</td><td><code>exec</code></td><td>container menu → bash / sh / shell as user…</td><td><span class="pm-no">—</span></td></tr>
           <tr><td>Run one command in a container</td><td><code>exec web -- cmd</code></td><td><span class="pm-no">—</span> (open a shell)</td><td><code>exec_run</code> (needs the service's exec label)</td></tr>
           <tr><td>Copy a file in or out of a container</td><td><code>cp</code></td><td>container menu → copy file out of / into container</td><td><span class="pm-no">—</span></td></tr>

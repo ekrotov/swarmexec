@@ -233,7 +233,7 @@ node-4  Up 3 days <span class="c-aqua">(healthy)</span></pre>
       <div class="vs-after">
         <p class="vs-label">with swarmexec</p>
         <pre class="sh"><span class="p">$</span> swarmexec exec web.2 -- sh</pre>
-        <a class="vs-more" href="examples.html#exec-replica">Full recipe →</a>
+        <a class="vs-more" href="/examples#exec-replica">Full recipe →</a>
       </div>
     </div>
 
@@ -248,7 +248,7 @@ node-4  Up 3 days <span class="c-aqua">(healthy)</span></pre>
       <div class="vs-after">
         <p class="vs-label">with swarmexec</p>
         <pre class="sh"><span class="p">$</span> swarmexec port-forward db 5432   <span class="c-dim"># localhost:5432, nothing published</span></pre>
-        <a class="vs-more" href="examples.html#forward-db">Full recipe →</a>
+        <a class="vs-more" href="/examples#forward-db">Full recipe →</a>
       </div>
     </div>
 
@@ -583,13 +583,13 @@ Create anyway?</pre>
     the assistant and the operator cannot be told different things about the same
     container. Register it with
     <code>claude mcp add swarmexec -- swarmexec mcp</code> —
-    <a href="examples.html#mcp-claude">the recipe</a>, and the
+    <a href="/examples#mcp-claude">the recipe</a>, and the
     <a href="/docs/mcp">full tool list and access model</a>.
   </p>
 
   <p class="targets">
     Put together into whole workflows — debugging a crash, rotating a secret, gating a
-    deploy in CI — in the <a href="examples.html">recipes</a>.
+    deploy in CI — in the <a href="/examples">recipes</a>.
   </p>
 </section>
 
@@ -608,7 +608,7 @@ Create anyway?</pre>
       <ul class="ticks">
         <li>The tree is coloured by healthcheck as well as replica count — the rule the stage above lets you try.</li>
         <li>A service with a finding worth acting on carries a <span class="shield">🛡</span> in a fixed-width column, so the shields line up into a vertical scan.</li>
-        <li>CPU and memory markers appear at 70&nbsp;% and 90&nbsp;%, measured against the container's own limit when it has one.</li>
+        <li>The CPU and memory cells are always filled; they turn orange from 70&nbsp;% and red from 90&nbsp;%, measured against the container's own limit when it has one and against the node's capacity when it has not.</li>
         <li>Switching context keeps your place, your filters and your forwards.</li>
         <li><kbd>?</kbd> opens the full key reference, generated from your own keymap.</li>
       </ul>
@@ -852,10 +852,10 @@ Create anyway?</pre>
       <b>Download the CLI</b>
       <span>linux/amd64, release <span id="ver">__VERSION__</span></span>
     </a>
-    <a class="get-alt" href="docs.html"><b>Documentation</b><span>every command, flag and key</span></a>
+    <a class="get-alt" href="/docs"><b>Documentation</b><span>every command, flag and key</span></a>
     <a class="get-alt" href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github"><b>GitHub</b><span>source, releases and issues</span></a>
     <a class="get-alt" href="https://hub.docker.com/r/logleio/swarmexec-agent" data-umami-event="dockerhub"><b>Docker Hub</b><span>logleio/swarmexec-agent</span></a>
-    <a class="get-alt" href="releases.html"><b>Release notes</b><span>every version, what changed</span></a>
+    <a class="get-alt" href="/releases"><b>Release notes</b><span>every version, what changed</span></a>
   </div>
 
   <p class="builds">
@@ -882,14 +882,14 @@ Create anyway?</pre>
       <span class="foot-mirror">mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec" data-umami-event="repo-gitlab">gitlab.logle.io</a></span>
     </p>
     <nav class="legal" aria-label="Project">
-      <a href="docs.html">Documentation</a>
-      <a href="examples.html">Recipes</a>
+      <a href="/docs">Documentation</a>
+      <a href="/examples">Recipes</a>
       <a href="/docker-swarm-exec-alternatives">Compared</a>
-      <a href="releases.html">Release notes</a>
+      <a href="/releases">Release notes</a>
     </nav>
     <nav class="legal" aria-label="Legal">
       <a href="https://www.cloud-surfers.com/impressum/">Impressum</a>
-      <a href="datenschutz.html">Datenschutz</a>
+      <a href="/datenschutz">Datenschutz</a>
       <a href="https://www.cloud-surfers.com/kontakt/">Kontakt</a>
     </nav>
     <p class="copy">© 2026 Cloud Surfers GmbH</p>

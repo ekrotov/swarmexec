@@ -287,6 +287,27 @@
         Reconnect notices appear inline in the log view.
       </p>
       <p>
+        <strong>A single container's log view also shows what happened to the container.</strong>
+        Next to its output, in the order it happened, the view writes the container's own
+        runtime events from its node, none of which is in the log stream and none of which
+        the manager reports (a task reads <em>running</em> while its container fails every
+        probe): <code>● healthcheck passing</code>, <code>● healthcheck FAILING</code>,
+        <code>● healthcheck starting</code>, <code>✖ killed: out of memory</code>,
+        <code>✖ exited with code N</code> (<code>✖ exited (code 0)</code> for a clean exit),
+        <code>✖ killed</code>, <code>▶ started</code>, <code>↻ restarted</code>,
+        <code>■ stopped</code>, <code>Paused</code> and <code>Unpaused</code>. Only those:
+        what swarmexec itself causes (opening a shell, resizing it) is left out. The
+        service view and a stack's view do not have the lines, since each already holds one
+        stream per replica. They come over a second stream to the container's node, the
+        agent's <code>container.events</code> <a href="/docs/authentication">policy action</a>
+        governs it, and it counts toward the agent's <code>-max-streams</code>. If the stream
+        cannot be had (an agent from before this feature, a policy that denies the action, a
+        node that drops the connection), the view says so once and keeps retrying quietly;
+        the logs are not affected. A <code>start</code>, <code>stop</code>, <code>kill</code>,
+        <code>die</code>, <code>oom</code> or <code>restart</code> also nudges the follower to
+        look for a replacement container at once.
+      </p>
+      <p>
         <kbd>L</kbd> on a service with no running container opens its last logs: the
         newest exited container of each slot, headed by a line that says how it ended,
         and still following, so a crash loop's next attempt appears as a reconnect. When
@@ -315,7 +336,7 @@
         when the event stream is not connected (an older daemon, a blocked endpoint) the
         overlay says so rather than showing an honest-looking empty list. For a record
         that outlives a session, keep the stack files in git and use
-        <a href="/docs/stack#stackdiff"><code>stack diff</code></a>.
+        <a href="/docs/stack#stackfile"><code>stack diff</code></a>.
       </div>
       <p>
         Only fields whose meaning the Engine defines are shown. A service event carries

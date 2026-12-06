@@ -134,8 +134,10 @@
 swarmexec stack export postgres -o postgres.yml
 swarmexec stack diff postgres.yml postgres</div>
       <p>
-        In the TUI, <kbd>E</kbd> on the Stacks/Services tab offers both for the stack
-        under the cursor — the stack row, a service in it, or a container of one.
+        In the TUI, <kbd>E</kbd> on the Stacks/Services tab opens a menu for the stack
+        under the cursor — the stack row, a service in it, or a container of one — with three
+        entries: export to a file, compare with a file, and deploy a file (the file is
+        checked for antipatterns first, then applied).
       </p>
       <p>
         <strong>Why it does not diff text.</strong> A deployed stack carries things the

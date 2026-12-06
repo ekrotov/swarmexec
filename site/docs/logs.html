@@ -194,6 +194,12 @@
         stream against its node's agent, which counts toward the agent's
         <code>-max-streams</code> limit.
       </div>
+      <div class="note">
+        <code>logs</code> prints the container's output and nothing else. The TUI's log view
+        of a single container (<kbd>L</kbd>) also shows its runtime events — an
+        out-of-memory kill, the exit code, a restart, a healthcheck turning failing — see
+        <a href="/docs/tui#tui-shell-logs">Embedded shell &amp; logs</a>.
+      </div>
       <div class="prompt"><span class="c">$</span> swarmexec logs -f --tail 100 web
 <span class="c">$</span> swarmexec logs --since 15m -t web
 <span class="c">$</span> swarmexec logs --log-format json --min-level warn web
