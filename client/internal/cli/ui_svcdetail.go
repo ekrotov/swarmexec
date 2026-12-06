@@ -52,6 +52,16 @@ const (
 	// detailNarrowHeight is the rows the framed block takes under the tree.
 	detailNarrowHeight = detailContentLines + detailFrameCost
 
+	// detailNarrowMinHeight is the panel height below which the block under
+	// the tree is not drawn at all: it must leave the tree two rows, the
+	// cursor row and one of context. The block's height is fixed and the
+	// tree's is what is left, which tview computes as a negative number on a
+	// very low terminal — and a negative height moves the fixed block UP, over
+	// whatever sits above the panel (the tab bar). Clamping the index does not
+	// help, the rect itself is wrong; so under this height the layout is the
+	// tree alone, and the full reference is still a keypress away in inspect.
+	detailNarrowMinHeight = detailNarrowHeight + 2
+
 	// detailSideInnerMin is the narrowest USABLE width the box beside the tree
 	// may have. Measured on the reference above: at 41 columns the final path
 	// element and the tag survive whole ("…/admin:c0996582 (2.11.1) ↑ 2.12.0")
@@ -321,9 +331,10 @@ type treePanel struct {
 	*tview.Flex
 	tree   *tview.TreeView
 	detail *svcDetail
-	// beside is the layout currently configured, so a resize that does not
-	// cross the threshold rebuilds nothing.
-	beside bool
+	// beside and withBlock are the layout currently configured, so a resize
+	// that crosses neither threshold rebuilds nothing.
+	beside    bool
+	withBlock bool
 }
 
 func newTreePanel(tree *tview.TreeView, detail *svcDetail) *treePanel {
@@ -331,13 +342,13 @@ func newTreePanel(tree *tview.TreeView, detail *svcDetail) *treePanel {
 	// Built narrow, not empty: the application focuses this primitive before
 	// the first frame is ever drawn, and an empty Flex has no item to pass
 	// that focus on to.
-	p.layOut(false)
+	p.layOut(false, true)
 	return p
 }
 
 func (p *treePanel) Draw(screen tcell.Screen) {
-	_, _, width, _ := p.GetRect()
-	p.layOut(width >= detailSideMinWidth)
+	_, _, width, height := p.GetRect()
+	p.layOut(width >= detailSideMinWidth, height >= detailNarrowMinHeight)
 	p.Flex.Draw(screen)
 }
 
@@ -349,11 +360,17 @@ func (p *treePanel) Draw(screen tcell.Screen) {
 // is the same primitive in both layouts, cursor and all. Asking the
 // application who has focus from inside a draw would deadlock (see
 // sidebarFocused), so this does not ask.
-func (p *treePanel) layOut(beside bool) {
-	if beside == p.beside && p.GetItemCount() > 0 {
+//
+// withBlock only matters under the tree: beside it the box is as tall as the
+// tab, and a height too low for the stacked block is a height the tree wants
+// whole (see detailNarrowMinHeight).
+func (p *treePanel) layOut(beside, withBlock bool) {
+	withBlock = withBlock || beside
+	if beside == p.beside && withBlock == p.withBlock && p.GetItemCount() > 0 {
 		return
 	}
 	p.beside = beside
+	p.withBlock = withBlock
 	p.detail.beside = beside
 	p.Clear()
 	if beside {
@@ -362,9 +379,10 @@ func (p *treePanel) layOut(beside bool) {
 			AddItem(p.detail, detailSideWidth, 0, false)
 		return
 	}
-	p.SetDirection(tview.FlexRow).
-		AddItem(p.tree, 0, 1, true).
-		AddItem(p.detail, detailNarrowHeight, 0, false)
+	p.SetDirection(tview.FlexRow).AddItem(p.tree, 0, 1, true)
+	if withBlock {
+		p.AddItem(p.detail, detailNarrowHeight, 0, false)
+	}
 }
 
 // detailFor is the renderer for what the cursor stands on: a service, a

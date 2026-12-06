@@ -4,6 +4,7 @@
 package cli
 
 import (
+	"fmt"
 	"regexp"
 	"strings"
 	"testing"
@@ -833,5 +834,33 @@ func TestDetailBlockDeclinesAClick(t *testing.T) {
 	app.GetFocus().InputHandler()(tcell.NewEventKey(tcell.KeyRune, 'D', tcell.ModNone), setFocus)
 	if tt.imageFull == was {
 		t.Errorf("after the click D did not reach the tab: image_full stayed %v", was)
+	}
+}
+
+// A1: under the tree the block is a fixed detailNarrowHeight, and tview hands
+// the tree whatever is left, which on a very low terminal is negative — and a
+// negative tree height moves the fixed block UP, over whatever sits above the
+// panel (the tab bar). Below detailNarrowMinHeight the block is dropped, and
+// nothing may be drawn above the panel's own rect in any case.
+func TestTheNarrowBlockDoesNotClimbOverWhatIsAboveThePanel(t *testing.T) {
+	for h := 1; h <= detailNarrowMinHeight+1; h++ {
+		t.Run(fmt.Sprintf("h%d", h), func(t *testing.T) {
+			tt := treeTabWith(t)
+			drawPrimitive(t, tt.widget(), detailSideMinWidth-1, h)
+			_, py, _, ph := tt.panel.GetRect()
+			_, dy, _, dh := tt.detail.GetRect()
+			shown := h >= detailNarrowMinHeight
+			if shown {
+				if dy < py || dy+dh > py+ph {
+					t.Errorf("block rect y=%d h=%d leaves the panel y=%d h=%d", dy, dh, py, ph)
+				}
+				_, _, _, treeH := tt.tree.GetRect()
+				if treeH < detailNarrowMinHeight-detailNarrowHeight {
+					t.Errorf("tree keeps %d rows, want at least %d", treeH, detailNarrowMinHeight-detailNarrowHeight)
+				}
+			} else if tt.panel.GetItemCount() != 1 {
+				t.Errorf("%d items at h=%d: want only the tree, the block is dropped", tt.panel.GetItemCount(), h)
+			}
+		})
 	}
 }
