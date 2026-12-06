@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>swarmexec (swarm-exec) — docker exec, logs and port-forward for Docker Swarm</title>
-<meta name="description" content="swarmexec (swarm-exec) for Docker Swarm: exec, logs and port-forward into any container through a small agent on every node, plus a content diff of deployed stacks and a security scan of service specs. Apache-2.0, no node limit.">
+<meta name="description" content="swarmexec (swarm-exec) for Docker Swarm: exec, logs and port-forward into any container through a small agent on every node. Apache-2.0, no node limit.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -79,7 +79,7 @@
 <main id="main">
 
 <section class="hero" aria-labelledby="hero-title">
-  <p class="hero-kicker">swarmexec <span class="nb">(swarm-exec)</span> — <code>docker exec</code>, logs and port-forward for Docker Swarm</p>
+  <p class="hero-kicker">swarmexec <span class="nb">(swarm-exec)</span> — for people who run Docker Swarm in production</p>
   <div class="hero-text">
     <h1 id="hero-title"><span class="h1-part" style="--i:0">Every container in your Swarm,</span> <span class="h1-part" style="--i:1">one terminal away.</span></h1>
     <div class="lead-cols">
@@ -96,10 +96,7 @@
         need one. <a href="/docs/next-to-docker">What each one is for</a>.
       </p>
       <p class="lead-sub">
-        Apache-2.0 with no node limit and no edition above it. No telemetry: the
-        binary sends nothing about you or your cluster, and only asks this site once a day
-        whether a newer release exists (<a href="#phone-home">details, and how to turn it off</a>;
-        this website does count visits).
+        Apache-2.0, no node limit, <a href="#phone-home">no telemetry</a>.
         <a href="#install">Install</a> · <a href="#compare">How it compares</a> ·
         <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">Source on GitHub</a>
       </p>
@@ -111,9 +108,88 @@
       </div>
     </div>
   </div>
+</section>
 
+<section id="vs-ssh" class="band" aria-labelledby="vsssh-title">
+  <div class="band-head">
+    <h2 id="vsssh-title">Instead of SSH and docker exec</h2>
+    <p class="band-lead">
+      Docker has no <code>docker service exec</code>; the request has been open since 2016
+      (<a href="https://github.com/moby/moby/issues/27552">moby#27552</a>). So the way into a
+      task is a lookup on the manager, an SSH session on whichever node runs it, and a second
+      lookup there. Every time, and for every operator who needs it, an account on every node.
+    </p>
+  </div>
+
+  <div class="vs">
+    <div class="vs-row">
+      <h3>A shell in replica 2 of <code>web</code></h3>
+      <div class="vs-before">
+        <p class="vs-label">without</p>
+        <pre class="sh"><span class="p">$</span> docker service ps web -f desired-state=running  <span class="c-dim"># which node?</span>
+<span class="p">$</span> ssh node-3
+<span class="p">node-3$</span> docker ps -f name=web.2                     <span class="c-dim"># which container?</span>
+<span class="p">node-3$</span> docker exec -it 3f9a2b1c9e04 sh</pre>
+      </div>
+      <div class="vs-after">
+        <p class="vs-label">with swarmexec</p>
+        <pre class="sh"><span class="p">$</span> swarmexec exec web.2 -- sh</pre>
+        <a class="vs-more" href="/examples#exec-replica">Full recipe →</a>
+      </div>
+    </div>
+
+    <div class="vs-row">
+      <h3>The database port nobody published</h3>
+      <div class="vs-before">
+        <p class="vs-label">without</p>
+        <pre class="sh"><span class="p">$</span> docker service update --publish-add 5432:5432 db
+<span class="c-dim"># …which changes the stack and opens the port on every node,
+# or a socat container on the overlay network, published, then removed again</span></pre>
+      </div>
+      <div class="vs-after">
+        <p class="vs-label">with swarmexec</p>
+        <pre class="sh"><span class="p">$</span> swarmexec port-forward db 5432   <span class="c-dim"># localhost:5432, nothing published</span></pre>
+        <a class="vs-more" href="/examples#forward-db">Full recipe →</a>
+      </div>
+    </div>
+
+    <div class="vs-row">
+      <h3>Which node holds which volume</h3>
+      <div class="vs-before">
+        <p class="vs-label">without</p>
+        <pre class="sh"><span class="p">$</span> for n in node-1 node-2 node-3; do ssh $n docker volume ls; done</pre>
+      </div>
+      <div class="vs-after">
+        <p class="vs-label">with swarmexec</p>
+        <pre class="sh"><span class="p">$</span> swarmexec volume ls   <span class="c-dim"># every node, and who uses each volume</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <figure class="shot vs-shot">
+    <!-- The gif loops forever and has no pause control. A visitor who asks for
+         reduced motion gets the last frame instead (the forward is open and curl has answered through it),
+         which is the state the alt text already describes. -->
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="portforward-still.png">
+      <img src="portforward.gif" width="860" height="470" loading="lazy" decoding="async"
+           alt="A terminal: swarmexec port-forward opens a local port onto a container port of a task on node-3, and a plain curl against localhost answers through it — no SSH and no published port.">
+    </picture>
+    <figcaption>A forward to a task on another node, then plain <code>curl localhost</code> through it.</figcaption>
+  </figure>
+
+  <p class="footnote">
+    The agent runs as a global service, one task per node, and swarmexec reaches it through
+    your Docker context, including an <code>ssh://</code> one behind a jump host. Operators
+    need no account on the nodes. If you have SSH to every node and want nothing deployed on
+    the cluster, <a href="https://github.com/jr-k/d4s">d4s</a> is the better fit — see
+    <a href="#compare">the comparison</a>.
+  </p>
+</section>
+
+<section class="band" id="truth" aria-labelledby="stage-title">
   <div class="stage-intro">
-    <h2 class="stage-title">The manager says running. Ask the node.</h2>
+    <h2 class="stage-title" id="stage-title">The manager says running. Ask the node.</h2>
     <p>
       In a Swarm the manager knows where every task is scheduled. What is true inside the
       container — its healthcheck, its shell, a port nobody published, the volume on its
@@ -207,83 +283,6 @@ node-4  Up 3 days <span class="c-aqua">(healthy)</span></pre>
     </figcaption>
     <p class="stage-hint" id="stage-hint" hidden></p>
   </figure>
-</section>
-
-<section id="vs-ssh" class="band" aria-labelledby="vsssh-title">
-  <div class="band-head">
-    <h2 id="vsssh-title">Instead of SSH and docker exec</h2>
-    <p class="band-lead">
-      Docker has no <code>docker service exec</code>; the request has been open since 2016
-      (<a href="https://github.com/moby/moby/issues/27552">moby#27552</a>). So the way into a
-      task is a lookup on the manager, an SSH session on whichever node runs it, and a second
-      lookup there. Every time, and for every operator who needs it, an account on every node.
-    </p>
-  </div>
-
-  <div class="vs">
-    <div class="vs-row">
-      <h3>A shell in replica 2 of <code>web</code></h3>
-      <div class="vs-before">
-        <p class="vs-label">without</p>
-        <pre class="sh"><span class="p">$</span> docker service ps web -f desired-state=running  <span class="c-dim"># which node?</span>
-<span class="p">$</span> ssh node-3
-<span class="p">node-3$</span> docker ps -f name=web.2                     <span class="c-dim"># which container?</span>
-<span class="p">node-3$</span> docker exec -it 3f9a2b1c9e04 sh</pre>
-      </div>
-      <div class="vs-after">
-        <p class="vs-label">with swarmexec</p>
-        <pre class="sh"><span class="p">$</span> swarmexec exec web.2 -- sh</pre>
-        <a class="vs-more" href="/examples#exec-replica">Full recipe →</a>
-      </div>
-    </div>
-
-    <div class="vs-row">
-      <h3>The database port nobody published</h3>
-      <div class="vs-before">
-        <p class="vs-label">without</p>
-        <pre class="sh"><span class="p">$</span> docker service update --publish-add 5432:5432 db
-<span class="c-dim"># …which changes the stack and opens the port on every node,
-# or a socat container on the overlay network, published, then removed again</span></pre>
-      </div>
-      <div class="vs-after">
-        <p class="vs-label">with swarmexec</p>
-        <pre class="sh"><span class="p">$</span> swarmexec port-forward db 5432   <span class="c-dim"># localhost:5432, nothing published</span></pre>
-        <a class="vs-more" href="/examples#forward-db">Full recipe →</a>
-      </div>
-    </div>
-
-    <div class="vs-row">
-      <h3>Which node holds which volume</h3>
-      <div class="vs-before">
-        <p class="vs-label">without</p>
-        <pre class="sh"><span class="p">$</span> for n in node-1 node-2 node-3; do ssh $n docker volume ls; done</pre>
-      </div>
-      <div class="vs-after">
-        <p class="vs-label">with swarmexec</p>
-        <pre class="sh"><span class="p">$</span> swarmexec volume ls   <span class="c-dim"># every node, and who uses each volume</span></pre>
-      </div>
-    </div>
-  </div>
-
-  <figure class="shot vs-shot">
-    <!-- The gif loops forever and has no pause control. A visitor who asks for
-         reduced motion gets the last frame instead (the forward is open and curl has answered through it),
-         which is the state the alt text already describes. -->
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="portforward-still.png">
-      <img src="portforward.gif" width="860" height="470" loading="lazy" decoding="async"
-           alt="A terminal: swarmexec port-forward opens a local port onto a container port of a task on node-3, and a plain curl against localhost answers through it — no SSH and no published port.">
-    </picture>
-    <figcaption>A forward to a task on another node, then plain <code>curl localhost</code> through it.</figcaption>
-  </figure>
-
-  <p class="footnote">
-    The agent runs as a global service, one task per node, and swarmexec reaches it through
-    your Docker context, including an <code>ssh://</code> one behind a jump host. Operators
-    need no account on the nodes. If you have SSH to every node and want nothing deployed on
-    the cluster, <a href="https://github.com/jr-k/d4s">d4s</a> is the better fit — see
-    <a href="#compare">the comparison</a>.
-  </p>
 </section>
 
 <section id="alone" class="band" aria-labelledby="alone-title">
@@ -940,5 +939,6 @@ Create anyway?</pre>
 
 <script src="landing.js?v=__VERSION__" defer></script>
 <script src="/copy.js?v=__VERSION__" defer></script>
+<script src="/scrollable.js?v=__VERSION__" defer></script>
 </body>
 </html>

@@ -194,6 +194,17 @@ footer code { font-size: .84em; }
 .pager .lbl { display: block; font-family: var(--mono); font-weight: 400; font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
 .docnav a[aria-current="page"] { color: var(--aqua); font-weight: 700; }
 
+/* The page list is grouped the way the docs index is (partials/docnav.html).
+   Eight of its twenty-five entries are TUI pages: in one flat list that was a
+   third of the documentation you had to recognise by a "TUI:" prefix on every
+   line. At the foot of the page the groups flow in two columns and never
+   break across one; in the sidebar (above) they are a single column. */
+.docnav { columns: 2; column-gap: 2rem; }
+.docnav ol { columns: 1; }
+.docnav-group { break-inside: avoid; }
+.docnav-group + .docnav-group { margin-top: 1.1rem; }
+.docnav-group .th { margin: 0 0 .45rem; }
+
 /* The docs list (<aside class="docside">, partials/docnav.html) closes every
    docs page. From 980px it is a left sidebar instead: fixed beside the text,
    scrolling on its own when it is taller than the window, and the page makes
@@ -213,6 +224,7 @@ footer code { font-size: .84em; }
     border-right: 1px solid var(--rule);
   }
   main:has(> .card > .docside) .docnav { background: none; border: 0; border-radius: 0; padding: 0; margin: 0; }
+  main:has(> .card > .docside) .docnav { columns: 1; }
   main:has(> .card > .docside) .docnav ol { columns: 1; }
   main:has(> .card > .docside) .docnav li { font-size: .86rem; line-height: 1.35; margin: .4rem 0; }
 }
@@ -337,6 +349,13 @@ a.btn .s { font-family: var(--mono); color: var(--muted); font-size: .78rem; ove
 
 /* The privacy pages (datenschutz.html, datenschutz.en.html): German and
    English, switched by the language bar above the page. */
+/* The language bar of the two privacy pages (datenschutz.html,
+   datenschutz.en.html), the only two pages of the site that exist in two
+   languages. It is plain markup: the current page carries aria-current in the
+   file itself. Until 2026-12-06 a script in both pages redirected a visitor by
+   navigator.language and kept the choice in localStorage — left over from the
+   time the whole site had four translations, and a privacy page is the last
+   place that should store something unasked. */
 .langbar {
   display: flex; justify-content: flex-end; gap: .3rem;
   max-width: 920px; margin: 0 auto; padding: .9rem var(--gutter) 0;
@@ -352,6 +371,7 @@ a.btn .s { font-family: var(--mono); color: var(--muted); font-size: .78rem; ove
 
 @media (max-width: 620px) {
   .toc ol { columns: 1; }
+  .docnav { columns: 1; }
   .links { grid-template-columns: 1fr; }
 }
 

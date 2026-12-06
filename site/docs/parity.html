@@ -76,6 +76,7 @@
   <link rel="stylesheet" href="/fonts/fonts.css?v=__VERSION__">
   <link rel="stylesheet" href="/docs.css?v=__VERSION__">
   <link rel="stylesheet" href="/nav.css?v=__VERSION__">
+  <script defer src="/scrollable.js?v=__VERSION__"></script>
   <link rel="preconnect" href="https://stats.cloud-surfers.net" crossorigin>
   <script defer src="https://stats.cloud-surfers.net/script.js" data-website-id="893cf50d-6dad-4d27-b4a9-dd700aade9ff"></script>
 </head>
@@ -267,34 +268,61 @@
         </form>
         <script src="/docsearch.js?v=__VERSION__" defer></script>
         <nav class="toc docnav" aria-label="All documentation pages">
-          <p class="th">All docs pages</p>
-          <ol>
-            <li><a href="/docs">Overview &amp; how it works</a></li>
-            <li><a href="/docs/install">Install &amp; quick start</a></li>
-            <li><a href="/docs/exec">exec into any Swarm container</a></li>
-            <li><a href="/docs/logs">Logs of services and stacks</a></li>
-            <li><a href="/docs/port-forward">port-forward into the Swarm</a></li>
-            <li><a href="/docs/stack">Stack export, diff &amp; wait</a></li>
-            <li><a href="/docs/security-scan">Security scan &amp; report</a></li>
-            <li><a href="/docs/secrets">Rotate a secret, keep its name</a></li>
-            <li><a href="/docs/volumes">Volumes &amp; prune schedule</a></li>
-            <li><a href="/docs/mcp">MCP server for AI assistants</a></li>
-            <li><a href="/docs/agents">The agents: init, down, doctor</a></li>
-            <li><a href="/docs/authentication">Authentication &amp; policy</a></li>
-            <li><a href="/docs/contexts">Docker contexts &amp; SSH</a></li>
-            <li><a href="/docs/configuration">Configuration, flags &amp; exit codes</a></li>
-            <li><a href="/docs/tui">The TUI</a></li>
-            <li><a href="/docs/tui-services">TUI: the Stacks/Services tab</a></li>
-            <li><a href="/docs/tui-services-tree">TUI: the service tree — health, usage, stacks</a></li>
-            <li><a href="/docs/tui-services-security">TUI: the security-risks overlay</a></li>
-            <li><a href="/docs/tui-services-inspect">TUI: inspect a service or task</a></li>
-            <li><a href="/docs/tui-services-edit">TUI: edit a service &amp; the env editor</a></li>
-            <li><a href="/docs/tui-tabs">TUI: Volumes, Forwards, Networks, Secrets, Configs</a></li>
-            <li><a href="/docs/tui-nodes">TUI: the Nodes tab</a></li>
-            <li><a href="/docs/cli">CLI reference</a></li>
-            <li><a href="/docs/parity" aria-current="page">CLI · TUI · MCP: who does what</a></li>
-            <li><a href="/docs/next-to-docker">Next to docker: what each is for</a></li>
-          </ol>
+          <div class="docnav-group">
+            <p class="th">Start</p>
+            <ol>
+              <li><a href="/docs">Overview &amp; how it works</a></li>
+              <li><a href="/docs/install">Install &amp; quick start</a></li>
+            </ol>
+          </div>
+          <div class="docnav-group">
+            <p class="th">Commands</p>
+            <ol>
+              <li><a href="/docs/exec">exec into any Swarm container</a></li>
+              <li><a href="/docs/logs">Logs of services and stacks</a></li>
+              <li><a href="/docs/port-forward">port-forward into the Swarm</a></li>
+              <li><a href="/docs/stack">Stack export, diff &amp; wait</a></li>
+              <li><a href="/docs/security-scan">Security scan &amp; report</a></li>
+              <li><a href="/docs/secrets">Rotate a secret, keep its name</a></li>
+              <li><a href="/docs/volumes">Volumes &amp; prune schedule</a></li>
+              <li><a href="/docs/mcp">MCP server for AI assistants</a></li>
+            </ol>
+          </div>
+          <div class="docnav-group">
+            <p class="th">Setup &amp; operations</p>
+            <ol>
+              <li><a href="/docs/agents">The agents: init, down, doctor</a></li>
+              <li><a href="/docs/authentication">Authentication &amp; policy</a></li>
+              <li><a href="/docs/contexts">Docker contexts &amp; SSH</a></li>
+              <li><a href="/docs/configuration">Configuration, flags &amp; exit codes</a></li>
+            </ol>
+          </div>
+          <div class="docnav-group">
+            <p class="th">The TUI</p>
+            <ol>
+              <li><a href="/docs/tui">Overview, tabs &amp; keys</a></li>
+              <li><a href="/docs/tui-services">The Stacks/Services tab</a></li>
+              <li><a href="/docs/tui-services-tree">The service tree</a></li>
+              <li><a href="/docs/tui-services-security">The security-risks overlay</a></li>
+              <li><a href="/docs/tui-services-inspect">Inspect a service or task</a></li>
+              <li><a href="/docs/tui-services-edit">Edit a service &amp; the env editor</a></li>
+              <li><a href="/docs/tui-tabs">Volumes, Forwards, Networks, Secrets, Configs</a></li>
+              <li><a href="/docs/tui-nodes">The Nodes tab</a></li>
+            </ol>
+          </div>
+          <div class="docnav-group">
+            <p class="th">Reference</p>
+            <ol>
+              <li><a href="/docs/cli">CLI reference</a></li>
+            </ol>
+          </div>
+          <div class="docnav-group">
+            <p class="th">Concepts</p>
+            <ol>
+              <li><a href="/docs/parity" aria-current="page">CLI · TUI · MCP: who does what</a></li>
+              <li><a href="/docs/next-to-docker">Next to docker: what each is for</a></li>
+            </ol>
+          </div>
         </nav>
       </aside>
 
