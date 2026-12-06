@@ -864,3 +864,34 @@ func TestTheNarrowBlockDoesNotClimbOverWhatIsAboveThePanel(t *testing.T) {
 		})
 	}
 }
+
+// A2: "the tag is never cut" is the promise of imageref.Elide, and D must keep
+// it when the reference is longer than both lines hold: the cut belongs in the
+// middle (marked, at the start of line 2), never at the end where the tag is.
+func TestTheFullKeyNeverCutsTheTagOfAnEndlesslyLongRepository(t *testing.T) {
+	for _, width := range []int{30, 40, 90} {
+		for _, tag := range []string{":v1", ":2.11.1-alpine"} {
+			ref := "registry.logle.io/" + strings.Repeat("x", 300) + tag
+			got := serviceDetailLines(resolve.Service{Image: ref}, " (2.11.1)", width, true)
+			l2 := stripTags(got[1])
+			if !strings.Contains(l2, tag) {
+				t.Errorf("width %d: line 2 = %q, want the whole tag %q", width, l2, tag)
+			}
+			// The annotation rides along while the line has room for both.
+			if len(tag+" (2.11.1)") <= width-detailLabelWidth-1 && !strings.HasSuffix(l2, tag+" (2.11.1)") {
+				t.Errorf("width %d: line 2 = %q, want it to end in the tag and the annotation", width, l2)
+			}
+			if !strings.Contains(got[1], imageref.Ellipsis) {
+				t.Errorf("width %d: line 2 = %q, want the cut marked", width, got[1])
+			}
+			if !strings.HasPrefix(strings.TrimPrefix(stripTags(got[0]), "image  "), "registry.logle.io/") {
+				t.Errorf("width %d: line 1 = %q, want the registry the reference starts with", width, got[0])
+			}
+			for i, l := range got {
+				if n := tview.TaggedStringWidth(l); n > width {
+					t.Errorf("width %d: line %d is %d columns", width, i+1, n)
+				}
+			}
+		}
+	}
+}

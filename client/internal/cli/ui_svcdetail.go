@@ -131,8 +131,9 @@ const (
 // the value and without a label, in place of the ports. The height stays two
 // lines, which is why "uncapped" is not on offer: a digest-pinned reference is
 // about 120 columns and a narrow terminal has no line that long, but two hold
-// about 2*(width-detailLabelWidth) columns. Beyond that the second line ends
-// in a marked cut, as everywhere else. A value that fits on line 1 leaves
+// about 2*(width-detailLabelWidth) columns. Beyond that the second line starts
+// with a marked cut in the middle of the reference, so both the registry and the
+// tag stay readable. A value that fits on line 1 leaves
 // line 2 alone.
 //
 // What that clears depends on where the block sits, because width is the
@@ -157,11 +158,24 @@ func serviceDetail(s resolve.Service, suffix string, width int, full bool) ([]st
 	}
 	image := dockerfmt.OrDash(s.Image)
 	out := make([]string, detailContentLines)
-	if full && tview.TaggedStringWidth(image+suffix) > avail {
-		head, rest := splitWidth(image+suffix, avail)
+	if all := image + suffix; full && tview.TaggedStringWidth(all) > avail {
+		head, rest := splitWidth(all, avail)
 		if tview.TaggedStringWidth(rest) > avail {
-			rest = clampWidth(rest, avail-1) + imageref.Ellipsis
-			rest = clampWidth(rest, avail)
+			// Longer than both lines hold. The cut goes in the MIDDLE: line 1
+			// keeps the start (the registry) and line 2 keeps the end, which
+			// is where the tag and the annotation are. Cutting the end, as
+			// the first version did, broke the promise Elide makes that the
+			// tag is never cut, for exactly the references that make the
+			// operator press D. A tag followed by a full digest wider than
+			// the line still loses its tag; that is the one case left, and
+			// the digest is what such a reference is identified by.
+			tail := tailWidth(all, avail-1)
+			if tag := imageref.Tag(image); tag != "" && !strings.Contains(tail, ":"+tag) {
+				// The annotation would push the tag off the line; the tag
+				// is what identifies the image, the annotation is a hint.
+				tail = tailWidth(image, avail-1)
+			}
+			rest = imageref.Ellipsis + tail
 		}
 		out[0] = detailLine("image", head)
 		out[1] = detailLine("", rest)
@@ -199,9 +213,33 @@ func containerDetailLines(s resolve.Service, suffix string, c resolve.Candidate,
 }
 
 // splitWidth cuts a plain string after the longest prefix of at most n columns.
+// It cuts the BYTES of s at a rune boundary, so head+rest == s whatever s
+// holds: an invalid byte is one column (tview draws it as U+FFFD) and stays
+// where it was, instead of becoming a three-byte replacement character that
+// makes a length taken from a rune copy overrun s.
 func splitWidth(s string, n int) (head, rest string) {
-	head = clampWidth(s, n)
-	return head, s[len(head):]
+	cut := 0
+	for i := range s {
+		if tview.TaggedStringWidth(s[:i]) > n {
+			break
+		}
+		cut = i
+	}
+	if tview.TaggedStringWidth(s) <= n {
+		cut = len(s)
+	}
+	return s[:cut], s[cut:]
+}
+
+// tailWidth is the counterpart of clampWidth from the other end: the longest
+// suffix of s that is at most n columns wide.
+func tailWidth(s string, n int) string {
+	for i := range s {
+		if tview.TaggedStringWidth(s[i:]) <= n {
+			return s[i:]
+		}
+	}
+	return ""
 }
 
 // detailLine pads the dimmed label to detailLabelWidth and appends the value
