@@ -306,6 +306,14 @@ pre.helptext {
 
 /* releases.html: one .release per tag, rendered from releases.json by the
    page's script. The version is the entry's h2, set as a small mono tag. */
+/* The release list is drawn from releases.json after the page has loaded, so
+   the box starts empty and everything under it — the footer — jumped down when
+   the list arrived: 0.27 cumulative layout shift, measured headless at 390px
+   with 4x CPU and 1.6 Mbit/s. The reservation is smaller than the list has
+   ever been (one release is taller than this on a phone), so it only ever
+   shortens the jump; `min-height` and not a fixed height, so nothing is cut if
+   the fetch fails and only the fallback paragraph is there. */
+#releases { min-height: 80vh; }
 #releases .loading, .fallback { color: var(--muted); }
 .dh-hint { color: var(--muted); font-size: .92rem; margin: -.4rem 0 1.6rem; }
 .release { padding: 1.8rem 0; border-top: 1px solid var(--rule); }

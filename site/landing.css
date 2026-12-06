@@ -536,14 +536,22 @@ main { display: block; }
    One orchestrated opening: the two sentences rise, the stage boots card by card,
    the agents' LEDs come on, the wires draw themselves (stage.js), then the health
    scene plays. Everything here is transform/opacity/stroke only — no layout work.
-   Under prefers-reduced-motion the rule at the end of the file removes all of it. */
+   Under prefers-reduced-motion the rule at the end of the file removes all of it.
+
+   `rise` moves the H1 but never hides it. It used to start at opacity 0 behind a
+   clip-path, which meant the largest text on the page was invisible for up to
+   1.2s — and Chrome drops an element from the LCP candidates for good when its
+   first paint was invisible, so the headline was not even being measured: LCP
+   reported the lead paragraph instead (measured headless, 4x CPU and 1.6 Mbit/s:
+   FCP 888ms, LCP 888ms on p.lead). Now the text is painted with the first frame
+   and only slides into place. */
 .h1-part { display: block; }
 @media (prefers-reduced-motion: no-preference) {
   .js .h1-part { animation: rise .8s cubic-bezier(.2, .75, .2, 1) both; animation-delay: calc(.08s + var(--i) * .32s); }
   .js .board .card { animation: boot .55s cubic-bezier(.2, .75, .2, 1) both; animation-delay: calc(.55s + var(--i) * .08s); }
   .js .board .led { animation: led-on .3s ease-out both; animation-delay: calc(1s + var(--i) * .14s); }
 }
-@keyframes rise { from { opacity: 0; transform: translateY(.35em); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(0 0 -20% 0); } }
+@keyframes rise { from { transform: translateY(.35em); } to { transform: none; } }
 @keyframes boot { from { opacity: 0; transform: translateY(10px) scale(.985); } }
 @keyframes led-on { from { background: var(--grey); box-shadow: 0 0 0 0 transparent; } 60% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--aqua) 35%, transparent); } }
 
@@ -627,6 +635,12 @@ main { display: block; }
    reserved here whether or not the script runs, so the button appearing
    moves nothing; the button itself exists only when copying can work. */
 [data-copy] { position: relative; padding-right: 4.6rem; }
+/* Under 560px the copy button's reserved column leaves ~30 monospace
+   characters per line, and "https://swarmshell.dev/install.sh" is 33: the URL
+   broke mid-token ("…install.s / h | sh"). The hero's command is two lines
+   there, and its first one ends after "curl -fsSL", so the button can float
+   over the right of that line without covering anything. */
+@media (max-width: 559px) { .hero-install .sh[data-copy] { padding-right: 1rem; } }
 .copybtn {
   position: absolute; top: .45rem; right: .45rem; min-width: 3.9rem;
   font: 600 .72rem/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .02em;
