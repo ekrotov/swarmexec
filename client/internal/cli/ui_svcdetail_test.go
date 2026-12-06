@@ -895,3 +895,31 @@ func TestTheFullKeyNeverCutsTheTagOfAnEndlesslyLongRepository(t *testing.T) {
 		}
 	}
 }
+
+// A6: placeholder empties the tree but tview resets its current node only when
+// the tree next DRAWS. The registry callback lands through QueueUpdateDraw, so
+// on the visible tab a draw has always run in between; on a tab that is not
+// showing (the Nodes tab, say) none has, GetCurrentNode still answers with the
+// node that was just removed, and remarkServices rebuilt the detail for it:
+// the old service's block under an error placeholder, until the operator
+// moved the cursor. Nothing here simulates a draw, on purpose.
+func TestARegistryResultDoesNotRestoreTheBlockUnderAPlaceholder(t *testing.T) {
+	u := treeUI("cs", []resolve.Service{
+		{Name: "web", Mode: "replicated", Running: 1, Desired: 1, Image: "nginx:1.27"},
+	}, nil)
+	tt := u.treeTab()
+	tt.render()
+	tt.tree.SetCurrentNode(svcNodeNamed(t, tt, "web"))
+	tt.detail.setRender(tt.detailFor(tt.tree.GetCurrentNode()))
+
+	tt.placeholder(tview.NewTreeNode("[red]cannot reach manager").SetSelectable(false))
+	if tt.tree.GetCurrentNode() == nil {
+		t.Fatal("guard: tview already dropped the current node, so this no longer models the gap")
+	}
+	tt.remarkServices()
+	for i, line := range tt.detail.render(120) {
+		if strings.TrimSpace(line) != "" {
+			t.Errorf("line %d = %q, want it blank: the service it names is no longer in the tree", i+1, line)
+		}
+	}
+}

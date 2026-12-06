@@ -307,6 +307,14 @@ func (t *treeTab) onSelect(node *tview.TreeNode) {
 // the node under the cursor.
 func (t *treeTab) remarkServices() {
 	eachServiceNode(t.root, t.markService)
+	if t.shownFor == nil {
+		// Under a placeholder (loading or error) the tree holds no service.
+		// tview forgets its current node only on the next draw, so on a tab
+		// that is not showing GetCurrentNode still names the node placeholder
+		// just removed, and rebuilding the detail for it would put that
+		// service's block back under the error.
+		return
+	}
 	t.detail.setRender(t.detailFor(t.tree.GetCurrentNode()))
 }
 
