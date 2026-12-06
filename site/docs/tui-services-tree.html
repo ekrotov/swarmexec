@@ -146,8 +146,13 @@
         each other: everything in front of the readings is a measured column, the
         port-forward annotation and the health marker included, so a leaf that turns
         <span class="tc-amber">◌&nbsp;starting</span> or carries an open forward does not
-        push its own numbers out of line with its siblings'. They do <strong>not</strong>
-        line up with the columns of the service row they hang under.
+        push its own numbers out of line with its siblings'. The readings of a leaf also
+        start in <strong>the same screen column as the service row's</strong>, so they read as
+        one column down the whole tree: whichever of the two rows is shorter in front of
+        the readings is padded up to the other, and the column only ever moves right
+        until you reload. The other cells of a leaf (id, node, slot, uptime) are its own
+        columns and do <strong>not</strong> line up with the service row's name, mode and
+        replica count.
       </p>
       <p>
         <strong>An available newer image version is a marker at the end of the row</strong>,

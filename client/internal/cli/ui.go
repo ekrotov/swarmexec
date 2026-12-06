@@ -910,6 +910,12 @@ func progressCount(s resolve.Service) string {
 // columns, twice a minute, forever. See growTo.
 type svcColumns struct {
 	name, mode, repl, health int
+	// usage is the width the row's text is padded to before the usage cells,
+	// the fold marker not counted: the one figure the service rows and the
+	// container leaves under them share, so their cells start on the same
+	// screen column (see treeTab.alignUsage). Zero until a tree has measured
+	// it, which pads nothing.
+	usage int
 }
 
 // svcColumnFloors are the minimum widths, so the first frame is not narrower
@@ -930,6 +936,18 @@ func (c *svcColumns) growTo(other svcColumns) {
 	c.mode = max(c.mode, max(other.mode, svcColumnFloors.mode))
 	c.repl = max(c.repl, max(other.repl, svcColumnFloors.repl))
 	c.health = max(c.health, max(other.health, svcColumnFloors.health))
+	c.usage = max(c.usage, other.usage)
+}
+
+// textWidth is the width of a service row up to the usage cells at these
+// column widths: what serviceRow writes before it pads to usage. The
+// optional health cell counts when its column exists, as in serviceRow.
+func (c svcColumns) textWidth() int {
+	w := securityBadgeWidth + c.name + 2 + c.mode + 2 + c.repl
+	if c.health > 0 {
+		w += 2 + c.health
+	}
+	return w
 }
 
 // serviceRow renders a service group node like a docker service ls line —
@@ -980,6 +998,10 @@ func serviceRow(s resolve.Service, c svcColumns, health, usage, version string) 
 		// a health verdict to report, which is the usual case.
 		b.WriteString("  " + pad(health, c.health))
 	}
+	// Pad up to the column the leaves' cells are at too. Counted on what is in
+	// the builder, so a health marker wider than its column (one not yet
+	// grown to) cannot push this one cell off the column the others are on.
+	b.WriteString(pad("", c.usage-tview.TaggedStringWidth(b.String())))
 	b.WriteString(usage)
 	return strings.TrimRight(b.String(), " ") + versionMarker(version) + updateBadge(s.UpdateState)
 }

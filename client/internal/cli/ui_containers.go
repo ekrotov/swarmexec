@@ -381,6 +381,7 @@ func (t *treeTab) render() {
 	st.leafBase = make(map[string]string, len(st.cands))
 	st.leafCols = leafColumnsOf(st.cands)
 	t.growLeafMarkers(st)
+	t.alignUsage(st)
 
 	var cur treeCursor
 	// Group by stack unless the operator turned it off, and only when at least
@@ -513,7 +514,66 @@ func serviceWidths(svcs []resolve.Service) svcColumns {
 // grown separately (growMarkers, from treeTab.growLeafMarkers) rather than
 // measured here. Both are zero wide while the cluster shows neither, which is
 // the usual case, and then the row is exactly what it was.
-type leafColumns struct{ node, slot, up, fwd, health int }
+type leafColumns struct {
+	node, slot, up, fwd, health int
+	// usage is the width the leaf's text is padded to before its usage cells.
+	// It is not measured from the leaves: it is the service rows' figure
+	// (svcColumns.usage) translated into this row's own coordinates, so the
+	// cells of both row types start on one screen column.
+	usage int
+}
+
+// treeLevelStep is how far tview indents a node past its parent: one column of
+// graphics (the branch glyph) plus the node's default indent of two. It is
+// what puts a container leaf three columns right of the service row above it,
+// in every grouping, because a leaf is always exactly one level below its
+// service. The test that draws both rows pins this against tview itself.
+const treeLevelStep = 3
+
+// foldMarkerWidth is the "▾ " markService puts in front of a service row's
+// text and a leaf does not have.
+const foldMarkerWidth = 2
+
+// natural is the width of a leaf's text up to its usage cells when nothing is
+// padded: the label (see label) and the two marker columns.
+func (w leafColumns) natural() int {
+	label := 12 + 2 + w.node + 2 + w.up
+	if w.slot > 0 {
+		label += w.slot + 2
+	}
+	return label + w.fwd + w.health
+}
+
+// alignUsage makes the usage cells of the service rows and of the container
+// leaves start on the same screen column, and returns whether it moved.
+//
+// The two row types are assembled from different cells (a name, a mode and a
+// replica count; a container id, a node, a slot and an uptime), so their
+// natural widths differ by whatever the cluster's names happen to be, and the
+// readings are read DOWN the screen across both: a service's worst figure and
+// the leaf under it hold the same kind of number. The cells start where the
+// wider row ends, and the narrower one is padded up to it.
+//
+// The tview indent is part of the sum and is not in the text: a leaf sits
+// treeLevelStep columns right of its service, and the service row carries a
+// fold marker the leaf lacks. Because the offset is between a service and ITS
+// leaves it does not depend on whether stacks group the services, which is
+// what lets one rule hold for every tree: with or without a stack node above
+// them, all services are at one depth and all leaves one deeper.
+//
+// Only ever wider, like every column here and for the same reason (see
+// svcColumns.growTo): the figure joins st.cols, which an explicit reload alone
+// resets, so a leaf column that is narrower after a refresh does not pull the
+// readings left under the operator's eyes. Leaves count only while there are
+// any, so a cluster with nothing running pays nothing for them.
+func (t *treeTab) alignUsage(st *treeState) {
+	target := st.cols.textWidth()
+	if len(st.cands) > 0 {
+		target = max(target, st.leafCols.natural()+treeLevelStep-foldMarkerWidth)
+	}
+	st.cols.growTo(svcColumns{usage: target})
+	st.leafCols.usage = st.cols.usage + foldMarkerWidth - treeLevelStep
+}
 
 func leafColumnsOf(cands []resolve.Candidate) leafColumns {
 	var w leafColumns
@@ -541,7 +601,7 @@ func (w *leafColumns) growMarkers(fwd, health string) {
 // (treeState.leafBase): the label is fixed for the life of a row while the
 // markers and the readings behind them are not.
 func (w leafColumns) row(label, fwd, health string, u containerUsage) string {
-	return label + pad(fwd, w.fwd) + pad(health, w.health) + usageBadge(u)
+	return pad(label+pad(fwd, w.fwd)+pad(health, w.health), w.usage) + usageBadge(u)
 }
 
 // uptimeText is a container's uptime cell.
@@ -1233,6 +1293,7 @@ func (t *treeTab) remarkUsage() {
 	st := t.st()
 	t.growHealthColumn(st)
 	t.growLeafMarkers(st)
+	t.alignUsage(st)
 	t.root.Walk(func(n, parent *tview.TreeNode) bool {
 		switch ref := n.GetReference().(type) {
 		case svcRef:

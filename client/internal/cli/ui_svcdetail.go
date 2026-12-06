@@ -93,6 +93,17 @@ const (
 	// is the row that reaches furthest right. tview clips rather than wraps, so below this the
 	// readings at the end of the row are what falls off, and those are the
 	// reason to look at the tab at all.
+	//
+	// The figure holds while a container leaf is no longer than the service
+	// row in front of its readings. The readings of both row types share one
+	// column (treeTab.alignUsage), so a leaf that is the longer of the two
+	// widens every service row by max(0, leaf text + 1 - service text)
+	// columns. Measured on three services named cloud-prices-admin, -api and
+	// -worker, six unhealthy leaves, slots and uptimes of 12 days: no extra
+	// column with a 2-character node name, 3 with "docker3v2", 14 with a
+	// 20-character one. The threshold is not raised for that: a cluster with
+	// long node names has a wider tree, and the figure stays what the
+	// reference cluster needs, as it always was.
 	treeRowMinWidth = 101
 
 	// detailSideMinWidth is the narrowest width the TAB can be given and still
