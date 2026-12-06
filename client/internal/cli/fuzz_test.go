@@ -5,7 +5,10 @@ package cli
 
 import (
 	"reflect"
+	"strings"
 	"testing"
+
+	"github.com/rivo/tview"
 
 	"swarmexec/client/internal/portfwd"
 )
@@ -58,5 +61,31 @@ func FuzzPortSpecs(f *testing.F) {
 		if err == nil && (fs.local == 0 || fs.local > 65535 || fs.remote == 0 || fs.remote > 65535) {
 			t.Fatalf("parseForwardForm(%q, %q, %q) = %+v without an error", spec, address, local, fs)
 		}
+	})
+}
+
+// The detail block cuts an image reference at a column limit. The reference is
+// fetched from the Docker API and is valid UTF-8 in practice, but a function
+// that cuts foreign text must be total: for any bytes and any limit it may not
+// panic, the two halves must give the input back, and the head must fit.
+func FuzzSplitWidth(f *testing.F) {
+	for _, s := range []string{"", "nginx:1.27", "a\xffb\xc3", "\xe2\x82", "日本語:v1", "x\x00y", "[red]z[-]"} {
+		f.Add(s, 3)
+		f.Add(s, 0)
+		f.Add(s, -1)
+	}
+	f.Fuzz(func(t *testing.T, s string, n int) {
+		head, rest := splitWidth(s, n)
+		if head+rest != s {
+			t.Fatalf("splitWidth(%q, %d) = %q + %q, want the input back", s, n, head, rest)
+		}
+		if n >= 0 && tview.TaggedStringWidth(head) > n {
+			t.Fatalf("head %q is wider than %d", head, n)
+		}
+		tail := tailWidth(s, n)
+		if !strings.HasSuffix(s, tail) || (n >= 0 && tview.TaggedStringWidth(tail) > n) {
+			t.Fatalf("tailWidth(%q, %d) = %q", s, n, tail)
+		}
+		_ = clampWidth(s, n)
 	})
 }
