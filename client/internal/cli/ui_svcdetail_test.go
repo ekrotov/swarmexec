@@ -923,3 +923,135 @@ func TestARegistryResultDoesNotRestoreTheBlockUnderAPlaceholder(t *testing.T) {
 		}
 	}
 }
+
+// A7: the renderer detailFor installs for a container leaf. Its body picks the
+// service of THIS leaf, hands the version annotation and the D state through,
+// chooses the renderer by layout, and looks the leaf's own usage up by container
+// id at draw time. Each of those is pinned below, and each pin was checked by
+// breaking the line it covers and watching the test go red.
+func leafTab(t *testing.T) (*treeTab, resolve.Candidate, resolve.Candidate) {
+	t.Helper()
+	longRef := "registry.logle.io/internal-tools/admin@sha256:" + strings.Repeat("c", 64)
+	svcs := []resolve.Service{
+		{Name: "db", Mode: "replicated", Running: 1, Desired: 1, Image: "postgres:16", Ports: "*:5432->5432/tcp"},
+		{Name: "web", Mode: "replicated", Running: 2, Desired: 2, Image: "nginx:1.27", Ports: "*:80->80/tcp"},
+		{Name: "admin", Mode: "replicated", Running: 1, Desired: 1, Image: longRef, ImageRef: longRef},
+	}
+	c1 := resolve.Candidate{Service: "web", Slot: 1, NodeName: "node-a", ContainerID: "0123456789abcdef0123"}
+	c2 := resolve.Candidate{Service: "web", Slot: 2, NodeName: "node-b", ContainerID: "fedcba9876543210fedc"}
+	cands := []resolve.Candidate{c1, c2, {Service: "db", Slot: 1, NodeName: "node-c", ContainerID: "dbdbdbdbdbdbdbdbdbdb"}, {Service: "admin", Slot: 1, NodeName: "node-d", ContainerID: "adadadadadadadadadad"}}
+	u := treeUI("cs", svcs, cands)
+	u.km = defaultKeybinds()
+	u.buildFooter()
+	u.app = tview.NewApplication()
+	u.usage = map[string]containerUsage{
+		c1.ContainerID: {CPUReady: true, CPURatio: 0.9, CPULimited: true, CPULimitCores: 4, MemBytes: 1, MemRatio: 0.9, MemLimited: true, MemLimitBytes: 1 << 30},
+		// c2 is absent: no reading yet.
+	}
+	tt := u.treeTab()
+	tt.suffixOverride = func(resolve.Service) (string, string) { return "", " ↑ 2.5.0" }
+	tt.render()
+	return tt, c1, c2
+}
+
+func leafLines(tt *treeTab, c resolve.Candidate, w int) []string {
+	var out []string
+	for _, l := range tt.detailFor(tview.NewTreeNode("x").SetReference(c))(w) {
+		out = append(out, stripTags(l))
+	}
+	return out
+}
+
+func TestLeafRenderer_NarrowNamesTheServiceImageNodeAndId(t *testing.T) {
+	tt, _, c2 := leafTab(t)
+	tt.detail.beside = false
+	got := leafLines(tt, c2, 80)
+	if len(got) != detailContentLines {
+		t.Fatalf("narrow leaf block has %d lines, want %d: %q", len(got), detailContentLines, got)
+	}
+	if !strings.HasPrefix(got[0], "image  nginx:1.27") || !strings.Contains(got[0], "↑ 2.5.0") {
+		t.Errorf("line 1 = %q, want the leaf's own service's image and the annotation", got[0])
+	}
+	if got[1] != "node   node-b  fedcba987654" {
+		t.Errorf("line 2 = %q, want the node and the 12-character container id", got[1])
+	}
+	db := resolve.Candidate{Service: "db", NodeName: "node-c", ContainerID: "dbdbdbdbdbdbdbdbdbdb"}
+	if l := leafLines(tt, db, 80)[0]; !strings.Contains(l, "postgres:16") || strings.Contains(l, "nginx") {
+		t.Errorf("a db leaf shows %q, want postgres:16: the service comes from the leaf, not the cursor or the first row", l)
+	}
+}
+
+func TestLeafRenderer_BesideKeepsTheBlockAndAddsItsOwnReadings(t *testing.T) {
+	tt, c1, c2 := leafTab(t)
+	tt.detail.beside = true
+	got := leafLines(tt, c1, detailSideInnerMin)
+	if len(got) != 4 {
+		t.Fatalf("box for a leaf has %d lines, want 4: %q", len(got), got)
+	}
+	if !strings.Contains(got[0], "nginx") || !strings.Contains(got[0], "↑ 2.5.0") || !strings.HasPrefix(got[1], "node   node-a") {
+		t.Errorf("box head = %q, want the image, the annotation and the node", got[:2])
+	}
+	if got[2] != "cpu    90% of 4-core limit" || got[3] != "mem    90% of 1GiB limit" {
+		t.Errorf("readings = %q, want the leaf's own", got[2:])
+	}
+	// A leaf nobody has measured says so; it must not borrow its sibling's
+	// numbers and must not read as 0%.
+	got = leafLines(tt, c2, detailSideInnerMin)
+	if got[2] != "cpu    not measured" || got[3] != "mem    not measured" {
+		t.Errorf("unmeasured leaf readings = %q, want not measured", got[2:])
+	}
+}
+
+func TestLeafRenderer_AMeasuredZeroIsNotAbsent(t *testing.T) {
+	tt, _, c2 := leafTab(t)
+	tt.detail.beside = true
+	tt.u.usage[c2.ContainerID] = containerUsage{CPUReady: true, CPURatio: 0, MemBytes: 1, MemRatio: 0}
+	got := leafLines(tt, c2, detailSideInnerMin)
+	if strings.Contains(got[2], "not measured") || !strings.HasPrefix(got[2], "cpu    0%") || !strings.HasPrefix(got[3], "mem    0%") {
+		t.Errorf("readings = %q, want 0%% for a leaf that answered with zero", got[2:])
+	}
+}
+
+func TestLeafRenderer_ReadsUsageAtDrawTimeNotWhenBuilt(t *testing.T) {
+	tt, c1, _ := leafTab(t)
+	tt.detail.beside = true
+	render := tt.detailFor(tview.NewTreeNode("x").SetReference(c1))
+	tt.u.usage[c1.ContainerID] = containerUsage{CPUReady: true, CPURatio: 0.5, CPULimited: true, CPULimitCores: 4, MemBytes: 1, MemRatio: 0.5, MemLimited: true, MemLimitBytes: 1 << 30}
+	if got := stripTags(render(detailSideInnerMin)[2]); got != "cpu    50% of 4-core limit" {
+		t.Errorf("cpu line = %q, want the reading as it is at draw time", got)
+	}
+}
+
+func TestLeafRenderer_TheLayoutFlagIsReadAtDrawTime(t *testing.T) {
+	tt, c1, _ := leafTab(t)
+	tt.detail.beside = false
+	render := tt.detailFor(tview.NewTreeNode("x").SetReference(c1))
+	if n := len(render(80)); n != detailContentLines {
+		t.Fatalf("narrow: %d lines", n)
+	}
+	tt.detail.beside = true
+	if n := len(render(80)); n != 4 {
+		t.Errorf("after the box appeared: %d lines, want 4 from the same renderer", n)
+	}
+}
+
+func TestLeafRenderer_DCarriesIntoBothLayouts(t *testing.T) {
+	tt, _, _ := leafTab(t)
+	admin := resolve.Candidate{Service: "admin", NodeName: "node-d", ContainerID: "adadadadadadadadadad"}
+	for _, beside := range []bool{false, true} {
+		tt.detail.beside = beside
+		w := 90
+		if beside {
+			w = 60
+		}
+		tt.setImageFull(false)
+		if l := leafLines(tt, admin, w); !strings.HasPrefix(l[1], "node") {
+			t.Errorf("beside=%v, D off: line 2 = %q, want the node", beside, l[1])
+		}
+		tt.setImageFull(true)
+		l := leafLines(tt, admin, w)
+		if strings.HasPrefix(l[1], "node") || !strings.Contains(l[1], "ccccc") {
+			t.Errorf("beside=%v, D on: line 2 = %q, want the continuation of the digest in place of the node", beside, l[1])
+		}
+	}
+}
