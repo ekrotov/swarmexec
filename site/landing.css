@@ -378,6 +378,17 @@ main { display: block; }
 .targets { margin: 2rem 0 0; max-width: 46em; color: var(--ink-2); }
 .targets + .targets { margin-top: 1rem; }
 
+/* The three MCP labels (#mcp). A definition list and not a table: each label
+   is one line, and the second and third only mean anything once the first is
+   set, which the leading ellipsis in the description says. */
+.mcp-labels { margin: 2rem 0 0; display: grid; grid-template-columns: max-content 1fr; gap: .45rem 1.4rem; align-items: baseline; max-width: 46em; }
+.mcp-labels dt { font: 700 .86rem/1.4 var(--mono); color: var(--aqua); overflow-wrap: anywhere; }
+.mcp-labels dd { margin: 0; color: var(--ink-2); }
+@media (max-width: 599px) {
+  .mcp-labels { grid-template-columns: 1fr; gap: 0; }
+  .mcp-labels dd { margin: .1rem 0 1rem; }
+}
+
 /* tui */
 .tui-split { display: grid; gap: 2rem; }
 @media (min-width: 980px) { .tui-split { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; } }
@@ -447,6 +458,14 @@ main { display: block; }
 .foot-mirror { font-size: .85em; }
 
 /* checks */
+/* The thirteen checks are documented on /docs/security-scan as well. Here they
+   are the evidence for the claim above, not something anyone reads through, so
+   they start folded — a <details>, so the text stays in the page for search and
+   for Ctrl+F, and opening it costs one click and no script. */
+.checks-fold { margin-top: 1.6rem; }
+.checks-fold > summary { font: 700 .92rem/1.3 var(--mono); color: var(--aqua); cursor: pointer; padding: .55rem 0; }
+.checks-fold[open] > summary { margin-bottom: 1.4rem; }
+.checks-fold > .footnote { margin-top: 1.4rem; }
 .tables { display: grid; gap: 2rem; }
 .checks { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .checks caption { text-align: left; font-family: var(--display); font-variation-settings: "wdth" 80; font-weight: 700; font-size: 1.15rem; padding-bottom: .5rem; }

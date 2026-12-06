@@ -217,6 +217,14 @@ footer code { font-size: .84em; }
   main:has(> .card > .docside) .docnav li { font-size: .86rem; line-height: 1.35; margin: .4rem 0; }
 }
 
+/* Below 980px the search box and the list of all pages sit at the foot of the
+   page — the sidebar only exists from 980px up — which is where nobody looks
+   for them. This line under the heading is what says where they are. From
+   980px the sidebar is in view beside the text and the line would be noise. */
+.docjump { font-family: var(--mono); font-size: .8rem; margin: -.3rem 0 1.5rem; }
+.docjump a { color: var(--muted); }
+@media (min-width: 980px) { .docjump { display: none; } }
+
 /* Docs search (docsearch.js, the pagefind index under /pagefind/). The form
    is `hidden` in the markup; the script shows it once it runs. */
 .docsearch { margin: 2rem 0 1rem; }

@@ -116,6 +116,13 @@ for page in docs/*.html; do
 		fail=1; continue
 	fi
 	ndocs=$((ndocs + 1))
+	# Under 980px the docs list and the search box are at the foot of the page
+	# (docs.css). One line under the heading says so; without it they are
+	# unreachable on a phone except by scrolling past the whole page.
+	if [ "$(grep -c '<p class="docjump">' "$page")" != 1 ]; then
+		echo "nav.sh: $page: expected exactly one <p class=\"docjump\"> line (copy it from another docs page)" >&2
+		fail=1
+	fi
 	if [ "$mode" = write ]; then
 		awk -v want="$tmp/want" '
 			/<aside class="docside"/ { while ((getline l < want) > 0) print l; skip = 1; next }
