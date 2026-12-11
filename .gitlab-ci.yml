@@ -29,7 +29,7 @@ stages:
   - deploy
 
 variables:
-  GO_IMAGE: "golang:1.27.4" # exact: runners keep an old image under a floating tag (if-not-present); keep equal to go.mod
+  GO_IMAGE: "golang:1.27.5" # exact: runners keep an old image under a floating tag (if-not-present); keep equal to go.mod
   # Helper image of the release/deploy jobs (curl, jq, git via apk). A minor
   # pin, not alpine:3: a new Alpine minor can change those tools under seven
   # release jobs, and runners keep floating tags stale anyway (see GO_IMAGE).

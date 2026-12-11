@@ -81,7 +81,7 @@ agent/deploy/                 stack file, secret + dev-cert scripts
 
 ## Build
 
-Requires the Go version in `go.mod` (`go 1.27.4` at the time of writing; any
+Requires the Go version in `go.mod` (`go 1.27.5` at the time of writing; any
 toolchain that recent works). Run all `make` targets **from the repository
 root**:
 
