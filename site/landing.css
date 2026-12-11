@@ -249,7 +249,7 @@ main { display: block; }
 .js .con-line { animation: typein .18s ease-out; }
 @keyframes typein { from { opacity: 0; } }
 .c-aqua { color: var(--t-aqua); } .c-amber { color: var(--t-amber); } .c-red { color: var(--t-red); }
-.c-yellow { color: var(--t-yellow); } .c-dim { color: var(--t-dim); } .c-grey { color: var(--t-dim); } .c-green { color: var(--t-green); }
+.c-yellow { color: var(--t-yellow); } .c-dim { color: var(--t-dim); } .c-green { color: var(--t-green); }
 .cursor { display: inline-block; width: .55em; height: 1.05em; vertical-align: -.15em; background: var(--t-ink); }
 @media (prefers-reduced-motion: no-preference) { .cursor { animation: blink 1s steps(1) infinite; } }
 @keyframes blink { 50% { opacity: 0; } }
@@ -378,6 +378,17 @@ main { display: block; }
 .targets { margin: 2rem 0 0; max-width: 46em; color: var(--ink-2); }
 .targets + .targets { margin-top: 1rem; }
 
+/* The three MCP labels (#mcp). A definition list and not a table: each label
+   is one line, and the second and third only mean anything once the first is
+   set, which the leading ellipsis in the description says. */
+.mcp-labels { margin: 2rem 0 0; display: grid; grid-template-columns: max-content 1fr; gap: .45rem 1.4rem; align-items: baseline; max-width: 46em; }
+.mcp-labels dt { font: 700 .86rem/1.4 var(--mono); color: var(--aqua); overflow-wrap: anywhere; }
+.mcp-labels dd { margin: 0; color: var(--ink-2); }
+@media (max-width: 599px) {
+  .mcp-labels { grid-template-columns: 1fr; gap: 0; }
+  .mcp-labels dd { margin: .1rem 0 1rem; }
+}
+
 /* tui */
 .tui-split { display: grid; gap: 2rem; }
 @media (min-width: 980px) { .tui-split { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; } }
@@ -387,11 +398,21 @@ main { display: block; }
 .ticks li::before { content: ""; position: absolute; left: 0; top: .55em; width: .55rem; height: .55rem; border-radius: 50%; background: var(--aqua); }
 .tui-shots { display: grid; gap: 1.2rem; }
 .shot { margin: 0; }
+/* <picture> is inline by default, which would leave a baseline gap under the
+   block-level img it wraps. The element exists only to hand a still frame to a
+   visitor who asks for reduced motion (see index.html), so it must not change
+   the layout for anyone else. */
+.shot picture { display: block; }
 .shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--rule); background: var(--term); }
 .shot figcaption { color: var(--muted); font-size: .88rem; margin-top: .45rem; }
 
-/* stage intro (the health story, under the hero) */
-.stage-intro { max-width: 46rem; margin: 2.6rem 0 1.2rem; }
+/* The health stage and its intro (#truth). It used to sit inside the hero,
+   directly under the H1: the first full screen of the site explained the
+   healthcheck verdict, and the command comparison that says what the tool
+   actually does came a screen later. The stage is now its own band, after
+   #vs-ssh, so it answers "and where does the truth come from" instead of
+   opening with it. A band brings its own top padding, so this has none. */
+.stage-intro { max-width: 46rem; margin: 0 0 1.2rem; }
 .stage-title {
   font-family: var(--display); font-variation-settings: "wdth" 78; font-weight: 700;
   font-size: clamp(1.45rem, 3.2vw, 2rem); line-height: 1.05; margin: 0 0 .7rem;
@@ -442,6 +463,14 @@ main { display: block; }
 .foot-mirror { font-size: .85em; }
 
 /* checks */
+/* The thirteen checks are documented on /docs/security-scan as well. Here they
+   are the evidence for the claim above, not something anyone reads through, so
+   they start folded — a <details>, so the text stays in the page for search and
+   for Ctrl+F, and opening it costs one click and no script. */
+.checks-fold { margin-top: 1.6rem; }
+.checks-fold > summary { font: 700 .92rem/1.3 var(--mono); color: var(--aqua); cursor: pointer; padding: .55rem 0; }
+.checks-fold[open] > summary { margin-bottom: 1.4rem; }
+.checks-fold > .footnote { margin-top: 1.4rem; }
 .tables { display: grid; gap: 2rem; }
 .checks { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .checks caption { text-align: left; font-family: var(--display); font-variation-settings: "wdth" 80; font-weight: 700; font-size: 1.15rem; padding-bottom: .5rem; }
@@ -507,14 +536,22 @@ main { display: block; }
    One orchestrated opening: the two sentences rise, the stage boots card by card,
    the agents' LEDs come on, the wires draw themselves (stage.js), then the health
    scene plays. Everything here is transform/opacity/stroke only — no layout work.
-   Under prefers-reduced-motion the rule at the end of the file removes all of it. */
+   Under prefers-reduced-motion the rule at the end of the file removes all of it.
+
+   `rise` moves the H1 but never hides it. It used to start at opacity 0 behind a
+   clip-path, which meant the largest text on the page was invisible for up to
+   1.2s — and Chrome drops an element from the LCP candidates for good when its
+   first paint was invisible, so the headline was not even being measured: LCP
+   reported the lead paragraph instead (measured headless, 4x CPU and 1.6 Mbit/s:
+   FCP 888ms, LCP 888ms on p.lead). Now the text is painted with the first frame
+   and only slides into place. */
 .h1-part { display: block; }
 @media (prefers-reduced-motion: no-preference) {
   .js .h1-part { animation: rise .8s cubic-bezier(.2, .75, .2, 1) both; animation-delay: calc(.08s + var(--i) * .32s); }
   .js .board .card { animation: boot .55s cubic-bezier(.2, .75, .2, 1) both; animation-delay: calc(.55s + var(--i) * .08s); }
   .js .board .led { animation: led-on .3s ease-out both; animation-delay: calc(1s + var(--i) * .14s); }
 }
-@keyframes rise { from { opacity: 0; transform: translateY(.35em); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(0 0 -20% 0); } }
+@keyframes rise { from { transform: translateY(.35em); } to { transform: none; } }
 @keyframes boot { from { opacity: 0; transform: translateY(10px) scale(.985); } }
 @keyframes led-on { from { background: var(--grey); box-shadow: 0 0 0 0 transparent; } 60% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--aqua) 35%, transparent); } }
 
@@ -598,6 +635,12 @@ main { display: block; }
    reserved here whether or not the script runs, so the button appearing
    moves nothing; the button itself exists only when copying can work. */
 [data-copy] { position: relative; padding-right: 4.6rem; }
+/* Under 560px the copy button's reserved column leaves ~30 monospace
+   characters per line, and "https://swarmshell.dev/install.sh" is 33: the URL
+   broke mid-token ("…install.s / h | sh"). The hero's command is two lines
+   there, and its first one ends after "curl -fsSL", so the button can float
+   over the right of that line without covering anything. */
+@media (max-width: 559px) { .hero-install .sh[data-copy] { padding-right: 1rem; } }
 .copybtn {
   position: absolute; top: .45rem; right: .45rem; min-width: 3.9rem;
   font: 600 .72rem/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .02em;

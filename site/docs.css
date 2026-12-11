@@ -80,7 +80,9 @@ a:hover { text-decoration-thickness: 2px; }
 /* The top bar and the skip link are styled by nav.css (every page). */
 
 /* ---------- page ---------- */
-main { width: 100%; max-width: 920px; margin: 0 auto; padding: 2.5rem var(--gutter) 4rem; }
+/* The bottom room belongs to the footer now, which sits AFTER main (see
+   body > footer below). Leaving it here too would add it twice. */
+main { width: 100%; max-width: 920px; margin: 0 auto; padding: 2.5rem var(--gutter) 0; }
 .card { background: none; border: 0; padding: 0; }
 .home { display: none; } /* the top bar's mark leads home now */
 
@@ -166,6 +168,11 @@ li { margin: .3rem 0; }
 .toc a:hover { color: var(--aqua); text-decoration: underline; }
 
 footer { color: var(--muted); font-size: .88rem; margin-top: 3rem; border-top: 1px solid var(--rule); padding-top: 1.4rem; }
+/* A <footer> inside <main> is not a contentinfo landmark, so someone browsing
+   by landmark never reaches the legal links. It therefore sits after </main>,
+   like the landing page's — and carries main's own box, so leaving the element
+   that centred it does not move it on screen. */
+body > footer { width: 100%; max-width: 920px; margin-left: auto; margin-right: auto; padding-left: var(--gutter); padding-right: var(--gutter); padding-bottom: 4rem; }
 footer a { color: var(--ink-2); }
 footer code { font-size: .84em; }
 .legal { margin-top: .7rem; }
@@ -187,6 +194,17 @@ footer code { font-size: .84em; }
 .pager .lbl { display: block; font-family: var(--mono); font-weight: 400; font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
 .docnav a[aria-current="page"] { color: var(--aqua); font-weight: 700; }
 
+/* The page list is grouped the way the docs index is (partials/docnav.html).
+   Eight of its twenty-five entries are TUI pages: in one flat list that was a
+   third of the documentation you had to recognise by a "TUI:" prefix on every
+   line. At the foot of the page the groups flow in two columns and never
+   break across one; in the sidebar (above) they are a single column. */
+.docnav { columns: 2; column-gap: 2rem; }
+.docnav ol { columns: 1; }
+.docnav-group { break-inside: avoid; }
+.docnav-group + .docnav-group { margin-top: 1.1rem; }
+.docnav-group .th { margin: 0 0 .45rem; }
+
 /* The docs list (<aside class="docside">, partials/docnav.html) closes every
    docs page. From 980px it is a left sidebar instead: fixed beside the text,
    scrolling on its own when it is taller than the window, and the page makes
@@ -206,9 +224,18 @@ footer code { font-size: .84em; }
     border-right: 1px solid var(--rule);
   }
   main:has(> .card > .docside) .docnav { background: none; border: 0; border-radius: 0; padding: 0; margin: 0; }
+  main:has(> .card > .docside) .docnav { columns: 1; }
   main:has(> .card > .docside) .docnav ol { columns: 1; }
   main:has(> .card > .docside) .docnav li { font-size: .86rem; line-height: 1.35; margin: .4rem 0; }
 }
+
+/* Below 980px the search box and the list of all pages sit at the foot of the
+   page — the sidebar only exists from 980px up — which is where nobody looks
+   for them. This line under the heading is what says where they are. From
+   980px the sidebar is in view beside the text and the line would be noise. */
+.docjump { font-family: var(--mono); font-size: .8rem; margin: -.3rem 0 1.5rem; }
+.docjump a { color: var(--muted); }
+@media (min-width: 980px) { .docjump { display: none; } }
 
 /* Docs search (docsearch.js, the pagefind index under /pagefind/). The form
    is `hidden` in the markup; the script shows it once it runs. */
@@ -216,7 +243,13 @@ footer code { font-size: .84em; }
 .docsearch .th { display: block; font-family: var(--mono); color: var(--muted); font-size: .76rem; text-transform: uppercase; letter-spacing: .1em; margin: 0 0 .5rem; }
 .docsearch input {
   width: 100%; font: inherit; font-size: .95rem; color: var(--ink);
-  background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .7rem;
+  background: var(--card); border-radius: 8px; padding: .5rem .7rem;
+  /* --muted, not --rule: WCAG 1.4.11 wants 3:1 for the visible boundary of a
+     control, and --rule reaches 1.40:1 against the page in light mode and
+     1.38:1 against the field's own fill in dark. --muted gives 4.63:1 and
+     5.73:1. --rule is right for a line BETWEEN blocks of text; it is not
+     enough for the edge of the one control this documentation has. */
+  border: 1px solid var(--muted);
 }
 .docsearch input:focus { outline: 2px solid var(--focus); outline-offset: 1px; border-color: transparent; }
 .docsearch-status { font-size: .84rem; color: var(--muted); margin: .4rem 0 0; min-height: 1.2em; }
@@ -273,6 +306,14 @@ pre.helptext {
 
 /* releases.html: one .release per tag, rendered from releases.json by the
    page's script. The version is the entry's h2, set as a small mono tag. */
+/* The release list is drawn from releases.json after the page has loaded, so
+   the box starts empty and everything under it — the footer — jumped down when
+   the list arrived: 0.27 cumulative layout shift, measured headless at 390px
+   with 4x CPU and 1.6 Mbit/s. The reservation is smaller than the list has
+   ever been (one release is taller than this on a phone), so it only ever
+   shortens the jump; `min-height` and not a fixed height, so nothing is cut if
+   the fetch fails and only the fallback paragraph is there. */
+#releases { min-height: 80vh; }
 #releases .loading, .fallback { color: var(--muted); }
 .dh-hint { color: var(--muted); font-size: .92rem; margin: -.4rem 0 1.6rem; }
 .release { padding: 1.8rem 0; border-top: 1px solid var(--rule); }
@@ -316,6 +357,13 @@ a.btn .s { font-family: var(--mono); color: var(--muted); font-size: .78rem; ove
 
 /* The privacy pages (datenschutz.html, datenschutz.en.html): German and
    English, switched by the language bar above the page. */
+/* The language bar of the two privacy pages (datenschutz.html,
+   datenschutz.en.html), the only two pages of the site that exist in two
+   languages. It is plain markup: the current page carries aria-current in the
+   file itself. Until 2026-12-06 a script in both pages redirected a visitor by
+   navigator.language and kept the choice in localStorage — left over from the
+   time the whole site had four translations, and a privacy page is the last
+   place that should store something unasked. */
 .langbar {
   display: flex; justify-content: flex-end; gap: .3rem;
   max-width: 920px; margin: 0 auto; padding: .9rem var(--gutter) 0;
@@ -331,6 +379,7 @@ a.btn .s { font-family: var(--mono); color: var(--muted); font-size: .78rem; ove
 
 @media (max-width: 620px) {
   .toc ol { columns: 1; }
+  .docnav { columns: 1; }
   .links { grid-template-columns: 1fr; }
 }
 

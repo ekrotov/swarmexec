@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>swarmexec (swarm-exec) — docker exec, logs and port-forward for Docker Swarm</title>
-<meta name="description" content="swarmexec (swarm-exec) for Docker Swarm: exec, logs and port-forward into any container through a small agent on every node, plus a content diff of deployed stacks and a security scan of service specs. Apache-2.0, no node limit.">
+<meta name="description" content="swarmexec (swarm-exec) for Docker Swarm: exec, logs and port-forward into any container through a small agent on every node. Apache-2.0, no node limit.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -68,7 +68,7 @@
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs">Docs</a>
-    <a href="/examples">Examples</a>
+    <a href="/examples">Recipes</a>
     <a class="rail-opt" href="/docker-swarm-exec-alternatives">Compare</a>
     <a class="rail-opt" href="/releases">Releases</a>
     <a class="gh" href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github"><svg class="gh-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span class="gh-label">GitHub</span></a>
@@ -79,7 +79,7 @@
 <main id="main">
 
 <section class="hero" aria-labelledby="hero-title">
-  <p class="hero-kicker">swarmexec <span class="nb">(swarm-exec)</span> — <code>docker exec</code>, logs and port-forward for Docker Swarm</p>
+  <p class="hero-kicker">swarmexec <span class="nb">(swarm-exec)</span> — for people who run Docker Swarm in production</p>
   <div class="hero-text">
     <h1 id="hero-title"><span class="h1-part" style="--i:0">Every container in your Swarm,</span> <span class="h1-part" style="--i:1">one terminal away.</span></h1>
     <div class="lead-cols">
@@ -96,10 +96,7 @@
         need one. <a href="/docs/next-to-docker">What each one is for</a>.
       </p>
       <p class="lead-sub">
-        Apache-2.0 with no node limit and no edition above it. No telemetry: the
-        binary sends nothing about you or your cluster, and only asks this site once a day
-        whether a newer release exists (<a href="#phone-home">details, and how to turn it off</a>;
-        this website does count visits).
+        Apache-2.0, no node limit, <a href="#phone-home">no telemetry</a>.
         <a href="#install">Install</a> · <a href="#compare">How it compares</a> ·
         <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">Source on GitHub</a>
       </p>
@@ -111,9 +108,88 @@
       </div>
     </div>
   </div>
+</section>
 
+<section id="vs-ssh" class="band" aria-labelledby="vsssh-title">
+  <div class="band-head">
+    <h2 id="vsssh-title">Instead of SSH and docker exec</h2>
+    <p class="band-lead">
+      Docker has no <code>docker service exec</code>; the request has been open since 2016
+      (<a href="https://github.com/moby/moby/issues/27552">moby#27552</a>). So the way into a
+      task is a lookup on the manager, an SSH session on whichever node runs it, and a second
+      lookup there. Every time, and for every operator who needs it, an account on every node.
+    </p>
+  </div>
+
+  <div class="vs">
+    <div class="vs-row">
+      <h3>A shell in replica 2 of <code>web</code></h3>
+      <div class="vs-before">
+        <p class="vs-label">without</p>
+        <pre class="sh"><span class="p">$</span> docker service ps web -f desired-state=running  <span class="c-dim"># which node?</span>
+<span class="p">$</span> ssh node-3
+<span class="p">node-3$</span> docker ps -f name=web.2                     <span class="c-dim"># which container?</span>
+<span class="p">node-3$</span> docker exec -it 3f9a2b1c9e04 sh</pre>
+      </div>
+      <div class="vs-after">
+        <p class="vs-label">with swarmexec</p>
+        <pre class="sh"><span class="p">$</span> swarmexec exec web.2 -- sh</pre>
+        <a class="vs-more" href="/examples#exec-replica">Full recipe →</a>
+      </div>
+    </div>
+
+    <div class="vs-row">
+      <h3>The database port nobody published</h3>
+      <div class="vs-before">
+        <p class="vs-label">without</p>
+        <pre class="sh"><span class="p">$</span> docker service update --publish-add 5432:5432 db
+<span class="c-dim"># …which changes the stack and opens the port on every node,
+# or a socat container on the overlay network, published, then removed again</span></pre>
+      </div>
+      <div class="vs-after">
+        <p class="vs-label">with swarmexec</p>
+        <pre class="sh"><span class="p">$</span> swarmexec port-forward db 5432   <span class="c-dim"># localhost:5432, nothing published</span></pre>
+        <a class="vs-more" href="/examples#forward-db">Full recipe →</a>
+      </div>
+    </div>
+
+    <div class="vs-row">
+      <h3>Which node holds which volume</h3>
+      <div class="vs-before">
+        <p class="vs-label">without</p>
+        <pre class="sh"><span class="p">$</span> for n in node-1 node-2 node-3; do ssh $n docker volume ls; done</pre>
+      </div>
+      <div class="vs-after">
+        <p class="vs-label">with swarmexec</p>
+        <pre class="sh"><span class="p">$</span> swarmexec volume ls   <span class="c-dim"># every node, and who uses each volume</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <figure class="shot vs-shot">
+    <!-- The gif loops forever and has no pause control. A visitor who asks for
+         reduced motion gets the last frame instead (the forward is open and curl has answered through it),
+         which is the state the alt text already describes. -->
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="portforward-still.png">
+      <img src="portforward.gif" width="860" height="470" loading="lazy" decoding="async"
+           alt="A terminal: swarmexec port-forward opens a local port onto a container port of a task on node-3, and a plain curl against localhost answers through it — no SSH and no published port.">
+    </picture>
+    <figcaption>A forward to a task on another node, then plain <code>curl localhost</code> through it.</figcaption>
+  </figure>
+
+  <p class="footnote">
+    The agent runs as a global service, one task per node, and swarmexec reaches it through
+    your Docker context, including an <code>ssh://</code> one behind a jump host. Operators
+    need no account on the nodes. If you have SSH to every node and want nothing deployed on
+    the cluster, <a href="https://github.com/jr-k/d4s">d4s</a> is the better fit — see
+    <a href="#compare">the comparison</a>.
+  </p>
+</section>
+
+<section class="band" id="truth" aria-labelledby="stage-title">
   <div class="stage-intro">
-    <h2 class="stage-title">The manager says running. Ask the node.</h2>
+    <h2 class="stage-title" id="stage-title">The manager says running. Ask the node.</h2>
     <p>
       In a Swarm the manager knows where every task is scheduled. What is true inside the
       container — its healthcheck, its shell, a port nobody published, the volume on its
@@ -209,86 +285,18 @@ node-4  Up 3 days <span class="c-aqua">(healthy)</span></pre>
   </figure>
 </section>
 
-<section id="vs-ssh" class="band" aria-labelledby="vsssh-title">
-  <div class="band-head">
-    <h2 id="vsssh-title">Instead of SSH and docker exec</h2>
-    <p class="band-lead">
-      Docker has no <code>docker service exec</code>; the request has been open since 2016
-      (<a href="https://github.com/moby/moby/issues/27552">moby#27552</a>). So the way into a
-      task is a lookup on the manager, an SSH session on whichever node runs it, and a second
-      lookup there. Every time, and for every operator who needs it, an account on every node.
-    </p>
-  </div>
-
-  <div class="vs">
-    <div class="vs-row">
-      <h3>A shell in replica 2 of <code>web</code></h3>
-      <div class="vs-before">
-        <p class="vs-label">without</p>
-        <pre class="sh"><span class="p">$</span> docker service ps web -f desired-state=running  <span class="c-dim"># which node?</span>
-<span class="p">$</span> ssh node-3
-<span class="p">node-3$</span> docker ps -f name=web.2                     <span class="c-dim"># which container?</span>
-<span class="p">node-3$</span> docker exec -it 3f9a2b1c9e04 sh</pre>
-      </div>
-      <div class="vs-after">
-        <p class="vs-label">with swarmexec</p>
-        <pre class="sh"><span class="p">$</span> swarmexec exec web.2 -- sh</pre>
-        <a class="vs-more" href="/examples#exec-replica">Full recipe →</a>
-      </div>
-    </div>
-
-    <div class="vs-row">
-      <h3>The database port nobody published</h3>
-      <div class="vs-before">
-        <p class="vs-label">without</p>
-        <pre class="sh"><span class="p">$</span> docker service update --publish-add 5432:5432 db
-<span class="c-dim"># …which changes the stack and opens the port on every node,
-# or a socat container on the overlay network, published, then removed again</span></pre>
-      </div>
-      <div class="vs-after">
-        <p class="vs-label">with swarmexec</p>
-        <pre class="sh"><span class="p">$</span> swarmexec port-forward db 5432   <span class="c-dim"># localhost:5432, nothing published</span></pre>
-        <a class="vs-more" href="/examples#forward-db">Full recipe →</a>
-      </div>
-    </div>
-
-    <div class="vs-row">
-      <h3>Which node holds which volume</h3>
-      <div class="vs-before">
-        <p class="vs-label">without</p>
-        <pre class="sh"><span class="p">$</span> for n in node-1 node-2 node-3; do ssh $n docker volume ls; done</pre>
-      </div>
-      <div class="vs-after">
-        <p class="vs-label">with swarmexec</p>
-        <pre class="sh"><span class="p">$</span> swarmexec volume ls   <span class="c-dim"># every node, and who uses each volume</span></pre>
-      </div>
-    </div>
-  </div>
-
-  <figure class="shot vs-shot">
-    <img src="portforward.gif" width="860" height="470" loading="lazy" decoding="async"
-         alt="A terminal: swarmexec port-forward opens a local port onto a container port of a task on node-3, and a plain curl against localhost answers through it — no SSH and no published port.">
-    <figcaption>A forward to a task on another node, then plain <code>curl localhost</code> through it.</figcaption>
-  </figure>
-
-  <p class="footnote">
-    The agent runs as a global service, one task per node, and swarmexec reaches it through
-    your Docker context, including an <code>ssh://</code> one behind a jump host. Operators
-    need no account on the nodes. If you have SSH to every node and want nothing deployed on
-    the cluster, <a href="https://github.com/jr-k/d4s">d4s</a> is the better fit — see
-    <a href="#compare">the comparison</a>.
-  </p>
-</section>
-
 <section id="alone" class="band" aria-labelledby="alone-title">
   <div class="band-head">
-    <h2 id="alone-title">Four things you will not find elsewhere</h2>
+    <h2 id="alone-title">Four things we did not find in the tools we compared</h2>
     <p class="band-lead">
       Exec by itself is no longer rare — Portainer and Komodo have it in the browser,
       <a href="https://github.com/jr-k/d4s">d4s</a> over an SSH tunnel, and
       <a href="https://github.com/Eldara-Tech/swarmcli">swarmcli</a>'s Business Edition
-      behind an mTLS proxy. None of them, and neither Swarmpit, Arcane nor Dockhand,
-      has turned up with any of these:
+      behind an mTLS proxy. None of them, and neither Swarmpit nor
+      <a href="/docker-swarm-exec-alternatives#vs-arcane-dockhand">Arcane</a>, documents any of
+      these. We looked on <strong>2026-11-19</strong> (Arcane on 2026-10-27), and
+      <a href="/docker-swarm-exec-alternatives#tools">the comparison</a> says per tool what we
+      found:
     </p>
     <ol class="band-four">
       <li>a diff that compares what would change, not how it is spelled;</li>
@@ -497,7 +505,11 @@ Create anyway?</pre>
       Every command honours your Docker CLI context, including an <code>ssh://</code> one
       behind a jump host. Connections to the same host share one OpenSSH transport, so only
       the first one authenticates: <code>doctor</code> on a three-node cluster behind a jump
-      host went from 8 authentications and 3.6&nbsp;s to 2 and 1.0&nbsp;s.
+      host went from 8 authentications and 3.6&nbsp;s to 2 and 1.0&nbsp;s. Eight, because
+      without the shared transport every dial authenticates twice — once at the bastion, once
+      at the manager. Counted by putting a wrapper on <code>PATH</code> that logs each
+      <code>ssh</code> invocation, not by watching processes; see
+      <a href="/docs/contexts#sshsharing">ssh connection sharing</a>.
     </p>
   </div>
 
@@ -521,7 +533,7 @@ Create anyway?</pre>
         <dt>ps</dt><dd>every task and the node it runs on, from the manager alone</dd>
         <dt>status</dt><dd>one screenful: nodes, services and what is not converged</dd>
         <dt>stats</dt><dd>live CPU and memory per container, measured on the node itself; <code>--all</code> includes what runs outside swarm</dd>
-        <dt>mcp</dt><dd>an MCP server: show an assistant the cluster without giving it the cluster — it reads status, logs and stack diffs of the services you label, and nothing else exists for it</dd>
+        <dt>mcp</dt><dd>an MCP server for AI assistants: only the services you label exist for it — <a href="#mcp">the section below</a></dd>
       </dl>
     </div>
     <div class="cmdgroup">
@@ -560,36 +572,39 @@ Create anyway?</pre>
   </p>
 
   <p class="targets">
-    <strong>Show an assistant the cluster without giving it the cluster.</strong>
-    Hand an AI agent the Docker socket and you have handed it root on every node, sight of
-    everything and the ability to do anything — there is no setting between all and
-    nothing. <code>swarmexec mcp</code> is that setting. It is a Model Context Protocol
-    server, so Claude Code and other assistants read status, tasks, logs and stack diffs
-    through the same two channels the operator uses — the manager API and the node agents
-    — but <strong>only of the services you opt in</strong> with the label
-    <code>swarmexec.mcp.enable=true</code>. Every other service does not exist for them.
-    No tool of it changes a service definition; reading logs needs a second label,
-    <code>swarmexec.mcp.logs</code>, and running a single command in a container a third,
-    <code>swarmexec.mcp.exec</code>. Three deliberate steps, each one a service label you
-    can read back.
-  </p>
-
-  <p class="targets">
-    The live facts come from the nodes rather than the scheduler's bookkeeping — health
-    and resource use are measured by the agents, which is the difference between an
-    assistant reporting <em>3/3 running</em> and one that notices the replica failing
-    every health probe. The access labels are never shown to it, so it cannot read the
-    gate to learn how the gate works. And it shares its implementation with the cli, so
-    the assistant and the operator cannot be told different things about the same
-    container. Register it with
-    <code>claude mcp add swarmexec -- swarmexec mcp</code> —
-    <a href="/examples#mcp-claude">the recipe</a>, and the
-    <a href="/docs/mcp">full tool list and access model</a>.
-  </p>
-
-  <p class="targets">
     Put together into whole workflows — debugging a crash, rotating a secret, gating a
     deploy in CI — in the <a href="/examples">recipes</a>.
+  </p>
+</section>
+
+<section id="mcp" class="band" aria-labelledby="mcp-title">
+  <div class="band-head">
+    <h2 id="mcp-title">Show an assistant the cluster without giving it the cluster</h2>
+    <p class="band-lead">
+      Hand an AI agent the Docker socket and you have handed it root on every node, sight of
+      everything and the ability to do anything — there is no setting between all and nothing.
+      <code>swarmexec mcp</code> is that setting: a Model Context Protocol server through which
+      Claude Code and other assistants read status, tasks, logs and stack diffs of
+      <strong>only the services you opt in</strong> by label. Every other service does not
+      exist for them.
+    </p>
+  </div>
+
+  <dl class="mcp-labels">
+    <dt>swarmexec.mcp.enable=true</dt><dd>the service exists for the assistant at all</dd>
+    <dt>swarmexec.mcp.logs=true</dt><dd>…and it may read that service's logs</dd>
+    <dt>swarmexec.mcp.exec=true</dt><dd>…and it may run one command in it</dd>
+  </dl>
+
+  <p class="targets">
+    Three deliberate steps, each one a service label you can read back. No tool of it changes a
+    service definition, and the labels themselves are never shown to the assistant, so it cannot
+    read the gate to learn how the gate works. What it reports comes from the nodes rather than
+    the scheduler's bookkeeping — the difference between an assistant saying <em>3/3 running</em>
+    and one that notices the replica failing every health probe. Register it with
+    <code>claude mcp add swarmexec -- swarmexec mcp</code>:
+    <a href="/examples#mcp-claude">the recipe</a>, and the
+    <a href="/docs/mcp">full tool list and access model</a>.
   </p>
 </section>
 
@@ -619,13 +634,25 @@ Create anyway?</pre>
     </div>
     <div class="tui-shots">
       <figure class="shot">
-        <img src="ui.gif" width="860" height="470" loading="lazy" decoding="async"
-             alt="The swarmexec TUI: the cluster as a tree of stacks, services and containers, a service expanded to its tasks on node-2, node-4 and node-5, and the security-risks overlay listing the flagged services.">
+        <!-- The gif loops forever and has no pause control. A visitor who asks for
+             reduced motion gets the last frame instead (the tree is expanded and the risks overlay is open),
+             which is the state the alt text already describes. -->
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="ui-still.png">
+          <img src="ui.gif" width="860" height="470" loading="lazy" decoding="async"
+               alt="The swarmexec TUI: the cluster as a tree of stacks, services and containers, a service expanded to its tasks on node-2, node-4 and node-5, and the security-risks overlay listing the flagged services.">
+        </picture>
         <figcaption>Tab 1, expanded to tasks, with the security-risks overlay open.</figcaption>
       </figure>
       <figure class="shot">
-        <img src="contexts.gif" width="860" height="470" loading="lazy" decoding="async"
-             alt="The TUI with a contexts sidebar on the right: pressing c focuses it, Enter switches from the prod cluster to staging, and switching back leaves the cursor on the same service.">
+        <!-- The gif loops forever and has no pause control. A visitor who asks for
+             reduced motion gets the last frame instead (the sidebar has switched back to prod),
+             which is the state the alt text already describes. -->
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="contexts-still.png">
+          <img src="contexts.gif" width="860" height="470" loading="lazy" decoding="async"
+               alt="The TUI with a contexts sidebar on the right: pressing c focuses it, Enter switches from the prod cluster to staging, and switching back leaves the cursor on the same service.">
+        </picture>
         <figcaption>Switching clusters and back; the cursor stays on the same service.</figcaption>
       </figure>
     </div>
@@ -700,11 +727,14 @@ Create anyway?</pre>
   <div class="band-head">
     <h2 id="checks-title">What the scan looks for</h2>
     <p class="band-lead">
-      The report's own <em>Checked</em> list is generated from the analyzers themselves, so a
-      check cannot ship without appearing in what the report claims to have looked at.
+      Eight checks over each service spec, six more over the cluster itself. The report's own
+      <em>Checked</em> list is generated from the analyzers themselves, so a check cannot ship
+      without appearing in what the report claims to have looked at.
     </p>
   </div>
 
+  <details class="checks-fold">
+    <summary>Every check, one by one</summary>
   <div class="tables">
   <table class="checks">
     <caption>Per service, from the spec the manager returned</caption>
@@ -733,10 +763,21 @@ Create anyway?</pre>
     </tbody>
   </table>
   </div>
+  <p class="footnote">
+    The same checks, with the commands that run them, are in
+    <a href="/docs/security-scan">Security scan &amp; report</a>.
+  </p>
+  </details>
 
   <figure class="shot report-shot">
-    <img src="report.gif" width="860" height="470" loading="lazy" decoding="async"
-         alt="A terminal: swarmexec security report writes a Markdown file, then pages through it — the scanned counts, the summary table of findings by severity, and the cluster findings.">
+    <!-- The gif loops forever and has no pause control. A visitor who asks for
+         reduced motion gets the last frame instead (the report is written and paged through),
+         which is the state the alt text already describes. -->
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="report-still.png">
+      <img src="report.gif" width="860" height="470" loading="lazy" decoding="async"
+           alt="A terminal: swarmexec security report writes a Markdown file, then pages through it — the scanned counts, the summary table of findings by severity, and the cluster findings.">
+    </picture>
     <figcaption><code>swarmexec security report</code>: the whole cluster as one Markdown file.</figcaption>
   </figure>
 
@@ -852,10 +893,10 @@ Create anyway?</pre>
       <b>Download the CLI</b>
       <span>linux/amd64, release <span id="ver">__VERSION__</span></span>
     </a>
-    <a class="get-alt" href="/docs"><b>Documentation</b><span>every command, flag and key</span></a>
+    <a class="get-alt" href="/docs"><b>Docs</b><span>every command, flag and key</span></a>
     <a class="get-alt" href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github"><b>GitHub</b><span>source, releases and issues</span></a>
     <a class="get-alt" href="https://hub.docker.com/r/logleio/swarmexec-agent" data-umami-event="dockerhub"><b>Docker Hub</b><span>logleio/swarmexec-agent</span></a>
-    <a class="get-alt" href="/releases"><b>Release notes</b><span>every version, what changed</span></a>
+    <a class="get-alt" href="/releases"><b>Releases</b><span>every version, what changed</span></a>
   </div>
 
   <p class="builds">
@@ -882,10 +923,10 @@ Create anyway?</pre>
       <span class="foot-mirror">mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec" data-umami-event="repo-gitlab">gitlab.logle.io</a></span>
     </p>
     <nav class="legal" aria-label="Project">
-      <a href="/docs">Documentation</a>
+      <a href="/docs">Docs</a>
       <a href="/examples">Recipes</a>
-      <a href="/docker-swarm-exec-alternatives">Compared</a>
-      <a href="/releases">Release notes</a>
+      <a href="/docker-swarm-exec-alternatives">Compare</a>
+      <a href="/releases">Releases</a>
     </nav>
     <nav class="legal" aria-label="Legal">
       <a href="https://www.cloud-surfers.com/impressum/">Impressum</a>
@@ -898,5 +939,6 @@ Create anyway?</pre>
 
 <script src="landing.js?v=__VERSION__" defer></script>
 <script src="/copy.js?v=__VERSION__" defer></script>
+<script src="/scrollable.js?v=__VERSION__" defer></script>
 </body>
 </html>

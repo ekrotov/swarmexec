@@ -587,3 +587,15 @@ qf = [f.quantize(palette=pal, dither=Image.NONE) for f in frames]
 qf[0].save(OUT, save_all=True, append_images=qf[1:], duration=durations,
            loop=0, optimize=True, disposal=2)
 print(f"wrote {OUT}: {len(frames)} frames, {sum(durations)/1000:.1f}s")
+
+# ============================ still frame (prefers-reduced-motion) ==========
+# A visitor whose browser asks for reduced motion is served this PNG instead of
+# the gif (the <picture> elements in index.html). It is frames[TR - 1]: the last
+# scene frame, every line typed and every reply in, with the cursor still on --
+# NOT the dimmed caption card that follows it, whose overlay makes the terminal
+# text it summarises hard to read. The alt text describes this state anyway, so
+# the still and the animation say the same thing.
+STILL = OUT.rsplit(".", 1)[0] + "-still.png"
+frames[TR - 1].save(STILL, optimize=True)
+print(f"wrote {STILL}: the last scene frame")
+

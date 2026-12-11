@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>swarmexec mcp — let an AI assistant inspect your Docker Swarm</title>
-  <meta name="description" content="Show an assistant the cluster without giving it the cluster: swarmexec mcp lets Claude Code and other MCP clients read status, logs and stack diffs of the Docker Swarm services you opt in by label, and nothing else.">
+  <meta name="description" content="Show an assistant the cluster without giving it the cluster: swarmexec mcp lets MCP clients read status, logs and stack diffs of the services you label.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="swarmexec">
   <meta property="og:title" content="swarmexec mcp — let an AI assistant inspect your Docker Swarm">
-  <meta property="og:description" content="Show an assistant the cluster without giving it the cluster: swarmexec mcp lets Claude Code and other MCP clients read status, logs and stack diffs of the Docker Swarm services you opt in by label, and nothing else.">
+  <meta property="og:description" content="Show an assistant the cluster without giving it the cluster: swarmexec mcp lets MCP clients read status, logs and stack diffs of the services you label.">
   <meta property="og:url" content="https://swarmshell.dev/docs/mcp">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="swarmexec mcp — let an AI assistant inspect your Docker Swarm">
-  <meta name="twitter:description" content="Show an assistant the cluster without giving it the cluster: swarmexec mcp lets Claude Code and other MCP clients read status, logs and stack diffs of the Docker Swarm services you opt in by label, and nothing else.">
+  <meta name="twitter:description" content="Show an assistant the cluster without giving it the cluster: swarmexec mcp lets MCP clients read status, logs and stack diffs of the services you label.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -31,7 +31,7 @@
       {
         "@type": "TechArticle",
         "headline": "swarmexec mcp — let an AI assistant inspect your Docker Swarm",
-        "description": "Show an assistant the cluster without giving it the cluster: swarmexec mcp lets Claude Code and other MCP clients read status, logs and stack diffs of the Docker Swarm services you opt in by label, and nothing else.",
+        "description": "Show an assistant the cluster without giving it the cluster: swarmexec mcp lets MCP clients read status, logs and stack diffs of the services you label.",
         "url": "https://swarmshell.dev/docs/mcp",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -76,11 +76,13 @@
   <link rel="stylesheet" href="/fonts/fonts.css?v=__VERSION__">
   <link rel="stylesheet" href="/docs.css?v=__VERSION__">
   <link rel="stylesheet" href="/nav.css?v=__VERSION__">
+  <script defer src="/scrollable.js?v=__VERSION__"></script>
   <link rel="preconnect" href="https://stats.cloud-surfers.net" crossorigin>
   <script defer src="https://stats.cloud-surfers.net/script.js" data-website-id="893cf50d-6dad-4d27-b4a9-dd700aade9ff"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
   <a class="mark" href="/" aria-label="swarmexec home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
@@ -91,7 +93,7 @@
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
-    <a href="/examples">Examples</a>
+    <a href="/examples">Recipes</a>
     <a class="rail-opt" href="/docker-swarm-exec-alternatives">Compare</a>
     <a class="rail-opt" href="/releases">Releases</a>
     <a class="gh" href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github"><svg class="gh-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span class="gh-label">GitHub</span></a>
@@ -101,8 +103,9 @@
   <main id="main">
     <div class="card">
       <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › MCP server for AI assistants</p>
-      <h1>MCP server for AI assistants<span class="cursor">_</span></h1>
+      <h1>MCP server for AI assistants<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">Show an assistant the cluster without giving it the cluster: per service, by label — read-only except for an opt-in command.</p>
+      <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
 
       <h2 id="why">Show an assistant the cluster without giving it the cluster</h2>
       <p>
@@ -324,7 +327,7 @@ services:
         <a class="next" href="/docs/agents" rel="next"><span class="lbl">Next →</span>The agents: init, down, doctor</a>
       </nav>
 
-      <aside class="docside" aria-label="Documentation">
+      <aside class="docside" id="docside" aria-label="Documentation">
         <form class="docsearch" role="search" hidden>
           <label class="th" for="docsearch-q">Search the docs</label>
           <input id="docsearch-q" type="search" name="q" placeholder="e.g. rotate secret" autocomplete="off" spellcheck="false">
@@ -333,54 +336,82 @@ services:
         </form>
         <script src="/docsearch.js?v=__VERSION__" defer></script>
         <nav class="toc docnav" aria-label="All documentation pages">
-          <p class="th">All docs pages</p>
-          <ol>
-            <li><a href="/docs">Overview &amp; how it works</a></li>
-            <li><a href="/docs/install">Install &amp; quick start</a></li>
-            <li><a href="/docs/exec">exec into any Swarm container</a></li>
-            <li><a href="/docs/logs">Logs of services and stacks</a></li>
-            <li><a href="/docs/port-forward">port-forward into the Swarm</a></li>
-            <li><a href="/docs/stack">Stack export, diff &amp; wait</a></li>
-            <li><a href="/docs/security-scan">Security scan &amp; report</a></li>
-            <li><a href="/docs/secrets">Rotate a secret, keep its name</a></li>
-            <li><a href="/docs/volumes">Volumes &amp; prune schedule</a></li>
-            <li><a href="/docs/mcp" aria-current="page">MCP server for AI assistants</a></li>
-            <li><a href="/docs/agents">The agents: init, down, doctor</a></li>
-            <li><a href="/docs/authentication">Authentication &amp; policy</a></li>
-            <li><a href="/docs/contexts">Docker contexts &amp; SSH</a></li>
-            <li><a href="/docs/configuration">Configuration, flags &amp; exit codes</a></li>
-            <li><a href="/docs/tui">The TUI</a></li>
-            <li><a href="/docs/tui-services">TUI: the Stacks/Services tab</a></li>
-            <li><a href="/docs/tui-services-tree">TUI: the service tree — health, usage, stacks</a></li>
-            <li><a href="/docs/tui-services-security">TUI: the security-risks overlay</a></li>
-            <li><a href="/docs/tui-services-inspect">TUI: inspect a service or task</a></li>
-            <li><a href="/docs/tui-services-edit">TUI: edit a service &amp; the env editor</a></li>
-            <li><a href="/docs/tui-tabs">TUI: Volumes, Forwards, Networks, Secrets, Configs</a></li>
-            <li><a href="/docs/tui-nodes">TUI: the Nodes tab</a></li>
-            <li><a href="/docs/cli">CLI reference</a></li>
-            <li><a href="/docs/parity">CLI · TUI · MCP: who does what</a></li>
-            <li><a href="/docs/next-to-docker">Next to docker: what each is for</a></li>
-          </ol>
+          <div class="docnav-group">
+            <p class="th">Start</p>
+            <ol>
+              <li><a href="/docs">Overview &amp; how it works</a></li>
+              <li><a href="/docs/install">Install &amp; quick start</a></li>
+            </ol>
+          </div>
+          <div class="docnav-group">
+            <p class="th">Commands</p>
+            <ol>
+              <li><a href="/docs/exec">exec into any Swarm container</a></li>
+              <li><a href="/docs/logs">Logs of services and stacks</a></li>
+              <li><a href="/docs/port-forward">port-forward into the Swarm</a></li>
+              <li><a href="/docs/stack">Stack export, diff &amp; wait</a></li>
+              <li><a href="/docs/security-scan">Security scan &amp; report</a></li>
+              <li><a href="/docs/secrets">Rotate a secret, keep its name</a></li>
+              <li><a href="/docs/volumes">Volumes &amp; prune schedule</a></li>
+              <li><a href="/docs/mcp" aria-current="page">MCP server for AI assistants</a></li>
+            </ol>
+          </div>
+          <div class="docnav-group">
+            <p class="th">Setup &amp; operations</p>
+            <ol>
+              <li><a href="/docs/agents">The agents: init, down, doctor</a></li>
+              <li><a href="/docs/authentication">Authentication &amp; policy</a></li>
+              <li><a href="/docs/contexts">Docker contexts &amp; SSH</a></li>
+              <li><a href="/docs/configuration">Configuration, flags &amp; exit codes</a></li>
+            </ol>
+          </div>
+          <div class="docnav-group">
+            <p class="th">The TUI</p>
+            <ol>
+              <li><a href="/docs/tui">Overview, tabs &amp; keys</a></li>
+              <li><a href="/docs/tui-services">The Stacks/Services tab</a></li>
+              <li><a href="/docs/tui-services-tree">The service tree</a></li>
+              <li><a href="/docs/tui-services-security">The security-risks overlay</a></li>
+              <li><a href="/docs/tui-services-inspect">Inspect a service or task</a></li>
+              <li><a href="/docs/tui-services-edit">Edit a service &amp; the env editor</a></li>
+              <li><a href="/docs/tui-tabs">Volumes, Forwards, Networks, Secrets, Configs</a></li>
+              <li><a href="/docs/tui-nodes">The Nodes tab</a></li>
+            </ol>
+          </div>
+          <div class="docnav-group">
+            <p class="th">Reference</p>
+            <ol>
+              <li><a href="/docs/cli">CLI reference</a></li>
+            </ol>
+          </div>
+          <div class="docnav-group">
+            <p class="th">Concepts</p>
+            <ol>
+              <li><a href="/docs/parity">CLI · TUI · MCP: who does what</a></li>
+              <li><a href="/docs/next-to-docker">Next to docker: what each is for</a></li>
+            </ol>
+          </div>
         </nav>
       </aside>
 
-      <footer>
-        <span>Current release: <strong>__VERSION__</strong></span> ·
-        <a href="/docker-swarm-exec-alternatives">how it compares</a> ·
-        pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
-        <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
-        (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
-        · <a href="/">home</a><br>
-        Open source under the
-        <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>
-        · © 2026 Cloud Surfers GmbH
-        <nav class="legal" aria-label="Legal">
-          <a href="https://www.cloud-surfers.com/impressum/">Impressum</a> ·
-          <a href="/datenschutz">Datenschutz</a> ·
-          <a href="https://www.cloud-surfers.com/kontakt/">Kontakt</a>
-        </nav>
-      </footer>
     </div>
   </main>
+
+  <footer>
+    <span>Current release: <strong>__VERSION__</strong></span> ·
+    <a href="/docker-swarm-exec-alternatives">compare</a> ·
+    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
+    (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
+    · <a href="/">home</a><br>
+    Open source under the
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>
+    · © 2026 Cloud Surfers GmbH
+    <nav class="legal" aria-label="Legal">
+      <a href="https://www.cloud-surfers.com/impressum/">Impressum</a> ·
+      <a href="/datenschutz">Datenschutz</a> ·
+      <a href="https://www.cloud-surfers.com/kontakt/">Kontakt</a>
+    </nav>
+  </footer>
 </body>
 </html>

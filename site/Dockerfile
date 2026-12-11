@@ -79,11 +79,17 @@ USER root
 COPY site/nginx.conf /etc/nginx/conf.d/default.conf
 # The site is English only; the privacy page also has a German original (datenschutz.html + datenschutz.en.html).
 # releases.sample.json is a dev fixture and is deliberately NOT copied.
+# Neither is site/demo.gif (828 KB): no page asks for it. It stays in the
+# repository because README.md shows it, and it is the sibling the other
+# generators are written against -- but the image served nothing with it.
+# Each remaining gif travels with a still frame, served to a visitor whose
+# browser asks for reduced motion (see the <picture> elements in index.html).
 COPY site/index.html site/docs.html site/examples.html site/compare.html site/datenschutz.html site/datenschutz.en.html site/releases.html \
      site/robots.txt site/sitemap.xml site/install.sh \
      site/favicon.svg site/favicon.ico site/apple-touch-icon.png site/og-image.png \
-     site/demo.gif site/portforward.gif site/ui.gif site/report.gif site/contexts.gif \
-     site/landing.css site/landing.js site/docs.css site/nav.css site/docsearch.js site/copy.js /usr/share/nginx/html/
+     site/portforward.gif site/ui.gif site/report.gif site/contexts.gif \
+     site/portforward-still.png site/ui-still.png site/report-still.png site/contexts-still.png \
+     site/landing.css site/landing.js site/docs.css site/nav.css site/docsearch.js site/copy.js site/scrollable.js /usr/share/nginx/html/
 # Fonts are served from here, not from Google (no third-party request, nothing
 # for the privacy page to declare); the OFL texts travel with them.
 COPY site/fonts /usr/share/nginx/html/fonts
