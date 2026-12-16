@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 #
 # Build from the REPOSITORY ROOT (the shared module), not from agent/:
-#   docker build -f agent/Dockerfile -t swarmexec-agent:<ver> .
-# The agent and cli share one Go module (module swarmexec) and the generated
+#   docker build -f agent/Dockerfile -t swarmshell-agent:<ver> .
+# The agent and cli share one Go module (module swarmshell) and the generated
 # internal/pb, so the build context must include the whole repo.
 
 # --- build stage: compile a static binary ---
@@ -17,7 +17,7 @@ RUN go mod download
 COPY . .
 ARG VERSION=dev
 RUN CGO_ENABLED=0 go build -trimpath \
-    -ldflags "-s -w -X swarmexec/agent/internal/version.Version=${VERSION}" \
+    -ldflags "-s -w -X swarmshell/agent/internal/version.Version=${VERSION}" \
     -o /agent ./agent/cmd/agent
 
 # --- runtime stage: minimal distroless (no shell, no docker CLI) ---

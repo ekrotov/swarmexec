@@ -1,4 +1,4 @@
-# swarmexec agent
+# swarmshell agent
 
 **`docker exec`, logs and port-forward for any container in a Docker Swarm** —
 from one terminal, without SSH to the node that runs the task and without
@@ -11,7 +11,7 @@ nodes, a content diff of deployed stacks, and a security gate before
 
 This image is the **agent**: it runs as a **global** Swarm service (one task per
 node), has the local Docker socket mounted, and serves a TLS gRPC endpoint (mTLS, or self-signed + shared secret) that
-the `swarmexec` CLI connects to. The CLI resolves which node hosts your target
+the `swarmshell` CLI connects to. The CLI resolves which node hosts your target
 via the Swarm manager API, then talks **directly** to that node's agent.
 
 ```
@@ -24,7 +24,7 @@ operator terminal ──gRPC/mTLS──> agent(nodeN) ──docker.sock──> c
 
 Swarm has no built-in cluster-wide `docker exec`: containers, volumes and images
 are node-local, so the manager API only exposes services/tasks — not a shell into
-the container on a worker. swarmexec closes that gap with a small persistent
+the container on a worker. swarmshell closes that gap with a small persistent
 agent and a scriptable CLI/TUI, with its own auth and audit log.
 
 ## Tags
@@ -38,18 +38,18 @@ The easy path provisions the agent on every node from your machine (needs a
 Docker context pointing at a Swarm manager, including an `ssh://` context):
 
 ```sh
-swarmexec init                       # deploy the agent fleet + write client config
-swarmexec ps                         # list what you can exec into
-swarmexec exec <service> -- sh       # interactive shell into a task
-swarmexec logs <service>             # stream logs
-swarmexec volume ls                  # swarm-wide volume view
-swarmexec ui                         # interactive TUI
+swarmshell init                       # deploy the agent fleet + write client config
+swarmshell ps                         # list what you can exec into
+swarmshell exec <service> -- sh       # interactive shell into a task
+swarmshell logs <service>             # stream logs
+swarmshell volume ls                  # swarm-wide volume view
+swarmshell ui                         # interactive TUI
 ```
 
 Pin this image explicitly if you like:
 
 ```sh
-swarmexec init --image logleio/swarmexec-agent:latest
+swarmshell init --image swarmshell/agent:latest
 ```
 
 ### Manual deploy (global service)
@@ -69,13 +69,13 @@ docker service create \
   --mount type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock \
   --publish mode=host,target=9443,published=9443 \
   --update-order stop-first \
-  logleio/swarmexec-agent:latest \
+  swarmshell/agent:latest \
   -self-signed -agent-secret-file=/run/secrets/swarmexec_agent_secret
 ```
 
 The agent listens on host port **9443** on every node. Put the same secret in
 the client config (`agent_secret`, plus `insecure: true` for the self-signed
-certificate); `swarmexec init` does all of this for you. For CA-verified mTLS
+certificate); `swarmshell init` does all of this for you. For CA-verified mTLS
 use the stack files in the project repository (`agent/deploy/`) and the docs.
 
 ## Security
@@ -90,10 +90,10 @@ use the stack files in the project repository (`agent/deploy/`) and the docs.
 Every flag has an environment-variable equivalent. The full table is at
 <https://swarmshell.dev/docs/agents#flags>.
 
-The four you are most likely to set here: `SWARMEXEC_LISTEN` (listen address,
-default `:9443`), `SWARMEXEC_LOG_LEVEL` (`debug|info|warn|error`, default
-`info`), `SWARMEXEC_LOG_FORMAT` (`json|text`, default `json`) and
-`SWARMEXEC_AUDIT_DEST` (`stdout|stderr|<file>`, default `stdout`).
+The four you are most likely to set here: `SWARMSHELL_LISTEN` (listen address,
+default `:9443`), `SWARMSHELL_LOG_LEVEL` (`debug|info|warn|error`, default
+`info`), `SWARMSHELL_LOG_FORMAT` (`json|text`, default `json`) and
+`SWARMSHELL_AUDIT_DEST` (`stdout|stderr|<file>`, default `stdout`).
 
 Operational and audit logs go to the container's stdout/stderr, so they land in
 your Docker log driver (`docker service logs swarmexec_agent`).
@@ -117,5 +117,5 @@ inside the image at `/licenses/`.
 
 ---
 
-*The `swarmexec` CLI and this agent are versioned together — keep them on
-matching versions (`swarmexec doctor` flags version skew).*
+*The `swarmshell` CLI and this agent are versioned together — keep them on
+matching versions (`swarmshell doctor` flags version skew).*

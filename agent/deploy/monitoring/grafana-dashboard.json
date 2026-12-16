@@ -8,8 +8,8 @@
       "pluginName": "Prometheus"
     }
   ],
-  "title": "swarmexec agents",
-  "uid": "swarmexec-agents",
+  "title": "swarmshell agents",
+  "uid": "swarmshell-agents",
   "schemaVersion": 39,
   "version": 1,
   "editable": true,
@@ -19,7 +19,7 @@
   },
   "refresh": "1m",
   "tags": [
-    "swarmexec",
+    "swarmshell",
     "docker-swarm"
   ],
   "panels": [
@@ -40,7 +40,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(up{job=\"swarmexec-agent\"})",
+          "expr": "sum(up{job=\"swarmshell-agent\"})",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"

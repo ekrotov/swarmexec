@@ -1,12 +1,12 @@
-# swarmexec agent — global Swarm service.
+# swarmshell agent — global Swarm service.
 #
-# Releases publish the image to Docker Hub at docker.io/logleio/swarmexec-agent
+# Releases publish the image to Docker Hub at docker.io/swarmshell/agent
 # (public), tagged :<version> and :latest; the CI also mirrors it to the GitLab
 # registry. The `image:` below tracks the latest release. Dev builds live only
 # in the GitLab registry as :main / :<short-sha>.
 #
 # The Hub image is public, so no registry login is needed to pull it:
-#   docker stack deploy -c deploy/agent-stack.yml swarmexec
+#   docker stack deploy -c deploy/agent-stack.yml swarmshell
 #
 # Create the required secrets first (see deploy/secrets.sh or docs/manual-setup.md):
 #   docker secret create swarmexec_ca   ca.crt
@@ -18,7 +18,7 @@
 # via that node's address on the published port using mTLS.
 services:
   agent:
-    image: ${SWARMEXEC_AGENT_IMAGE:-docker.io/logleio/swarmexec-agent:latest}
+    image: ${SWARMSHELL_AGENT_IMAGE:-docker.io/swarmshell/agent:latest}
     command:
       - "-listen=:9443"
       - "-ca-cert=/run/secrets/swarmexec_ca"
@@ -51,7 +51,7 @@ services:
     #   swarmexec.prune.containers.until: "24h"
     deploy:
       mode: global
-      # Same label the CLI stamps on init-created agents, so `swarmexec down`,
+      # Same label the CLI stamps on init-created agents, so `swarmshell down`,
       # doctor and re-init recognize a manifest-deployed agent by label rather
       # than by image name.
       labels:
@@ -77,7 +77,7 @@ services:
       # assumes, and the one that silently drops packets on a 1450 link.
       - /sys:/host/sys:ro
     networks:
-      - swarmexec
+      - swarmshell
     ports:
       # mode: host publishes 9443 on each node's own interface (NOT the routing
       # mesh). With a global service this means CLI -> nodeN:9443 always reaches
@@ -90,7 +90,7 @@ services:
         mode: host
 
 networks:
-  swarmexec:
+  swarmshell:
     driver: overlay
     attachable: false
 

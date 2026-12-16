@@ -17,14 +17,14 @@
 #
 # The title line goes because every channel states the version in its own
 # headline; repeating it reads as a formatting accident. Both conventions are
-# recognised: the old "swarmexec vX.Y.Z …" and the current "vX.Y.Z — summary".
+# recognised: the old "swarmshell vX.Y.Z …" and the current "vX.Y.Z — summary".
 release_notes() {
 	_tag_json=$(curl -sS --fail -H "JOB-TOKEN: $CI_JOB_TOKEN" \
 		"$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/tags/$CI_COMMIT_TAG") || {
 		echo "could not read tag $CI_COMMIT_TAG from the API" >&2; return 1; }
 
 	printf '%s' "$_tag_json" | jq -r '.message // ""' | awk '
-		NR==1 && /^swarmexec /               {next}
+		NR==1 && /^swarmshell /               {next}
 		NR==1 && /^v?[0-9]+\.[0-9]+\.[0-9]+/ {next}
 		!started && /^[[:space:]]*$/         {next}
 		{started=1; print}
@@ -40,7 +40,7 @@ release_title() {
 	curl -sS --fail -H "JOB-TOKEN: $CI_JOB_TOKEN" \
 		"$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/tags/$CI_COMMIT_TAG" 2>/dev/null \
 		| jq -r '.message // ""' | awk 'NR==1{
-			sub(/^swarmexec[[:space:]]+/, "")
+			sub(/^swarmshell[[:space:]]+/, "")
 			if ($0 ~ /^v?[0-9]+\.[0-9]+\.[0-9]+/) {
 				sub(/^v?[0-9]+\.[0-9]+\.[0-9]+[[:space:]]*(—|-|:)?[[:space:]]*/, "")
 				print

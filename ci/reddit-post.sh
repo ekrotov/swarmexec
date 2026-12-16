@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the Reddit post for a swarmexec release and save it as a CI artifact.
+# Build the Reddit post for a swarmshell release and save it as a CI artifact.
 #
 # Run by the `reddit-post` CI job on a stable semver tag. It composes a post from
 # the release notes (the annotated git-tag message), writes it to
@@ -49,7 +49,7 @@ docs_link=$(tracked_link "$SITE_URL/docs" reddit docs)
 notes_link=$(tracked_link "$SITE_URL/releases" reddit notes)
 
 post=$(cat <<EOF
-swarmexec $CI_COMMIT_TAG — $title
+swarmshell $CI_COMMIT_TAG — $title
 
 $notes
 
@@ -70,7 +70,7 @@ and Windows.
 * Docs directly: $docs_link
 * Release notes: $notes_link
 * Source: https://gitlab.logle.io/cs-public/swarm-remote-exec
-* Agent image: https://hub.docker.com/r/logleio/swarmexec-agent
+* Agent image: https://hub.docker.com/r/swarmshell/agent
 
 Happy to answer anything — especially from people running Swarm at a size where
 these views start to strain.
