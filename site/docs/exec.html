@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec exec — docker exec into a container on any Docker Swarm node</title>
-  <meta name="description" content="Open a shell or run a command in any container of a Docker Swarm, on whatever node it runs, and copy files in, out and between containers with swarmexec cp.">
+  <title>swarmshell exec — docker exec into a container on any Docker Swarm node</title>
+  <meta name="description" content="Open a shell or run a command in any container of a Docker Swarm, on whatever node it runs, and copy files in, out and between containers with swarmshell cp.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/exec">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec exec — docker exec into a container on any Docker Swarm node">
-  <meta property="og:description" content="Open a shell or run a command in any container of a Docker Swarm, on whatever node it runs, and copy files in, out and between containers with swarmexec cp.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell exec — docker exec into a container on any Docker Swarm node">
+  <meta property="og:description" content="Open a shell or run a command in any container of a Docker Swarm, on whatever node it runs, and copy files in, out and between containers with swarmshell cp.">
   <meta property="og:url" content="https://swarmshell.dev/docs/exec">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec exec — docker exec into a container on any Docker Swarm node">
-  <meta name="twitter:description" content="Open a shell or run a command in any container of a Docker Swarm, on whatever node it runs, and copy files in, out and between containers with swarmexec cp.">
+  <meta name="twitter:title" content="swarmshell exec — docker exec into a container on any Docker Swarm node">
+  <meta name="twitter:description" content="Open a shell or run a command in any container of a Docker Swarm, on whatever node it runs, and copy files in, out and between containers with swarmshell cp.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -30,8 +30,8 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec exec — docker exec into a container on any Docker Swarm node",
-        "description": "Open a shell or run a command in any container of a Docker Swarm, on whatever node it runs, and copy files in, out and between containers with swarmexec cp.",
+        "headline": "swarmshell exec — docker exec into a container on any Docker Swarm node",
+        "description": "Open a shell or run a command in any container of a Docker Swarm, on whatever node it runs, and copy files in, out and between containers with swarmshell cp.",
         "url": "https://swarmshell.dev/docs/exec",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,7 +102,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › exec into any Swarm container</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › exec into any Swarm container</p>
       <h1>exec into any Swarm container<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">A shell in any task, on any node, without SSH to it.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
@@ -164,7 +164,7 @@
         service filter. Columns: <code>SERVICE&nbsp;&nbsp;SLOT&nbsp;&nbsp;CONTAINER&nbsp;&nbsp;NODE&nbsp;&nbsp;IP&nbsp;&nbsp;UPTIME</code>.
         This talks only to the manager API — it works even before agents are reachable.
       </p>
-      <div class="cmd">swarmexec ps [service]</div>
+      <div class="cmd">swarmshell ps [service]</div>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
@@ -179,7 +179,7 @@
         and you gave no command; force it with <code>-t</code>. The remote command's own
         exit code is propagated verbatim.
       </p>
-      <div class="cmd">swarmexec exec [flags] <span class="k">&lt;target&gt;</span> [-- &lt;cmd&gt; [args...]]</div>
+      <div class="cmd">swarmshell exec [flags] <span class="k">&lt;target&gt;</span> [-- &lt;cmd&gt; [args...]]</div>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
@@ -192,10 +192,10 @@
           <tr><td><code>--connect-timeout</code></td><td><code>10s</code></td><td>timeout for connecting to the agent</td></tr>
         </tbody>
       </table></div>
-      <div class="prompt"><span class="c">$</span> swarmexec exec web -- sh
-<span class="c">$</span> swarmexec exec web.2 -- cat /etc/hostname       <span class="o"># a specific replica</span>
-<span class="c">$</span> swarmexec exec -u root -w /app web -- ls -la
-<span class="c">$</span> swarmexec exec -e FOO=bar web -- env</div>
+      <div class="prompt"><span class="c">$</span> swarmshell exec web -- sh
+<span class="c">$</span> swarmshell exec web.2 -- cat /etc/hostname       <span class="o"># a specific replica</span>
+<span class="c">$</span> swarmshell exec -u root -w /app web -- ls -la
+<span class="c">$</span> swarmshell exec -e FOO=bar web -- env</div>
 
       <h2 id="cp"><code>cp</code> &mdash; copy files in, out and between containers</h2>
       <p>
@@ -211,7 +211,7 @@
         node, so it works with distroless and scratch images, which is exactly where
         <code>exec -- tar</code> fails and where a log or a core dump is hardest to get at.
       </p>
-      <div class="cmd">swarmexec cp [flags] <span class="k">&lt;src&gt;</span> <span class="k">&lt;dst&gt;</span></div>
+      <div class="cmd">swarmshell cp [flags] <span class="k">&lt;src&gt;</span> <span class="k">&lt;dst&gt;</span></div>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
@@ -223,10 +223,10 @@
           <tr><td><code>--connect-timeout</code></td><td><code>10s</code></td><td>timeout for connecting to the agent</td></tr>
         </tbody>
       </table></div>
-      <div class="prompt"><span class="c">$</span> swarmexec cp ./patch.sql db:/tmp/              <span class="o"># in</span>
-<span class="c">$</span> swarmexec cp web.1:/var/log/app.log ./app.log   <span class="o"># out</span>
-<span class="c">$</span> swarmexec cp web.1:/etc/nginx.conf db.2:/tmp/   <span class="o"># between two containers</span>
-<span class="c">$</span> swarmexec cp -L web:/var/log/current .          <span class="o"># follow the symlink</span></div>
+      <div class="prompt"><span class="c">$</span> swarmshell cp ./patch.sql db:/tmp/              <span class="o"># in</span>
+<span class="c">$</span> swarmshell cp web.1:/var/log/app.log ./app.log   <span class="o"># out</span>
+<span class="c">$</span> swarmshell cp web.1:/etc/nginx.conf db.2:/tmp/   <span class="o"># between two containers</span>
+<span class="c">$</span> swarmshell cp -L web:/var/log/current .          <span class="o"># follow the symlink</span></div>
       <h3 id="cp-destination">Which name the copy lands under</h3>
       <p>
         The rules are <code>docker cp</code>'s, so what you already know still holds: a
@@ -343,7 +343,7 @@
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

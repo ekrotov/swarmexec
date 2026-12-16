@@ -4,24 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Security scan for Docker Swarm stacks — stack check and security report</title>
-  <meta name="description" content="Check a stack file before it is deployed with swarmexec stack check, and write a Markdown security report of the whole Docker Swarm cluster.">
+  <meta name="description" content="Check a stack file before it is deployed with swarmshell stack check, and write a Markdown security report of the whole Docker Swarm cluster.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/security-scan">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
+  <meta property="og:site_name" content="swarmshell">
   <meta property="og:title" content="Security scan for Docker Swarm stacks — stack check and security report">
-  <meta property="og:description" content="Check a stack file before it is deployed with swarmexec stack check, and write a Markdown security report of the whole Docker Swarm cluster.">
+  <meta property="og:description" content="Check a stack file before it is deployed with swarmshell stack check, and write a Markdown security report of the whole Docker Swarm cluster.">
   <meta property="og:url" content="https://swarmshell.dev/docs/security-scan">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Security scan for Docker Swarm stacks — stack check and security report">
-  <meta name="twitter:description" content="Check a stack file before it is deployed with swarmexec stack check, and write a Markdown security report of the whole Docker Swarm cluster.">
+  <meta name="twitter:description" content="Check a stack file before it is deployed with swarmshell stack check, and write a Markdown security report of the whole Docker Swarm cluster.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -31,7 +31,7 @@
       {
         "@type": "TechArticle",
         "headline": "Security scan for Docker Swarm stacks — stack check and security report",
-        "description": "Check a stack file before it is deployed with swarmexec stack check, and write a Markdown security report of the whole Docker Swarm cluster.",
+        "description": "Check a stack file before it is deployed with swarmshell stack check, and write a Markdown security report of the whole Docker Swarm cluster.",
         "url": "https://swarmshell.dev/docs/security-scan",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,7 +102,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › Security scan &amp; report</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › Security scan &amp; report</p>
       <h1>Security scan &amp; report<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">A gate before stack deploy, and a report of the whole cluster.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
@@ -123,9 +123,9 @@
         <strong>before anything is created</strong>, and if something above informational
         is found the deploy <strong>stops and asks</strong>.
       </p>
-      <div class="cmd">swarmexec stack deploy web.yml            # asks if anything is found
-swarmexec stack check web.yml             # only check, never deploy
-swarmexec stack deploy web.yml --despite-findings    # deliberately</div>
+      <div class="cmd">swarmshell stack deploy web.yml            # asks if anything is found
+swarmshell stack check web.yml             # only check, never deploy
+swarmshell stack deploy web.yml --despite-findings    # deliberately</div>
       <p>
         <strong>Checking without deploying.</strong> <code>stack check &lt;file&gt; [stack]</code>
         runs the same checks and stops: exit <strong>0</strong> when nothing above
@@ -189,7 +189,7 @@ swarmexec stack deploy web.yml --despite-findings    # deliberately</div>
         stack files and diffed release over release. It goes to <strong>stdout</strong>
         unless <code>-o</code> is given, so it pipes as readily as it saves.
       </p>
-      <div class="cmd">swarmexec security report -o security.md</div>
+      <div class="cmd">swarmshell security report -o security.md</div>
       <p>
         Six checks run at the cluster level, none of which a service spec can answer for:
       </p>
@@ -313,7 +313,7 @@ swarmexec stack deploy web.yml --despite-findings    # deliberately</div>
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

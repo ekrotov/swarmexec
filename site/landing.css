@@ -1,4 +1,4 @@
-/* swarmexec — site-next
+/* swarmshell — site-next
    Palette: the TUI's own signal colours (aqua / amber / red, yellow for "starting")
    on cool linen paper (light) and a deep teal-slate (dark). Both are designed, not
    inverted: the terminal surfaces stay dark in light mode, as a terminal does. */
@@ -651,3 +651,20 @@ main { display: block; }
 .copybtn:focus-visible { outline: 2px solid var(--t-aqua); outline-offset: 2px; }
 .copybtn.done { color: var(--t-aqua); border-color: var(--t-aqua); }
 .copystatus { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The rename banner (v2.0.0: swarmexec -> swarmshell). It sits above the hero
+   because someone who arrives with the old name in mind has to read it before
+   anything else; it is one line on a wide screen, so it costs the headline
+   nothing. Not dismissible: there is no state to keep and a banner that comes
+   back on the next visit is worse than one that simply stays. */
+/* The outer element carries the page gutter so the notice starts on the same
+   column as the headline under it; the inner paragraph is the visible band. */
+.renamed { max-width: var(--max); margin: 1.2rem auto 0; padding: 0 var(--gutter); }
+.renamed p {
+  margin: 0; padding: .7rem 1rem;
+  border-left: 3px solid var(--aqua); background: var(--card);
+  border-radius: 0 8px 8px 0;
+  font-size: .92rem; line-height: 1.5; color: var(--ink-2);
+}
+.renamed code { font-family: var(--mono); font-size: .92em; }
+.renamed strong { color: var(--ink); }

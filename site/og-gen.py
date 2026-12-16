@@ -74,7 +74,7 @@ def mark(x, y, s):
 
 
 mark(M - 14, 52, 64)
-d.text((M + 50, 66), "swarmexec", font=mono(30, 700), fill=INK)
+d.text((M + 50, 66), "swarmshell", font=mono(30, 700), fill=INK)
 
 # --- headline ----------------------------------------------------------------
 head = archivo(92, 780, 66)
@@ -92,8 +92,8 @@ cmd = mono(30, 500)
 x = M + 28
 d.text((x, ty + 20), "$", font=cmd, fill=T_AQUA)
 x += d.textlength("$ ", font=cmd)
-d.text((x, ty + 20), "swarmexec exec web.2 -- sh", font=cmd, fill=T_INK)
-x += d.textlength("swarmexec exec web.2 -- sh   ", font=cmd)
+d.text((x, ty + 20), "swarmshell exec web.2 -- sh", font=cmd, fill=T_INK)
+x += d.textlength("swarmshell exec web.2 -- sh   ", font=cmd)
 d.text((x, ty + 20), "# replica 2, any node", font=cmd, fill=T_DIM)
 
 # --- footer line -------------------------------------------------------------

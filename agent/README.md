@@ -1,6 +1,6 @@
-# swarmexec — Agent
+# swarmshell — Agent
 
-The **agent** component of `swarmexec`. It is a long-running gRPC server that
+The **agent** component of `swarmshell`. It is a long-running gRPC server that
 runs as a **global Docker Swarm service** (one task per node), has the local
 Docker socket mounted, and proxies interactive `exec` sessions into containers
 running **on its own node**.
@@ -23,7 +23,7 @@ operator terminal ──gRPC/mTLS──> agent(nodeN) ──docker.sock──> c
   resize, correct stdout/stderr demuxing (`stdcopy`), real exit codes.
 - **Authenticated clients only**: either mTLS with client certs verified
   against a CA (the cert CN is the operator identity used for authorization
-  and audit), or — the `swarmexec init` default — a self-signed agent cert plus
+  and audit), or — the `swarmshell init` default — a self-signed agent cert plus
   a shared secret, proven per connection (CONTRACT.md §2.1).
 - Pluggable **`Authorizer`** (default: allow any authenticated client;
   `-policy-file` loads a rule file instead).
@@ -53,7 +53,7 @@ operator terminal ──gRPC/mTLS──> agent(nodeN) ──docker.sock──> c
 
 ## Layout
 
-The agent and the cli share **one Go module** (`module swarmexec`, rooted at the
+The agent and the cli share **one Go module** (`module swarmshell`, rooted at the
 repository root) and the generated proto package in `internal/pb`. The agent's
 own code lives under `agent/`:
 
@@ -87,10 +87,10 @@ root**:
 
 ```sh
 make agent          # static binary -> ./bin/agent
-make build          # the cli      -> ./bin/swarmexec
+make build          # the cli      -> ./bin/swarmshell
 make build-all      # both
 make test           # unit tests for the whole module (cli + agent)
-make agent-image    # docker image swarmexec-agent:<version>
+make agent-image    # docker image swarmshell-agent:<version>
 ```
 
 ### Regenerating proto code
@@ -111,38 +111,38 @@ build and protocol version.
 
 | Flag | Env | Default | Description |
 |------|-----|---------|-------------|
-| `-port` | `SWARMEXEC_PORT` | `9443` | gRPC listen port; `-listen` overrides it when set |
-| `-listen` | `SWARMEXEC_LISTEN` | — (derived from `-port`, i.e. `:9443`) | gRPC listen address |
-| `-ca-cert` | `SWARMEXEC_CA_CERT` | — | CA cert to verify client certs; with `-server-cert`/`-server-key` required unless `-self-signed` |
-| `-server-cert` | `SWARMEXEC_SERVER_CERT` | — | server certificate |
-| `-server-key` | `SWARMEXEC_SERVER_KEY` | — | server private key |
-| `-self-signed` | `SWARMEXEC_SELF_SIGNED` | `false` | generate the server certificate at startup; then needs `-ca-cert` or a shared secret |
-| `-cert-sans` | `SWARMEXEC_CERT_SANS` | — | extra SANs for the self-signed cert, e.g. `DNS:swarmexec-agent,IP:10.0.0.5` |
-| `-agent-secret` | `SWARMEXEC_AGENT_SECRET` | — | shared secret clients must present (prefer the file form) |
-| `-agent-secret-file` | `SWARMEXEC_AGENT_SECRET_FILE` | — | read the shared secret from a file, e.g. a Docker secret |
-| `-policy-file` | `SWARMEXEC_POLICY_FILE` | — | authorization rule file (YAML); empty = every authenticated request is allowed |
-| `-forward-image` | `SWARMEXEC_FORWARD_IMAGE` | — (the agent's own image) | image for port-forward sidecars |
-| `-docker-host` | `SWARMEXEC_DOCKER_HOST` | `unix:///var/run/docker.sock` | Docker daemon endpoint |
-| `-sysfs-path` | `SWARMEXEC_SYSFS_PATH` | `/host/sys` | where the host's sysfs is bind-mounted **read-only**, for the node's link MTUs. Empty disables it. Without the mount the agent reports no links and the client calls the underlay unknown — which is the honest answer, since a swarm service has its own network namespace and would otherwise report its own veth's 1500 |
-| `-drain-timeout` | `SWARMEXEC_DRAIN_TIMEOUT` | `5s` | graceful-shutdown drain window |
-| `-idle-timeout` | `SWARMEXEC_IDLE_TIMEOUT` | `30m` (`0` disables) | per-session idle timeout |
-| `-max-session` | `SWARMEXEC_MAX_SESSION` | `12h` (`0` disables) | per-session max duration |
-| `-allow-legacy-secret` | `SWARMEXEC_ALLOW_LEGACY_SECRET` | `true` | accept the raw shared secret from pre-binding clients |
-| `-max-streams` | `SWARMEXEC_MAX_STREAMS` | `256` | concurrent streams (exec, logs, port-forward, event watches); negative = unlimited |
-| `-max-forward-sidecars` | `SWARMEXEC_MAX_FORWARD_SIDECARS` | `64` | live port-forward sidecar containers (one per forward, not per connection); negative = unlimited |
-| `-log-level` | `SWARMEXEC_LOG_LEVEL` | `info` | `debug`/`info`/`warn`/`error` |
-| `-log-format` | `SWARMEXEC_LOG_FORMAT` | `json` | `json`/`text` |
-| `-audit-dest` | `SWARMEXEC_AUDIT_DEST` | `stdout` | `stdout`/`stderr`/file path |
-| `-metrics-addr` | `SWARMEXEC_METRICS_ADDR` | — (disabled) | Prometheus listen addr, e.g. `:9100` |
+| `-port` | `SWARMSHELL_PORT` | `9443` | gRPC listen port; `-listen` overrides it when set |
+| `-listen` | `SWARMSHELL_LISTEN` | — (derived from `-port`, i.e. `:9443`) | gRPC listen address |
+| `-ca-cert` | `SWARMSHELL_CA_CERT` | — | CA cert to verify client certs; with `-server-cert`/`-server-key` required unless `-self-signed` |
+| `-server-cert` | `SWARMSHELL_SERVER_CERT` | — | server certificate |
+| `-server-key` | `SWARMSHELL_SERVER_KEY` | — | server private key |
+| `-self-signed` | `SWARMSHELL_SELF_SIGNED` | `false` | generate the server certificate at startup; then needs `-ca-cert` or a shared secret |
+| `-cert-sans` | `SWARMSHELL_CERT_SANS` | — | extra SANs for the self-signed cert, e.g. `DNS:swarmshell-agent,IP:10.0.0.5` |
+| `-agent-secret` | `SWARMSHELL_AGENT_SECRET` | — | shared secret clients must present (prefer the file form) |
+| `-agent-secret-file` | `SWARMSHELL_AGENT_SECRET_FILE` | — | read the shared secret from a file, e.g. a Docker secret |
+| `-policy-file` | `SWARMSHELL_POLICY_FILE` | — | authorization rule file (YAML); empty = every authenticated request is allowed |
+| `-forward-image` | `SWARMSHELL_FORWARD_IMAGE` | — (the agent's own image) | image for port-forward sidecars |
+| `-docker-host` | `SWARMSHELL_DOCKER_HOST` | `unix:///var/run/docker.sock` | Docker daemon endpoint |
+| `-sysfs-path` | `SWARMSHELL_SYSFS_PATH` | `/host/sys` | where the host's sysfs is bind-mounted **read-only**, for the node's link MTUs. Empty disables it. Without the mount the agent reports no links and the client calls the underlay unknown — which is the honest answer, since a swarm service has its own network namespace and would otherwise report its own veth's 1500 |
+| `-drain-timeout` | `SWARMSHELL_DRAIN_TIMEOUT` | `5s` | graceful-shutdown drain window |
+| `-idle-timeout` | `SWARMSHELL_IDLE_TIMEOUT` | `30m` (`0` disables) | per-session idle timeout |
+| `-max-session` | `SWARMSHELL_MAX_SESSION` | `12h` (`0` disables) | per-session max duration |
+| `-allow-legacy-secret` | `SWARMSHELL_ALLOW_LEGACY_SECRET` | `true` | accept the raw shared secret from pre-binding clients |
+| `-max-streams` | `SWARMSHELL_MAX_STREAMS` | `256` | concurrent streams (exec, logs, port-forward, event watches); negative = unlimited |
+| `-max-forward-sidecars` | `SWARMSHELL_MAX_FORWARD_SIDECARS` | `64` | live port-forward sidecar containers (one per forward, not per connection); negative = unlimited |
+| `-log-level` | `SWARMSHELL_LOG_LEVEL` | `info` | `debug`/`info`/`warn`/`error` |
+| `-log-format` | `SWARMSHELL_LOG_FORMAT` | `json` | `json`/`text` |
+| `-audit-dest` | `SWARMSHELL_AUDIT_DEST` | `stdout` | `stdout`/`stderr`/file path |
+| `-metrics-addr` | `SWARMSHELL_METRICS_ADDR` | — (disabled) | Prometheus listen addr, e.g. `:9100` |
 | `-healthcheck` | — | — | run the container health probe instead of the agent and exit 0/1 (see [Health check](#health-check)) |
 
-An environment variable that is set but invalid (`SWARMEXEC_ALLOW_LEGACY_SECRET=flase`,
-`SWARMEXEC_DRAIN_TIMEOUT=5` without a unit, a non-numeric port or limit) stops the agent
+An environment variable that is set but invalid (`SWARMSHELL_ALLOW_LEGACY_SECRET=flase`,
+`SWARMSHELL_DRAIN_TIMEOUT=5` without a unit, a non-numeric port or limit) stops the agent
 at startup with an error naming the variable, like an invalid flag — it no longer falls
 back to the default silently. Booleans accept `1/true/yes/on` and `0/false/no/off`.
 
 A shared secret shorter than 16 characters is accepted but logged as a `WARN` at startup
-(length only, never the value); `swarmexec init` generates a 32-byte one.
+(length only, never the value); `swarmshell init` generates a 32-byte one.
 
 If the agent cannot inspect a container, it refuses the exec, logs, port-forward, kill and
 inspect request after authorizing and auditing it: the container's service is then unknown,
@@ -223,18 +223,18 @@ Deployed as a **global** Swarm service. The TLS key is injected via a Docker
 
    ```sh
    make agent-image VERSION=v1.0.0
-   docker tag swarmexec-agent:v1.0.0 registry.gitlab.example.com/your-group/swarmexec/agent:v1.0.0
-   docker push registry.gitlab.example.com/your-group/swarmexec/agent:v1.0.0
+   docker tag swarmshell-agent:v1.0.0 registry.gitlab.example.com/your-group/swarmshell/agent:v1.0.0
+   docker push registry.gitlab.example.com/your-group/swarmshell/agent:v1.0.0
    ```
 
-4. **Deploy the stack.** Point `SWARMEXEC_AGENT_IMAGE` at that image, log in to
+4. **Deploy the stack.** Point `SWARMSHELL_AGENT_IMAGE` at that image, log in to
    the registry, and deploy with `--with-registry-auth` so every node receives
    the credentials a global service needs to pull from a private registry:
 
    ```sh
-   export SWARMEXEC_AGENT_IMAGE=registry.gitlab.example.com/your-group/swarmexec/agent:latest
+   export SWARMSHELL_AGENT_IMAGE=registry.gitlab.example.com/your-group/swarmshell/agent:latest
    docker login registry.gitlab.example.com
-   docker stack deploy --with-registry-auth -c deploy/agent-stack.yml swarmexec
+   docker stack deploy --with-registry-auth -c deploy/agent-stack.yml swarmshell
    ```
 
 ### Health check
@@ -246,7 +246,7 @@ image update) is enough to turn it on; `init --force` is not needed. The probe:
 
 1. reads the agent's command line from `/proc/1/cmdline` (Docker does not pass
    the service's args to a health check) and resolves the listen address the
-   way the agent does — `-port`, `-listen`, `SWARMEXEC_*` env, defaults;
+   way the agent does — `-port`, `-listen`, `SWARMSHELL_*` env, defaults;
 2. dials that port on `127.0.0.1` with TLS (`InsecureSkipVerify`: it is the
    container's own loopback) and calls `Version` without credentials. A reply,
    or the shared-secret layer's `Unauthenticated`, or — with `-ca-cert` — the
@@ -261,7 +261,7 @@ Timings: every 10s, 10s timeout, 6 retries, 30s start period. A dead or wedged
 agent is replaced after a minute or two; a brief daemon restart is not enough
 to trip it — the daemon runs no probes while it is down. Swarm holds a new task
 in `starting` until its first passing probe, so a rolling agent update now
-takes about 10s per node longer. `swarmexec init` and the stack files set the same timings but leave the
+takes about 10s per node longer. `swarmshell init` and the stack files set the same timings but leave the
 command to the image, so an agent rolled back to an image without the probe
 just has no health check rather than a restart loop. The result, with the
 probe's one-line reason, is in `docker inspect --format '{{json .State.Health}}'
@@ -301,7 +301,7 @@ To enforce a richer policy (per-user/per-service allowlists, deny `root`,
 command allowlists), implement `Authorizer` and pass it to `server.New` — the
 exec bridge is untouched. Every decision (allow/deny + reason) is audited.
 
-Without writing Go, `-policy-file` (or `swarmexec init --policy-file`) loads a
+Without writing Go, `-policy-file` (or `swarmshell init --policy-file`) loads a
 rule file — actions × services × ports × exec users × volumes × (with client certs)
 identities, first match wins, a required `default`. It guards against
 accidents and records intent; it is not access control, because every write to
@@ -329,8 +329,8 @@ The schedule is stored as **container labels** on the agent service
 (`TaskTemplate.ContainerSpec.Labels`) — the only configuration an agent on a
 worker can read, by inspecting its own container through the local socket. The
 agent reads them once at start; changing them is a service update, so the
-agents restart one by one. `swarmexec node prune-schedule set` and the TUI (Nodes
-tab, `S`) edit them; `swarmexec init --force` keeps them.
+agents restart one by one. `swarmshell node prune-schedule set` and the TUI (Nodes
+tab, `S`) edit them; `swarmshell init --force` keeps them.
 
 | Label | Default | Meaning |
 | --- | --- | --- |
@@ -384,7 +384,7 @@ starts regardless. A run belongs to the weekday it happens on, in `tz`.
 
   Payload bytes are never logged.
 - **Operational logs** go to stderr at the configured level/format.
-- **Metrics** (optional, `-metrics-addr`; `swarmexec init --metrics-port 9464`
+- **Metrics** (optional, `-metrics-addr`; `swarmshell init --metrics-port 9464`
   sets it and publishes the port): `/metrics` exposes `swarmexec_agent_info`
   (build and protocol version), active/total exec sessions, active/total
   streams per streaming RPC (`swarmexec_active_streams{method}`,

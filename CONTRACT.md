@@ -1,4 +1,4 @@
-# Shared Contract — swarmexec
+# Shared Contract — swarmshell
 
 This file defines the wire protocol between the CLI client and the Swarm agent
 together with [`proto/swarmexec.proto`](proto/swarmexec.proto), and each owns
@@ -9,7 +9,7 @@ against both files; if either changes, both components must be updated.
 
 ## 1. Overview
 
-`swarmexec` lets an operator run an interactive `exec` (like `docker exec -it`)
+`swarmshell` lets an operator run an interactive `exec` (like `docker exec -it`)
 against any container running in a Docker Swarm, from a single host, without
 manually SSHing to the node that hosts the task.
 
@@ -57,7 +57,7 @@ carries credentials in gRPC metadata:
 
 | Key | Meaning |
 |---|---|
-| `x-swarmexec-binding` | **Current.** `base64url(HMAC-SHA256(secret, "swarmexec-channel-binding-v1" ‖ SHA-256(server leaf certificate DER)))`. |
+| `x-swarmexec-binding` | **Current.** `base64url(HMAC-SHA256(secret, "swarmshell-channel-binding-v1" ‖ SHA-256(server leaf certificate DER)))`. |
 | `x-swarmexec-secret` | **Legacy.** The raw secret. Accepted only while the agent runs with `-allow-legacy-secret`. |
 | `x-swarmexec-operator` | Optional operator identity for audit when no client certificate is presented. Unauthenticated: it is believed as sent, and the audit log marks it `identity_verified=false`. Per-operator attribution needs client certificates. |
 
@@ -486,7 +486,7 @@ that send the live read buffer are non-conformant.
 
 ## 7. Versioning
 
-- The proto `package` is `swarmexec`. Breaking changes require a new package or
+- The proto `package` is `swarmshell`. Breaking changes require a new package or
   an explicit version field; do not silently repurpose field numbers.
 - The protocol version is the constant `pb.ProtocolVersion` (currently
   `swarmexec/v1`), defined next to the generated code. Both binaries compile it
@@ -512,7 +512,7 @@ that send the live read buffer are non-conformant.
   than the client. `UNIMPLEMENTED` from **any** RPC means "this agent is older
   than the RPC" (§3.8: no handler ever sends it). A client MUST degrade — leave
   out what that agent cannot provide, or tell the operator to redeploy it
-  (`swarmexec init --force`) — and MUST NOT treat it as a transport failure or
+  (`swarmshell init --force`) — and MUST NOT treat it as a transport failure or
   an unreachable node. A client MAY remember the answer per agent and RPC
   instead of asking again; the reference client does so for 15 minutes for the
   RPCs it issues on its own (stats, image list, reclaim stats, volume list,
@@ -532,7 +532,7 @@ Every constant below lives in `internal/deploy`, which both halves import. Go's
 `internal` rule makes a client↔agent import unconstructible, so a shared package
 is the only place this vocabulary can be stated once — and stating it twice is
 exactly how it used to drift: renaming an agent flag passed build, test and
-review, then broke `swarmexec init` against every cluster.
+review, then broke `swarmshell init` against every cluster.
 
 | Fact | Value | Constant |
 | --- | --- | --- |
@@ -556,7 +556,7 @@ review, then broke `swarmexec init` against every cluster.
 - The prune schedule is part of this vocabulary too: container labels on the
   agent service, defined once in `internal/prunesched` and read by the agent at
   start. A worker's agent can read only its own container, which is why the
-  schedule is not a service or node label. `swarmexec init --force` MUST carry
+  schedule is not a service or node label. `swarmshell init --force` MUST carry
   existing `swarmexec.prune.*` labels into the spec it writes.
 
   | Label | Default |
@@ -572,7 +572,7 @@ review, then broke `swarmexec init` against every cluster.
 - `-allow-legacy-secret` is written out only when turning the path OFF, so an
   agent deployed by an older client and one deployed by a current client carry
   identical command lines unless the operator asked for the change.
-- `-metrics-addr` is written only when `swarmexec init --metrics-port` asks for
+- `-metrics-addr` is written only when `swarmshell init --metrics-port` asks for
   it, as `:<port>`, and that port is then published in host mode next to the
   agent port. Without it the command line is unchanged.
 - Container health. The agent image carries `HEALTHCHECK CMD ["/agent",
@@ -592,7 +592,7 @@ review, then broke `swarmexec init` against every cluster.
   error on one side or a red test on the other — never a broken deployment.
 - `agent/deploy/agent-stack-selfsigned.yml` provisions the same agent, not the
   same spec: it binds with `-listen` and attaches an overlay network where
-  `swarmexec init` publishes `-port` in host mode. Both are valid deployments;
+  `swarmshell init` publishes `-port` in host mode. Both are valid deployments;
   only the vocabulary above is normative.
 - The deployed service is checked against that vocabulary. `doctor` reads the
   agent service from the manager and reports, as *spec drift*, a service that

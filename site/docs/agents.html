@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec agents — init, down, doctor, flags, monitoring and re-rolling</title>
-  <meta name="description" content="Provision the swarmexec agents as a global Docker Swarm service with init, re-roll them without losing the secret, remove them with down, check with doctor.">
+  <title>swarmshell agents — init, down, doctor, flags, monitoring and re-rolling</title>
+  <meta name="description" content="Provision the swarmshell agents as a global Docker Swarm service with init, re-roll them without losing the secret, remove them with down, check with doctor.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/agents">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec agents — init, down, doctor, flags, monitoring and re-rolling">
-  <meta property="og:description" content="Provision the swarmexec agents as a global Docker Swarm service with init, re-roll them without losing the secret, remove them with down, check with doctor.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell agents — init, down, doctor, flags, monitoring and re-rolling">
+  <meta property="og:description" content="Provision the swarmshell agents as a global Docker Swarm service with init, re-roll them without losing the secret, remove them with down, check with doctor.">
   <meta property="og:url" content="https://swarmshell.dev/docs/agents">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec agents — init, down, doctor, flags, monitoring and re-rolling">
-  <meta name="twitter:description" content="Provision the swarmexec agents as a global Docker Swarm service with init, re-roll them without losing the secret, remove them with down, check with doctor.">
+  <meta name="twitter:title" content="swarmshell agents — init, down, doctor, flags, monitoring and re-rolling">
+  <meta name="twitter:description" content="Provision the swarmshell agents as a global Docker Swarm service with init, re-roll them without losing the secret, remove them with down, check with doctor.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -30,8 +30,8 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec agents — init, down, doctor, flags, monitoring and re-rolling",
-        "description": "Provision the swarmexec agents as a global Docker Swarm service with init, re-roll them without losing the secret, remove them with down, check with doctor.",
+        "headline": "swarmshell agents — init, down, doctor, flags, monitoring and re-rolling",
+        "description": "Provision the swarmshell agents as a global Docker Swarm service with init, re-roll them without losing the secret, remove them with down, check with doctor.",
         "url": "https://swarmshell.dev/docs/agents",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,7 +102,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › The agents: init, down, doctor</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › The agents: init, down, doctor</p>
       <h1>The agents: init, down, doctor<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">Provisioning, removing, diagnosing and monitoring the per-node agents.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
@@ -127,11 +127,11 @@
         shared-secret Docker secret, runs the agent in self-signed mode on every node
         (host port 9443), and writes the matching client config. Run it once per swarm.
       </p>
-      <div class="cmd">swarmexec init</div>
+      <div class="cmd">swarmshell init</div>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td><code>--image</code></td><td><code>docker.io/logleio/swarmexec-agent:latest</code></td><td>agent image to deploy</td></tr>
+          <tr><td><code>--image</code></td><td><code>docker.io/swarmshell/agent:latest</code></td><td>agent image to deploy</td></tr>
           <tr><td><code>--secret</code></td><td>random</td><td>shared secret to use (default: generate a random one). Note: if the agent secret <strong>already exists</strong> it is kept as-is (Docker secrets are immutable), so <code>--secret</code> is <strong>not applied to the cluster</strong> — it is only written to your client config, and <code>init</code> warns about the mismatch risk. To change the cluster secret, remove it first (no service may reference it), then re-run <code>init</code></td></tr>
           <tr><td><code>--service-name</code></td><td><code>swarmexec_agent</code></td><td>name for the agent service</td></tr>
           <tr><td><code>--port</code></td><td><code>9443</code></td><td>host port the agent publishes</td></tr>
@@ -157,7 +157,7 @@
         default, the shared-secret Docker secret. It does <strong>not</strong> touch your
         client config.
       </p>
-      <div class="cmd">swarmexec down</div>
+      <div class="cmd">swarmshell down</div>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
@@ -182,7 +182,7 @@
         machine that has not run <code>init</code>: it reports the manager and whether the
         agent is deployed, adds a <code>config:</code> line (<code>config_error</code>) naming
         what is missing, skips the per-node probe and exits non-zero.
-        When a newer swarmexec release exists, an <code>update:</code> line under the
+        When a newer swarmshell release exists, an <code>update:</code> line under the
         client line says so (<code>latest_release</code> in <code>--json</code>) — information
         only, it does not change the exit code; see
         <a href="/docs/configuration#check-updates"><code>ui.check_updates</code></a>.
@@ -193,8 +193,8 @@
         secret or the global mode gets a <code>spec:</code> block
         (<code>spec_drift</code> in <code>--json</code>) naming each difference, and
         exits non-zero — a reachable agent of the right version is exactly what a spec
-        from an older swarmexec looks like from the outside, so nothing else catches it.
-        The fix is <code>swarmexec init --force</code>, which rebuilds the service from
+        from an older swarmshell looks like from the outside, so nothing else catches it.
+        The fix is <code>swarmshell init --force</code>, which rebuilds the service from
         flags and therefore drops anything edited into it by hand. What the operator
         chose — image, ports, policy, prune-schedule labels — is never reported, and
         neither are the mTLS credentials of an agent deployed from
@@ -213,7 +213,7 @@
         the column is then left out entirely rather than filled with a zero nobody
         measured, so the drift stays invisible until the agents are rolled forward.
       </p>
-      <div class="cmd">swarmexec doctor</div>
+      <div class="cmd">swarmshell doctor</div>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
@@ -232,8 +232,8 @@
         without health and a note on stderr says so, rather than showing all healthy.
         The same report as the MCP tool <a href="/docs/mcp#mcp"><code>cluster_overview</code></a>.
       </p>
-      <div class="cmd">swarmexec status
-swarmexec status --json | jq '.services[] | select(.replicas != "1/1")'</div>
+      <div class="cmd">swarmshell status
+swarmshell status --json | jq '.services[] | select(.replicas != "1/1")'</div>
 
       <h2 id="stats"><code>stats</code> — live CPU and memory per container</h2>
       <p>
@@ -258,10 +258,10 @@ swarmexec status --json | jq '.services[] | select(.replicas != "1/1")'</div>
         contradictory requests — and an agent older than this release reports no name,
         so such a row falls back to the short container id.
       </p>
-      <div class="cmd">swarmexec stats
-swarmexec stats web api
-swarmexec stats --all
-swarmexec stats --json web</div>
+      <div class="cmd">swarmshell stats
+swarmshell stats web api
+swarmshell stats --all
+swarmshell stats --json web</div>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
@@ -275,15 +275,15 @@ swarmexec stats --json web</div>
       <h2 id="monitoring">Monitoring the agents</h2>
       <p>
         Every agent can serve Prometheus metrics. They are <strong>off</strong> by default;
-        <code>swarmexec init --force --metrics-port 9464</code> turns them on: the agent
+        <code>swarmshell init --force --metrics-port 9464</code> turns them on: the agent
         listens on that port and publishes it in host mode on every node, like the agent
         port, so Prometheus reaches each node's agent at <code>&lt;node&gt;:9464</code>. The
         endpoint is plain HTTP and carries <strong>counts only</strong> — no names, ids or
         payload — but publish it only where your scraper can reach it.
       </p>
       <p>
-        <strong>Strict configuration.</strong> A set-but-invalid <code>SWARMEXEC_*</code>
-        environment value (<code>SWARMEXEC_ALLOW_LEGACY_SECRET=flase</code>, a duration without
+        <strong>Strict configuration.</strong> A set-but-invalid <code>SWARMSHELL_*</code>
+        environment value (<code>SWARMSHELL_ALLOW_LEGACY_SECRET=flase</code>, a duration without
         a unit, a non-numeric port) stops the agent at startup with an error naming the
         variable, as an invalid flag does; it no longer falls back to the default silently.
         A shared secret under 16 characters is accepted but logged as a warning at startup
@@ -337,7 +337,7 @@ swarmexec stats --json web</div>
         Sooner or later you have to redeploy the agents on a swarm that is already
         provisioned: an agent hangs, <code>doctor</code> shows a node as
         <code>too old (init --force)</code>, a command fails with <em>“agent is older
-        than this client (missing RPC) — update it with <code>swarmexec init
+        than this client (missing RPC) — update it with <code>swarmshell init
         --force</code>”</em>, or a node was rebuilt and its agent never came back. The
         fix is to re-run <code>init</code> with <code>--force</code>, which tells it to
         <em>update the service if it already exists</em>. Without the flag, running
@@ -360,7 +360,7 @@ swarmexec stats --json web</div>
         from the release that introduced them (RPCs <code>InspectContainer</code> and
         <code>KillContainer</code>). Everything else keeps working against the old agent.
       </p>
-      <div class="prompt"><span class="c">$</span> swarmexec init --force</div>
+      <div class="prompt"><span class="c">$</span> swarmshell init --force</div>
       <p>
         This redeploys the agent on every node and <strong>leaves the shared secret
         alone</strong>. Docker secrets are immutable, so <code>init</code> finds the
@@ -382,7 +382,7 @@ swarmexec stats --json web</div>
       </div>
       <p>
         <code>--save-config</code> defaults to <code>true</code>, so a re-roll also
-        updates <code>~/.config/swarmexec/config.yaml</code> &mdash; but only
+        updates <code>~/.config/swarmshell/config.yaml</code> &mdash; but only
         <code>contexts.&lt;name&gt;.{agent_secret, insecure, addr_mode, port}</code> of the
         Docker context it deployed to. Another cluster's block, the global keys, comments
         and unknown keys are left alone, values that merely came from the environment are
@@ -392,19 +392,19 @@ swarmexec stats --json web</div>
         untouched — for example when you re-roll the agents from a machine whose config
         is already correct, or from CI.
       </p>
-      <div class="prompt"><span class="c">$</span> swarmexec init --force --save-config=false</div>
+      <div class="prompt"><span class="c">$</span> swarmshell init --force --save-config=false</div>
       <p>
         Then verify. <code>doctor</code> reports a status per node; <code>ok</code> on
         every node means client, agent and secret line up again.
       </p>
       <p>
-        A <code>swarmexec ui</code> left open during the re-roll needs no restart. While a
+        A <code>swarmshell ui</code> left open during the re-roll needs no restart. While a
         node runs an agent older than a feature, the client asks it once and then leaves
         that feature alone on that node for up to 15&nbsp;minutes instead of paying for the
         question on every refresh; the redeployed agent comes up on a new connection, and
         a new connection is asked again.
       </p>
-      <div class="prompt"><span class="c">$</span> swarmexec doctor</div>
+      <div class="prompt"><span class="c">$</span> swarmshell doctor</div>
 
       <h2 id="flags">The agent's own flags and environment variables</h2>
       <p>
@@ -416,41 +416,41 @@ swarmexec stats --json web</div>
         <code>init</code> actually set. Every flag has an environment variable of the
         same name; the flag wins when both are given.
       </p>
-      <div class="prompt"><span class="c">$</span> docker run --rm logleio/swarmexec-agent:latest --version</div>
+      <div class="prompt"><span class="c">$</span> docker run --rm swarmshell/agent:latest --version</div>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Env</th><th>Default</th><th>Meaning</th></tr></thead>
         <tbody>
-          <tr><td><code>-port</code></td><td><code>SWARMEXEC_PORT</code></td><td><code>9443</code></td><td>gRPC listen port; <code>-listen</code> overrides it when set</td></tr>
-          <tr><td><code>-listen</code></td><td><code>SWARMEXEC_LISTEN</code></td><td>derived from <code>-port</code></td><td>gRPC listen address, e.g. <code>:9443</code></td></tr>
-          <tr><td><code>-ca-cert</code></td><td><code>SWARMEXEC_CA_CERT</code></td><td>—</td><td>CA that verifies client certificates — see <a href="/docs/authentication#auth">mutual TLS</a></td></tr>
-          <tr><td><code>-server-cert</code></td><td><code>SWARMEXEC_SERVER_CERT</code></td><td>—</td><td>server certificate</td></tr>
-          <tr><td><code>-server-key</code></td><td><code>SWARMEXEC_SERVER_KEY</code></td><td>—</td><td>server private key</td></tr>
-          <tr><td><code>-self-signed</code></td><td><code>SWARMEXEC_SELF_SIGNED</code></td><td><code>false</code></td><td>generate the server certificate at startup; then needs <code>-ca-cert</code> or a shared secret. This is what <code>init</code> deploys</td></tr>
-          <tr><td><code>-cert-sans</code></td><td><code>SWARMEXEC_CERT_SANS</code></td><td>—</td><td>extra SANs for the self-signed certificate, e.g. <code>DNS:swarmexec-agent,IP:10.0.0.5</code></td></tr>
-          <tr><td><code>-agent-secret</code></td><td><code>SWARMEXEC_AGENT_SECRET</code></td><td>—</td><td>the shared secret itself; prefer the file form, so it is not in the service spec</td></tr>
-          <tr><td><code>-agent-secret-file</code></td><td><code>SWARMEXEC_AGENT_SECRET_FILE</code></td><td>—</td><td>read the shared secret from a file, e.g. a Docker secret at <code>/run/secrets/…</code></td></tr>
-          <tr><td><code>-allow-legacy-secret</code></td><td><code>SWARMEXEC_ALLOW_LEGACY_SECRET</code></td><td><code>true</code></td><td>also accept the raw shared secret from clients predating connection-bound auth; each agent logs a warning once when it does. Turn it off once every client is rolled forward</td></tr>
-          <tr><td><code>-policy-file</code></td><td><code>SWARMEXEC_POLICY_FILE</code></td><td>—</td><td>authorization rule file; empty allows every authenticated request — see <a href="/docs/authentication#policy">authorization policy</a></td></tr>
-          <tr><td><code>-docker-host</code></td><td><code>SWARMEXEC_DOCKER_HOST</code></td><td><code>unix:///var/run/docker.sock</code></td><td>the Docker endpoint the agent proxies into</td></tr>
-          <tr><td><code>-forward-image</code></td><td><code>SWARMEXEC_FORWARD_IMAGE</code></td><td>the agent's own image</td><td>image used for <a href="/docs/port-forward">port-forward</a> sidecars</td></tr>
-          <tr><td><code>-sysfs-path</code></td><td><code>SWARMEXEC_SYSFS_PATH</code></td><td><code>/host/sys</code></td><td>where the host's sysfs is bind-mounted <strong>read-only</strong>, for the node's link MTUs. Empty disables it. Without the mount the agent reports no links and the client calls the underlay unknown — the honest answer, since a swarm service has its own network namespace and would otherwise report its own veth's 1500</td></tr>
-          <tr><td><code>-drain-timeout</code></td><td><code>SWARMEXEC_DRAIN_TIMEOUT</code></td><td><code>5s</code></td><td>graceful-shutdown drain window</td></tr>
-          <tr><td><code>-idle-timeout</code></td><td><code>SWARMEXEC_IDLE_TIMEOUT</code></td><td><code>30m</code></td><td>per-session idle timeout; <code>0</code> disables it</td></tr>
-          <tr><td><code>-max-session</code></td><td><code>SWARMEXEC_MAX_SESSION</code></td><td><code>12h</code></td><td>per-session maximum duration; <code>0</code> disables it</td></tr>
-          <tr><td><code>-max-streams</code></td><td><code>SWARMEXEC_MAX_STREAMS</code></td><td><code>256</code></td><td>concurrent streams (exec, logs, port-forward, event watches). <code>0</code> means this built-in default, negative means unlimited</td></tr>
-          <tr><td><code>-max-forward-sidecars</code></td><td><code>SWARMEXEC_MAX_FORWARD_SIDECARS</code></td><td><code>64</code></td><td>live port-forward sidecar containers — one per forward, not per connection. <code>0</code> means this built-in default, negative means unlimited</td></tr>
-          <tr><td><code>-log-level</code></td><td><code>SWARMEXEC_LOG_LEVEL</code></td><td><code>info</code></td><td><code>debug</code> / <code>info</code> / <code>warn</code> / <code>error</code></td></tr>
-          <tr><td><code>-log-format</code></td><td><code>SWARMEXEC_LOG_FORMAT</code></td><td><code>json</code></td><td><code>json</code> or <code>text</code></td></tr>
-          <tr><td><code>-audit-dest</code></td><td><code>SWARMEXEC_AUDIT_DEST</code></td><td><code>stdout</code></td><td><code>stdout</code>, <code>stderr</code> or a file path; the audit log never contains stdin/stdout payloads, but does contain command lines (<a href="/docs/authentication#audit">events and fields</a>)</td></tr>
-          <tr><td><code>-metrics-addr</code></td><td><code>SWARMEXEC_METRICS_ADDR</code></td><td>— (off)</td><td>Prometheus listen address, e.g. <code>:9100</code> — see <a href="#monitoring">monitoring the agents</a></td></tr>
+          <tr><td><code>-port</code></td><td><code>SWARMSHELL_PORT</code></td><td><code>9443</code></td><td>gRPC listen port; <code>-listen</code> overrides it when set</td></tr>
+          <tr><td><code>-listen</code></td><td><code>SWARMSHELL_LISTEN</code></td><td>derived from <code>-port</code></td><td>gRPC listen address, e.g. <code>:9443</code></td></tr>
+          <tr><td><code>-ca-cert</code></td><td><code>SWARMSHELL_CA_CERT</code></td><td>—</td><td>CA that verifies client certificates — see <a href="/docs/authentication#auth">mutual TLS</a></td></tr>
+          <tr><td><code>-server-cert</code></td><td><code>SWARMSHELL_SERVER_CERT</code></td><td>—</td><td>server certificate</td></tr>
+          <tr><td><code>-server-key</code></td><td><code>SWARMSHELL_SERVER_KEY</code></td><td>—</td><td>server private key</td></tr>
+          <tr><td><code>-self-signed</code></td><td><code>SWARMSHELL_SELF_SIGNED</code></td><td><code>false</code></td><td>generate the server certificate at startup; then needs <code>-ca-cert</code> or a shared secret. This is what <code>init</code> deploys</td></tr>
+          <tr><td><code>-cert-sans</code></td><td><code>SWARMSHELL_CERT_SANS</code></td><td>—</td><td>extra SANs for the self-signed certificate, e.g. <code>DNS:swarmshell-agent,IP:10.0.0.5</code></td></tr>
+          <tr><td><code>-agent-secret</code></td><td><code>SWARMSHELL_AGENT_SECRET</code></td><td>—</td><td>the shared secret itself; prefer the file form, so it is not in the service spec</td></tr>
+          <tr><td><code>-agent-secret-file</code></td><td><code>SWARMSHELL_AGENT_SECRET_FILE</code></td><td>—</td><td>read the shared secret from a file, e.g. a Docker secret at <code>/run/secrets/…</code></td></tr>
+          <tr><td><code>-allow-legacy-secret</code></td><td><code>SWARMSHELL_ALLOW_LEGACY_SECRET</code></td><td><code>true</code></td><td>also accept the raw shared secret from clients predating connection-bound auth; each agent logs a warning once when it does. Turn it off once every client is rolled forward</td></tr>
+          <tr><td><code>-policy-file</code></td><td><code>SWARMSHELL_POLICY_FILE</code></td><td>—</td><td>authorization rule file; empty allows every authenticated request — see <a href="/docs/authentication#policy">authorization policy</a></td></tr>
+          <tr><td><code>-docker-host</code></td><td><code>SWARMSHELL_DOCKER_HOST</code></td><td><code>unix:///var/run/docker.sock</code></td><td>the Docker endpoint the agent proxies into</td></tr>
+          <tr><td><code>-forward-image</code></td><td><code>SWARMSHELL_FORWARD_IMAGE</code></td><td>the agent's own image</td><td>image used for <a href="/docs/port-forward">port-forward</a> sidecars</td></tr>
+          <tr><td><code>-sysfs-path</code></td><td><code>SWARMSHELL_SYSFS_PATH</code></td><td><code>/host/sys</code></td><td>where the host's sysfs is bind-mounted <strong>read-only</strong>, for the node's link MTUs. Empty disables it. Without the mount the agent reports no links and the client calls the underlay unknown — the honest answer, since a swarm service has its own network namespace and would otherwise report its own veth's 1500</td></tr>
+          <tr><td><code>-drain-timeout</code></td><td><code>SWARMSHELL_DRAIN_TIMEOUT</code></td><td><code>5s</code></td><td>graceful-shutdown drain window</td></tr>
+          <tr><td><code>-idle-timeout</code></td><td><code>SWARMSHELL_IDLE_TIMEOUT</code></td><td><code>30m</code></td><td>per-session idle timeout; <code>0</code> disables it</td></tr>
+          <tr><td><code>-max-session</code></td><td><code>SWARMSHELL_MAX_SESSION</code></td><td><code>12h</code></td><td>per-session maximum duration; <code>0</code> disables it</td></tr>
+          <tr><td><code>-max-streams</code></td><td><code>SWARMSHELL_MAX_STREAMS</code></td><td><code>256</code></td><td>concurrent streams (exec, logs, port-forward, event watches). <code>0</code> means this built-in default, negative means unlimited</td></tr>
+          <tr><td><code>-max-forward-sidecars</code></td><td><code>SWARMSHELL_MAX_FORWARD_SIDECARS</code></td><td><code>64</code></td><td>live port-forward sidecar containers — one per forward, not per connection. <code>0</code> means this built-in default, negative means unlimited</td></tr>
+          <tr><td><code>-log-level</code></td><td><code>SWARMSHELL_LOG_LEVEL</code></td><td><code>info</code></td><td><code>debug</code> / <code>info</code> / <code>warn</code> / <code>error</code></td></tr>
+          <tr><td><code>-log-format</code></td><td><code>SWARMSHELL_LOG_FORMAT</code></td><td><code>json</code></td><td><code>json</code> or <code>text</code></td></tr>
+          <tr><td><code>-audit-dest</code></td><td><code>SWARMSHELL_AUDIT_DEST</code></td><td><code>stdout</code></td><td><code>stdout</code>, <code>stderr</code> or a file path; the audit log never contains stdin/stdout payloads, but does contain command lines (<a href="/docs/authentication#audit">events and fields</a>)</td></tr>
+          <tr><td><code>-metrics-addr</code></td><td><code>SWARMSHELL_METRICS_ADDR</code></td><td>— (off)</td><td>Prometheus listen address, e.g. <code>:9100</code> — see <a href="#monitoring">monitoring the agents</a></td></tr>
           <tr><td><code>-healthcheck</code></td><td>—</td><td>—</td><td>run the container <a href="#healthcheck">health probe</a> instead of the agent and exit 0/1</td></tr>
           <tr><td><code>-version</code></td><td>—</td><td>—</td><td>print the build and protocol version and exit</td></tr>
         </tbody>
       </table></div>
       <div class="note">
         An environment variable that is <em>set but invalid</em> —
-        <code>SWARMEXEC_ALLOW_LEGACY_SECRET=flase</code>, a
-        <code>SWARMEXEC_DRAIN_TIMEOUT=5</code> without a unit, a non-numeric port or
+        <code>SWARMSHELL_ALLOW_LEGACY_SECRET=flase</code>, a
+        <code>SWARMSHELL_DRAIN_TIMEOUT=5</code> without a unit, a non-numeric port or
         limit — stops the agent at startup with an error naming the variable, exactly as
         an invalid flag would. It does not fall back to the default silently, because a
         silent fallback is how a cap you believed in turns out never to have been set.
@@ -553,7 +553,7 @@ swarmexec stats --json web</div>
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

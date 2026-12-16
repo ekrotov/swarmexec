@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec next to docker — what each one is for</title>
-  <meta name="description" content="swarmexec is the operator's day; the Docker CLI stays the primitive underneath. Which task each one answers, and what only the node itself can answer.">
+  <title>swarmshell next to docker — what each one is for</title>
+  <meta name="description" content="swarmshell is the operator's day; the Docker CLI stays the primitive underneath. Which task each one answers, and what only the node itself can answer.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/next-to-docker">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec next to docker — what each one is for">
-  <meta property="og:description" content="swarmexec is the operator's day; the Docker CLI stays the primitive underneath. Which task each one answers, and what only the node itself can answer.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell next to docker — what each one is for">
+  <meta property="og:description" content="swarmshell is the operator's day; the Docker CLI stays the primitive underneath. Which task each one answers, and what only the node itself can answer.">
   <meta property="og:url" content="https://swarmshell.dev/docs/next-to-docker">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec next to docker — what each one is for">
-  <meta name="twitter:description" content="swarmexec is the operator's day; the Docker CLI stays the primitive underneath. Which task each one answers, and what only the node itself can answer.">
+  <meta name="twitter:title" content="swarmshell next to docker — what each one is for">
+  <meta name="twitter:description" content="swarmshell is the operator's day; the Docker CLI stays the primitive underneath. Which task each one answers, and what only the node itself can answer.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -30,8 +30,8 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec next to docker — what each one is for",
-        "description": "swarmexec is the operator's day; the Docker CLI stays the primitive underneath. Which task each one answers, and what only the node itself can answer.",
+        "headline": "swarmshell next to docker — what each one is for",
+        "description": "swarmshell is the operator's day; the Docker CLI stays the primitive underneath. Which task each one answers, and what only the node itself can answer.",
         "url": "https://swarmshell.dev/docs/next-to-docker",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,19 +102,19 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › Next to docker</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › Next to docker</p>
       <h1>Next to docker<span class="cursor" aria-hidden="true">_</span></h1>
-      <p class="tagline">What swarmexec is for, and what you keep the Docker CLI for.</p>
+      <p class="tagline">What swarmshell is for, and what you keep the Docker CLI for.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
 
       <p class="lead">
-        swarmexec is the operator's day; <code>docker</code> stays the primitive
+        swarmshell is the operator's day; <code>docker</code> stays the primitive
         underneath. Use it for the daily round — logs, a shell, a forwarded port, a
         checked deploy — and keep <code>docker</code> for the canonical answer when you
         need one.
       </p>
       <p>
-        swarmexec does not replace the Docker CLI and does not want to. Nothing it does
+        swarmshell does not replace the Docker CLI and does not want to. Nothing it does
         is hidden from <code>docker</code>, nothing it does requires <code>docker</code>
         to be absent, and it writes no state of its own that the engine does not already
         hold. This page says plainly which tool answers which question.
@@ -140,11 +140,11 @@
       </p>
       <p>
         It is worth being precise about this, because the split is not
-        <em>swarmexec here, docker there</em>:
+        <em>swarmshell here, docker there</em>:
       </p>
       <ul>
         <li>
-          <strong>Topology, specs, deploys, secrets and networks</strong> — swarmexec
+          <strong>Topology, specs, deploys, secrets and networks</strong> — swarmshell
           asks the <strong>Swarm manager API</strong>, through your own Docker context.
           Over an <code>ssh://</code> context that is the same SSH connection
           <code>docker</code> would use (<a href="/docs/contexts">Docker contexts &amp;
@@ -164,38 +164,38 @@
 
       <h2 id="tasks">Task by task</h2>
       <p>
-        Where both columns are filled, both work — the swarmexec form is usually the
+        Where both columns are filled, both work — the swarmshell form is usually the
         shorter way round, not the only one.
       </p>
       <div class="tablewrap"><table class="parity">
         <thead>
-          <tr><th>Task</th><th>swarmexec</th><th><code>docker</code></th></tr>
+          <tr><th>Task</th><th>swarmshell</th><th><code>docker</code></th></tr>
         </thead>
         <tbody>
-          <tr><td>A shell in a task</td><td><code>swarmexec exec web -- sh</code></td><td><code>ssh node3</code>, then <code>docker exec</code></td></tr>
-          <tr><td>A file in or out of a task &mdash; or between two</td><td><code>swarmexec cp</code>, straight to the node that runs it, and between two containers on different nodes</td><td><code>ssh node3</code>, then <code>docker cp</code>; between two nodes it is two copies and a temp file</td></tr>
-          <tr><td>Logs across every replica</td><td><code>swarmexec logs -f web</code></td><td><code>docker service logs</code>, or one node at a time for a container's own stream</td></tr>
-          <tr><td>Reach a port nobody published</td><td><code>swarmexec port-forward</code></td><td><span class="pm-no">— not without publishing it or an SSH tunnel</span></td></tr>
-          <tr><td>The daily round</td><td><code>swarmexec ui</code></td><td><code>docker service ls</code> and the commands after it</td></tr>
-          <tr><td>A deploy with a check in front of it</td><td><code>swarmexec stack check</code>, <code>stack diff</code>, then <code>docker stack deploy</code></td><td><code>docker stack deploy</code></td></tr>
-          <tr><td>What is deployed, as a file</td><td><code>swarmexec stack export</code></td><td><code>docker service inspect</code>, by hand</td></tr>
+          <tr><td>A shell in a task</td><td><code>swarmshell exec web -- sh</code></td><td><code>ssh node3</code>, then <code>docker exec</code></td></tr>
+          <tr><td>A file in or out of a task &mdash; or between two</td><td><code>swarmshell cp</code>, straight to the node that runs it, and between two containers on different nodes</td><td><code>ssh node3</code>, then <code>docker cp</code>; between two nodes it is two copies and a temp file</td></tr>
+          <tr><td>Logs across every replica</td><td><code>swarmshell logs -f web</code></td><td><code>docker service logs</code>, or one node at a time for a container's own stream</td></tr>
+          <tr><td>Reach a port nobody published</td><td><code>swarmshell port-forward</code></td><td><span class="pm-no">— not without publishing it or an SSH tunnel</span></td></tr>
+          <tr><td>The daily round</td><td><code>swarmshell ui</code></td><td><code>docker service ls</code> and the commands after it</td></tr>
+          <tr><td>A deploy with a check in front of it</td><td><code>swarmshell stack check</code>, <code>stack diff</code>, then <code>docker stack deploy</code></td><td><code>docker stack deploy</code></td></tr>
+          <tr><td>What is deployed, as a file</td><td><code>swarmshell stack export</code></td><td><code>docker service inspect</code>, by hand</td></tr>
           <tr><td>A service's full raw spec</td><td>inspect overlay, <kbd>3</kbd> <em>raw json</em></td><td><code>docker service inspect</code></td></tr>
           <tr><td>The image digest a task actually runs</td><td>inspect overlay, <kbd>3</kbd> <em>raw json</em></td><td><code>docker service inspect --format</code></td></tr>
-          <tr><td>Rotate a secret in place</td><td><code>swarmexec secret rotate</code></td><td><span class="pm-no">— a <code>_v2</code> rename and an update per service</span></td></tr>
-          <tr><td>Disk usage and pruning per node</td><td><code>swarmexec node</code>, the Nodes tab</td><td><code>ssh node3</code>, then <code>docker system df</code> / <code>prune</code></td></tr>
+          <tr><td>Rotate a secret in place</td><td><code>swarmshell secret rotate</code></td><td><span class="pm-no">— a <code>_v2</code> rename and an update per service</span></td></tr>
+          <tr><td>Disk usage and pruning per node</td><td><code>swarmshell node</code>, the Nodes tab</td><td><code>ssh node3</code>, then <code>docker system df</code> / <code>prune</code></td></tr>
           <tr><td>Create the cluster, join a node</td><td><span class="pm-no">—</span></td><td><code>docker swarm init</code> / <code>join</code></td></tr>
           <tr><td>Build or push an image</td><td><span class="pm-no">—</span></td><td><code>docker build</code> / <code>push</code></td></tr>
-          <tr><td>Anything swarmexec does not cover</td><td><span class="pm-no">—</span></td><td><code>docker</code></td></tr>
+          <tr><td>Anything swarmshell does not cover</td><td><span class="pm-no">—</span></td><td><code>docker</code></td></tr>
         </tbody>
       </table></div>
       <p class="more">
-        The matrix of swarmexec's own three faces — CLI, TUI and MCP — is a different
+        The matrix of swarmshell's own three faces — CLI, TUI and MCP — is a different
         table: <a href="/docs/parity">CLI · TUI · MCP: who does what</a>.
       </p>
 
       <h2 id="canonical">The canonical answer</h2>
       <p>
-        swarmexec invents no truth of its own. Every figure, spec and state it shows
+        swarmshell invents no truth of its own. Every figure, spec and state it shows
         comes from the Docker Engine or the Swarm manager API, and the raw view shows
         exactly what <code>docker inspect</code> shows — the same JSON, from the same
         call. When a number here and a number in <code>docker</code> disagree, they were
@@ -203,7 +203,7 @@
       </p>
       <p>
         So you can treat <code>docker</code> as the canonical source without treating
-        swarmexec as a second, competing one. Two places where that comes up daily:
+        swarmshell as a second, competing one. Two places where that comes up daily:
       </p>
       <ul>
         <li>
@@ -212,7 +212,7 @@
           (<a href="/docs/tui-services-inspect#tui-inspect">inspect a service or task</a>).
         </li>
         <li>
-          <strong>The exact deployed spec</strong> — <code>swarmexec stack export</code>
+          <strong>The exact deployed spec</strong> — <code>swarmshell stack export</code>
           writes it as a compose file you can diff or file away
           (<a href="/docs/stack#stackfile">stack export &amp; diff</a>).
         </li>
@@ -220,9 +220,9 @@
 
       <h2 id="ssh">Why it still feels closer to the nodes</h2>
       <p>
-        The common way to describe the difference is that swarmexec runs things nearer to
+        The common way to describe the difference is that swarmshell runs things nearer to
         the nodes while <code>docker</code> always talks to a manager. The intuition is
-        right, the wording is too broad: a <code>swarmexec ps</code> over an
+        right, the wording is too broad: a <code>swarmshell ps</code> over an
         <code>ssh://</code> context goes to the manager, over the very same SSH
         connection.
       </p>
@@ -313,7 +313,7 @@
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

@@ -3,32 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>swarmexec (swarm-exec) — docker exec, logs and port-forward for Docker Swarm</title>
-<meta name="description" content="swarmexec (swarm-exec) for Docker Swarm: exec, logs and port-forward into any container through a small agent on every node. Apache-2.0, no node limit.">
+<title>swarmshell (swarm-exec) — docker exec, logs and port-forward for Docker Swarm</title>
+<meta name="description" content="swarmshell (swarm-exec) for Docker Swarm: exec, logs and port-forward into any container through a small agent on every node. Apache-2.0, no node limit.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="https://swarmshell.dev/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="swarmexec">
-<meta property="og:title" content="swarmexec (swarm-exec) — docker exec, logs and port-forward for Docker Swarm">
+<meta property="og:site_name" content="swarmshell">
+<meta property="og:title" content="swarmshell (swarm-exec) — docker exec, logs and port-forward for Docker Swarm">
 <meta property="og:description" content="Exec, logs and port-forward into any container in a Docker Swarm, a content diff of deployed stacks and a security scan of service specs. One agent per node, no SSH.">
 <meta property="og:url" content="https://swarmshell.dev/">
 <meta property="og:image" content="https://swarmshell.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+<meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="swarmexec (swarm-exec) — docker exec, logs and port-forward for Docker Swarm">
+<meta name="twitter:title" content="swarmshell (swarm-exec) — docker exec, logs and port-forward for Docker Swarm">
 <meta name="twitter:description" content="Exec, logs and port-forward into any container in a Docker Swarm, a content diff of deployed stacks and a security scan of service specs. One agent per node, no SSH.">
 <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "swarmexec",
+  "name": "swarmshell",
   "alternateName": ["swarm-exec", "swarm exec"],
   "description": "For Docker Swarm: exec, logs and port-forward into any container through a small agent on every node, plus a content diff of deployed stacks and a security scan of service specs. Apache-2.0, no node limit.",
   "url": "https://swarmshell.dev/",
@@ -41,7 +41,7 @@
   "sameAs": [
     "https://github.com/ekrotov/swarmexec",
     "https://gitlab.logle.io/cs-public/swarm-remote-exec",
-    "https://hub.docker.com/r/logleio/swarmexec-agent"
+    "https://hub.docker.com/r/swarmshell/agent"
   ]
 }
 </script>
@@ -59,12 +59,12 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="rail">
-  <a class="mark" href="/" aria-current="page" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-current="page" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs">Docs</a>
@@ -78,8 +78,16 @@
 
 <main id="main">
 
+<aside class="renamed">
+  <p>
+    <strong>swarmexec is now swarmshell.</strong> Since v2.0.0 the command is
+    <code>swarmshell</code> and the agent image is <code>swarmshell/agent</code>.
+    The old name keeps working — <a href="/docs/install#renamed">what changed, and what you can leave alone</a>.
+  </p>
+</aside>
+
 <section class="hero" aria-labelledby="hero-title">
-  <p class="hero-kicker">swarmexec <span class="nb">(swarm-exec)</span> — for people who run Docker Swarm in production</p>
+  <p class="hero-kicker">swarmshell <span class="nb">(swarm-exec)</span> — for people who run Docker Swarm in production</p>
   <div class="hero-text">
     <h1 id="hero-title"><span class="h1-part" style="--i:0">Every container in your Swarm,</span> <span class="h1-part" style="--i:1">one terminal away.</span></h1>
     <div class="lead-cols">
@@ -90,7 +98,7 @@
         diff and a security gate before you deploy.
       </p>
       <p class="lead-role">
-        swarmexec is the operator's day; <code>docker</code> stays the primitive
+        swarmshell is the operator's day; <code>docker</code> stays the primitive
         underneath. Use it for the daily round — logs, a shell, a forwarded port, a
         checked deploy — and keep <code>docker</code> for the canonical answer when you
         need one. <a href="/docs/next-to-docker">What each one is for</a>.
@@ -132,8 +140,8 @@
 <span class="p">node-3$</span> docker exec -it 3f9a2b1c9e04 sh</pre>
       </div>
       <div class="vs-after">
-        <p class="vs-label">with swarmexec</p>
-        <pre class="sh"><span class="p">$</span> swarmexec exec web.2 -- sh</pre>
+        <p class="vs-label">with swarmshell</p>
+        <pre class="sh"><span class="p">$</span> swarmshell exec web.2 -- sh</pre>
         <a class="vs-more" href="/examples#exec-replica">Full recipe →</a>
       </div>
     </div>
@@ -147,8 +155,8 @@
 # or a socat container on the overlay network, published, then removed again</span></pre>
       </div>
       <div class="vs-after">
-        <p class="vs-label">with swarmexec</p>
-        <pre class="sh"><span class="p">$</span> swarmexec port-forward db 5432   <span class="c-dim"># localhost:5432, nothing published</span></pre>
+        <p class="vs-label">with swarmshell</p>
+        <pre class="sh"><span class="p">$</span> swarmshell port-forward db 5432   <span class="c-dim"># localhost:5432, nothing published</span></pre>
         <a class="vs-more" href="/examples#forward-db">Full recipe →</a>
       </div>
     </div>
@@ -160,8 +168,8 @@
         <pre class="sh"><span class="p">$</span> for n in node-1 node-2 node-3; do ssh $n docker volume ls; done</pre>
       </div>
       <div class="vs-after">
-        <p class="vs-label">with swarmexec</p>
-        <pre class="sh"><span class="p">$</span> swarmexec volume ls   <span class="c-dim"># every node, and who uses each volume</span></pre>
+        <p class="vs-label">with swarmshell</p>
+        <pre class="sh"><span class="p">$</span> swarmshell volume ls   <span class="c-dim"># every node, and who uses each volume</span></pre>
       </div>
     </div>
   </div>
@@ -173,13 +181,13 @@
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="portforward-still.png">
       <img src="portforward.gif" width="860" height="470" loading="lazy" decoding="async"
-           alt="A terminal: swarmexec port-forward opens a local port onto a container port of a task on node-3, and a plain curl against localhost answers through it — no SSH and no published port.">
+           alt="A terminal: swarmshell port-forward opens a local port onto a container port of a task on node-3, and a plain curl against localhost answers through it — no SSH and no published port.">
     </picture>
     <figcaption>A forward to a task on another node, then plain <code>curl localhost</code> through it.</figcaption>
   </figure>
 
   <p class="footnote">
-    The agent runs as a global service, one task per node, and swarmexec reaches it through
+    The agent runs as a global service, one task per node, and swarmshell reaches it through
     your Docker context, including an <code>ssh://</code> one behind a jump host. Operators
     need no account on the nodes. If you have SSH to every node and want nothing deployed on
     the cluster, <a href="https://github.com/jr-k/d4s">d4s</a> is the better fit — see
@@ -193,7 +201,7 @@
     <p>
       In a Swarm the manager knows where every task is scheduled. What is true inside the
       container — its healthcheck, its shell, a port nobody published, the volume on its
-      disk — lives on one node. swarmexec puts a small agent on every node and asks it
+      disk — lives on one node. swarmshell puts a small agent on every node and asks it
       directly, from the terminal you are already sitting in.
     </p>
   </div>
@@ -269,7 +277,7 @@ node-3  Up 2 hours <span class="c-red">(unhealthy)</span>
 node-4  Up 3 days <span class="c-aqua">(healthy)</span></pre>
         </div>
         <div class="con-block">
-          <p class="con-h">swarmexec ui · the tree row</p>
+          <p class="con-h">swarmshell ui · the tree row</p>
           <pre class="tree-row"><span class="c-amber">▾ web  replicated  3/3</span>  <span class="c-red">✖ 1 unhealthy</span>  cpu 41%  mem 62%</pre>
           <p class="con-why">1 of 3 checked containers unhealthy: orange, like a partial rollout. The cpu and mem cells are always there; they take a colour only from 70%.</p>
         </div>
@@ -309,7 +317,7 @@ node-4  Up 3 days <span class="c-aqua">(healthy)</span></pre>
   <!-- 1 · stack diff -->
   <article class="claim" id="claim-diff">
     <div class="claim-text">
-      <p class="claim-cmd"><span class="p">$</span> swarmexec stack diff web.yml</p>
+      <p class="claim-cmd"><span class="p">$</span> swarmshell stack diff web.yml</p>
       <h3>A diff of what would change, not of how it is spelled</h3>
       <p>
         A deployed stack carries things your file never had: the digest the daemon resolved,
@@ -318,7 +326,7 @@ node-4  Up 3 days <span class="c-aqua">(healthy)</span></pre>
         sync — and a tool that teaches you to ignore its output.
       </p>
       <p>
-        swarmexec runs the file through Docker's own compose loader and converter, the code
+        swarmshell runs the file through Docker's own compose loader and converter, the code
         <code>docker stack deploy</code> uses, and reduces both sides with the same function.
         The question it answers is <em>would deploying this change anything</em>. Exits&nbsp;1
         on a difference, like <code>git diff --exit-code</code>.
@@ -340,11 +348,11 @@ node-4  Up 3 days <span class="c-aqua">(healthy)</span></pre>
         <fieldset class="seg">
           <legend>Compared</legend>
           <label><input type="radio" name="diff-mode" value="text"> as text</label>
-          <label><input type="radio" name="diff-mode" value="sx" checked> by swarmexec</label>
+          <label><input type="radio" name="diff-mode" value="sx" checked> by swarmshell</label>
         </fieldset>
       </div>
       <div class="term" aria-live="polite">
-        <div class="term-bar"><span class="term-title" id="diff-title">swarmexec stack diff web.yml</span><span class="exit bad" id="diff-exit">exit 1</span></div>
+        <div class="term-bar"><span class="term-title" id="diff-title">swarmshell stack diff web.yml</span><span class="exit bad" id="diff-exit">exit 1</span></div>
         <pre id="diff-out"><span class="d-meta">--- deployed stack web
 +++ web.yml
 @@ -1,6 +1,6 @@</span>
@@ -363,7 +371,7 @@ node-4  Up 3 days <span class="c-aqua">(healthy)</span></pre>
   <!-- 2 · security gate -->
   <article class="claim" id="claim-scan">
     <div class="claim-text">
-      <p class="claim-cmd"><span class="p">$</span> swarmexec stack deploy web.yml --check</p>
+      <p class="claim-cmd"><span class="p">$</span> swarmshell stack deploy web.yml --check</p>
       <h3>A scan of the spec, before anything is created</h3>
       <p>
         Eight analyzers read each service's spec — the spec the manager already returned, so
@@ -404,7 +412,7 @@ node-4  Up 3 days <span class="c-aqua">(healthy)</span></pre>
           <span class="y-on">deploy: { resources: { } }</span><span class="y-off">deploy: { resources: { limits: { memory: 256M } } }</span></button>
       </div>
       <div class="term" aria-live="polite">
-        <div class="term-bar"><span class="term-title">swarmexec stack deploy web.yml --check</span><span class="exit bad" id="scan-exit">exit 1</span></div>
+        <div class="term-bar"><span class="term-title">swarmshell stack deploy web.yml --check</span><span class="exit bad" id="scan-exit">exit 1</span></div>
         <pre id="scan-out">1 of 1 service(s) flagged in web.yml:
 
   api
@@ -422,7 +430,7 @@ node-4  Up 3 days <span class="c-aqua">(healthy)</span></pre>
   <!-- 3 · logs across replacement -->
   <article class="claim" id="claim-logs">
     <div class="claim-text">
-      <p class="claim-cmd"><span class="p">$</span> swarmexec logs -f web.2</p>
+      <p class="claim-cmd"><span class="p">$</span> swarmshell logs -f web.2</p>
       <h3>Logs that outlive the container</h3>
       <p>
         A rolling update, a restart or a reschedule replaces the container under the stream.
@@ -439,7 +447,7 @@ node-4  Up 3 days <span class="c-aqua">(healthy)</span></pre>
     </div>
     <div class="toy toy-static" id="logs-toy">
       <div class="term">
-        <div class="term-bar"><span class="term-title">swarmexec logs -f web.2</span></div>
+        <div class="term-bar"><span class="term-title">swarmshell logs -f web.2</span></div>
         <pre>10.0.1.7 - - "GET /healthz HTTP/1.1" 200 2
 10.0.1.9 - - "GET /api/cart HTTP/1.1" 200 812
 <span class="c-dim">── container replaced; reconnected to 7f3a2b1c9e04 on node-2 ──</span>
@@ -452,7 +460,7 @@ node-4  Up 3 days <span class="c-aqua">(healthy)</span></pre>
   <!-- 4 · network addressing and MTU -->
   <article class="claim" id="claim-network">
     <div class="claim-text">
-      <p class="claim-cmd"><span class="p">$</span> swarmexec ui &nbsp;<span class="c-dim">→ Networks → n</span></p>
+      <p class="claim-cmd"><span class="p">$</span> swarmshell ui &nbsp;<span class="c-dim">→ Networks → n</span></p>
       <h3>The two overlay mistakes nothing else reports</h3>
       <p>
         Docker addresses a new overlay out of <code>10.0.0.0/8</code> and sizes it for a
@@ -463,7 +471,7 @@ node-4  Up 3 days <span class="c-aqua">(healthy)</span></pre>
         rather than a broken one.
       </p>
       <p>
-        Before it creates anything, swarmexec proposes a subnet that collides with nothing
+        Before it creates anything, swarmshell proposes a subnet that collides with nothing
         — not the node addresses, not the configured underlay, not an existing network,
         not the swarm's default pool — and the MTU the overlay should carry. The agents
         report their nodes' own link MTUs, so the number is read off the wire rather than
@@ -583,7 +591,7 @@ Create anyway?</pre>
     <p class="band-lead">
       Hand an AI agent the Docker socket and you have handed it root on every node, sight of
       everything and the ability to do anything — there is no setting between all and nothing.
-      <code>swarmexec mcp</code> is that setting: a Model Context Protocol server through which
+      <code>swarmshell mcp</code> is that setting: a Model Context Protocol server through which
       Claude Code and other assistants read status, tasks, logs and stack diffs of
       <strong>only the services you opt in</strong> by label. Every other service does not
       exist for them.
@@ -602,7 +610,7 @@ Create anyway?</pre>
     read the gate to learn how the gate works. What it reports comes from the nodes rather than
     the scheduler's bookkeeping — the difference between an assistant saying <em>3/3 running</em>
     and one that notices the replica failing every health probe. Register it with
-    <code>claude mcp add swarmexec -- swarmexec mcp</code>:
+    <code>claude mcp add swarmshell -- swarmshell mcp</code>:
     <a href="/examples#mcp-claude">the recipe</a>, and the
     <a href="/docs/mcp">full tool list and access model</a>.
   </p>
@@ -615,7 +623,7 @@ Create anyway?</pre>
   <div class="tui-split">
     <div class="tui-text">
       <p>
-        <code>swarmexec ui</code> has seven tabs — Stacks/Services, Volumes, Forwards,
+        <code>swarmshell ui</code> has seven tabs — Stacks/Services, Volumes, Forwards,
         Networks, Secrets, Nodes, Configs — a context sidebar on the right, and exec, logs
         and port-forwarding built in. If your hands know k9s, they know the shape of it:
         tabs by number, <kbd>/</kbd> to filter, the same keys on every cluster.
@@ -640,7 +648,7 @@ Create anyway?</pre>
         <picture>
           <source media="(prefers-reduced-motion: reduce)" srcset="ui-still.png">
           <img src="ui.gif" width="860" height="470" loading="lazy" decoding="async"
-               alt="The swarmexec TUI: the cluster as a tree of stacks, services and containers, a service expanded to its tasks on node-2, node-4 and node-5, and the security-risks overlay listing the flagged services.">
+               alt="The swarmshell TUI: the cluster as a tree of stacks, services and containers, a service expanded to its tasks on node-2, node-4 and node-5, and the security-risks overlay listing the flagged services.">
         </picture>
         <figcaption>Tab 1, expanded to tasks, with the security-risks overlay open.</figcaption>
       </figure>
@@ -663,7 +671,7 @@ Create anyway?</pre>
   <div class="band-head">
     <h2 id="compare-title">How it compares</h2>
     <p class="band-lead">
-      What decides between them, including the two rows where swarmexec is the wrong pick.
+      What decides between them, including the two rows where swarmshell is the wrong pick.
       The <a href="/docker-swarm-exec-alternatives">full comparison</a> goes through each tool —
       SSH, docker contexts, Portainer, Swarmpit, lazydocker, socat tunnels and the kubectl model.
     </p>
@@ -674,7 +682,7 @@ Create anyway?</pre>
     <thead>
       <tr>
         <th scope="col"><span class="vh">Capability</span></th>
-        <th scope="col" class="us">swarmexec</th>
+        <th scope="col" class="us">swarmshell</th>
         <th scope="col">SSH + docker exec</th>
         <th scope="col">Portainer CE / BE</th>
         <th scope="col">d4s</th>
@@ -776,9 +784,9 @@ Create anyway?</pre>
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="report-still.png">
       <img src="report.gif" width="860" height="470" loading="lazy" decoding="async"
-           alt="A terminal: swarmexec security report writes a Markdown file, then pages through it — the scanned counts, the summary table of findings by severity, and the cluster findings.">
+           alt="A terminal: swarmshell security report writes a Markdown file, then pages through it — the scanned counts, the summary table of findings by severity, and the cluster findings.">
     </picture>
-    <figcaption><code>swarmexec security report</code>: the whole cluster as one Markdown file.</figcaption>
+    <figcaption><code>swarmshell security report</code>: the whole cluster as one Markdown file.</figcaption>
   </figure>
 
   <p class="footnote">
@@ -805,7 +813,7 @@ Create anyway?</pre>
         What fences the socket: it answers no request it cannot authenticate (mutual TLS, or a
         secret bound to the connection); a <a href="/docs/authentication#policy">policy file</a> can
         deny <code>exec</code>, <code>portforward</code> or volume actions per service, port
-        and user; every request lands in its audit log; <code>swarmexec down</code> removes
+        and user; every request lands in its audit log; <code>swarmshell down</code> removes
         it again.
       </p>
     </div>
@@ -824,7 +832,7 @@ Create anyway?</pre>
         No telemetry, no licence check, no account. The client talks to your manager and
         your agents; the TUI also asks your images' registries whether a newer tag exists.
         And it asks <code>swarmshell.dev/latest.json</code> at most once a day
-        whether a newer swarmexec release exists, sending nothing about you or your cluster;
+        whether a newer swarmshell release exists, sending nothing about you or your cluster;
         <code>ui.check_updates: false</code> turns it off
         (<a href="/docs/configuration#check-updates">configuration</a>).
         That is all the network it uses.
@@ -848,20 +856,20 @@ Create anyway?</pre>
     <li>
       <h3>Take the binary</h3>
       <pre class="sh"><span class="p">$</span> curl -fsSL https://swarmshell.dev/install.sh | sh
-<span class="p">$</span> brew install ekrotov/swarmexec/swarmexec        <span class="c-dim"># macOS, Linux</span>
-<span class="p">$</span> scoop bucket add swarmexec https://github.com/ekrotov/scoop-swarmexec
-<span class="p">$</span> scoop install swarmexec                          <span class="c-dim"># Windows</span></pre>
+<span class="p">$</span> brew install ekrotov/swarmshell/swarmshell        <span class="c-dim"># macOS, Linux</span>
+<span class="p">$</span> scoop bucket add swarmshell https://github.com/ekrotov/scoop-swarmshell
+<span class="p">$</span> scoop install swarmshell                          <span class="c-dim"># Windows</span></pre>
       <p>One static binary. The install script checks it against the release's checksum and refuses what it cannot verify. Docker Engine 19.03 or newer on the manager and every node; live usage and the per-node image view want 23.0 and say so instead of failing below it.</p>
     </li>
     <li>
       <h3>Provision the agents, once</h3>
-      <pre class="sh"><span class="p">$</span> swarmexec --context prod init</pre>
-      <p>Deploys the agent as a global service — one task per node — creates a shared secret and writes the matching client config. <code>swarmexec down</code> takes it away again.</p>
+      <pre class="sh"><span class="p">$</span> swarmshell --context prod init</pre>
+      <p>Deploys the agent as a global service — one task per node — creates a shared secret and writes the matching client config. <code>swarmshell down</code> takes it away again.</p>
     </li>
     <li>
       <h3>Use it</h3>
-      <pre class="sh"><span class="p">$</span> swarmexec exec web -- sh
-<span class="p">$</span> swarmexec ui</pre>
+      <pre class="sh"><span class="p">$</span> swarmshell exec web -- sh
+<span class="p">$</span> swarmshell ui</pre>
       <p>Or put <code>stack diff</code> and <code>stack deploy --check</code> into CI, where the exit codes are the point.</p>
     </li>
   </ol>
@@ -889,22 +897,22 @@ Create anyway?</pre>
   </div>
 
   <div class="get">
-    <a class="get-main" href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmexec-linux-amd64" data-umami-event="download-linux-amd64">
+    <a class="get-main" href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmshell-linux-amd64" data-umami-event="download-linux-amd64">
       <b>Download the CLI</b>
       <span>linux/amd64, release <span id="ver">__VERSION__</span></span>
     </a>
     <a class="get-alt" href="/docs"><b>Docs</b><span>every command, flag and key</span></a>
     <a class="get-alt" href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github"><b>GitHub</b><span>source, releases and issues</span></a>
-    <a class="get-alt" href="https://hub.docker.com/r/logleio/swarmexec-agent" data-umami-event="dockerhub"><b>Docker Hub</b><span>logleio/swarmexec-agent</span></a>
+    <a class="get-alt" href="https://hub.docker.com/r/swarmshell/agent" data-umami-event="dockerhub"><b>Docker Hub</b><span>swarmshell/agent</span></a>
     <a class="get-alt" href="/releases"><b>Releases</b><span>every version, what changed</span></a>
   </div>
 
   <p class="builds">
     Other builds, always the latest release:
-    <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmexec-linux-arm64" data-umami-event="download-linux-arm64">linux-arm64</a>,
-    <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmexec-darwin-arm64" data-umami-event="download-darwin-arm64">darwin-arm64</a>,
-    <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmexec-darwin-amd64" data-umami-event="download-darwin-amd64">darwin-amd64</a>,
-    <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmexec-windows-amd64.exe" data-umami-event="download-windows-amd64">windows-amd64</a>.
+    <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmshell-linux-arm64" data-umami-event="download-linux-arm64">linux-arm64</a>,
+    <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmshell-darwin-arm64" data-umami-event="download-darwin-arm64">darwin-arm64</a>,
+    <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmshell-darwin-amd64" data-umami-event="download-darwin-amd64">darwin-amd64</a>,
+    <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmshell-windows-amd64.exe" data-umami-event="download-windows-amd64">windows-amd64</a>.
   </p>
 </section>
 
@@ -913,12 +921,12 @@ Create anyway?</pre>
 <footer class="foot">
   <div class="foot-grid">
     <p class="foot-lede">
-      swarmexec is open source under the
+      swarmshell is open source under the
       <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>, with no
       node limit and no edition above it.
     </p>
     <p>
-      <code>docker pull logleio/swarmexec-agent:latest</code><br>
+      <code>docker pull swarmshell/agent:latest</code><br>
       <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a><br>
       <span class="foot-mirror">mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec" data-umami-event="repo-gitlab">gitlab.logle.io</a></span>
     </p>

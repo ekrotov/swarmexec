@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec configuration — config file, global flags and exit codes</title>
-  <meta name="description" content="The swarmexec client config file, addr-mode and environment variables, the global flags, config show, and the exit codes scripts and CI can rely on.">
+  <title>swarmshell configuration — config file, global flags and exit codes</title>
+  <meta name="description" content="The swarmshell client config file, addr-mode and environment variables, the global flags, config show, and the exit codes scripts and CI can rely on.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/configuration">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec configuration — config file, global flags and exit codes">
-  <meta property="og:description" content="The swarmexec client config file, addr-mode and environment variables, the global flags, config show, and the exit codes scripts and CI can rely on.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell configuration — config file, global flags and exit codes">
+  <meta property="og:description" content="The swarmshell client config file, addr-mode and environment variables, the global flags, config show, and the exit codes scripts and CI can rely on.">
   <meta property="og:url" content="https://swarmshell.dev/docs/configuration">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec configuration — config file, global flags and exit codes">
-  <meta name="twitter:description" content="The swarmexec client config file, addr-mode and environment variables, the global flags, config show, and the exit codes scripts and CI can rely on.">
+  <meta name="twitter:title" content="swarmshell configuration — config file, global flags and exit codes">
+  <meta name="twitter:description" content="The swarmshell client config file, addr-mode and environment variables, the global flags, config show, and the exit codes scripts and CI can rely on.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -30,8 +30,8 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec configuration — config file, global flags and exit codes",
-        "description": "The swarmexec client config file, addr-mode and environment variables, the global flags, config show, and the exit codes scripts and CI can rely on.",
+        "headline": "swarmshell configuration — config file, global flags and exit codes",
+        "description": "The swarmshell client config file, addr-mode and environment variables, the global flags, config show, and the exit codes scripts and CI can rely on.",
         "url": "https://swarmshell.dev/docs/configuration",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,7 +102,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › Configuration, flags &amp; exit codes</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › Configuration, flags &amp; exit codes</p>
       <h1>Configuration, flags &amp; exit codes<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">The config file, the flags every command takes, and what the exit codes mean.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
@@ -130,15 +130,15 @@
       <h3 id="config-file">Config file</h3>
       <p>The default path is the first of these that is set:</p>
       <ol>
-        <li><code>$SWARMEXEC_CONFIG</code></li>
-        <li><code>$XDG_CONFIG_HOME/swarmexec/config.yaml</code></li>
-        <li><code>~/.config/swarmexec/config.yaml</code></li>
+        <li><code>$SWARMSHELL_CONFIG</code></li>
+        <li><code>$XDG_CONFIG_HOME/swarmshell/config.yaml</code></li>
+        <li><code>~/.config/swarmshell/config.yaml</code></li>
       </ol>
       <p>
         Override it with <code>--config &lt;path&gt;</code>. The file is YAML; a missing
         file is fine, a malformed one is an error. It is written <code>0600</code>
         (it may hold the shared secret). The log file lives next to it by default —
-        <code>~/.config/swarmexec/swarmexec.log</code> — unless you set
+        <code>~/.config/swarmshell/swarmshell.log</code> — unless you set
         <code>--client-log-file</code>. Keys:
       </p>
       <div class="tablewrap"><table>
@@ -158,11 +158,11 @@
           <tr><td><code>logs.format</code></td><td>string</td><td>default log format for <code>logs</code> and the TUI: <code>auto</code> | <code>classic</code> | <code>json</code> | <code>logfmt</code> | <code>gelf</code> | <code>raw</code> (<code>auto</code> detects the format from the lines; empty = <code>classic</code>)</td></tr>
           <tr><td><code>logs.min_level</code></td><td>string</td><td>default minimum level: <code>trace</code>..<code>fatal</code> (omit for no level filter)</td></tr>
           <tr><td><code>ui.dim</code></td><td>float</td><td>how far the backdrop behind an open overlay is faded, a fraction <code>0</code>–<code>1</code> (default <code>0.6</code>; <code>0</code> = no dimming)</td></tr>
-          <tr><td><code>ui.sync_docker_context</code></td><td>bool</td><td>a cluster switch in the TUI also makes that context docker's stored current one (<code>docker context use</code>), so your shells follow the TUI. Default <code>false</code>: the switch is the TUI's only, and <code>docker</code> in another terminal keeps going where it went. <code>swarmexec context use</code> always writes it — that command is an explicit choice</td></tr>
-          <tr><td id="check-updates"><code>ui.check_updates</code></td><td>bool</td><td>look for a newer release (default <code>true</code>). The TUI and <code>swarmexec doctor</code> ask <code>https://swarmshell.dev/latest.json</code> at most once a day; the request is a plain GET that sends nothing about you or your cluster, and the answer is cached in <code>update-check.json</code> next to the config file. A newer release shows in the TUI's status line (and in the <kbd>?</kbd> title) and as a line in <code>doctor</code>. Builds that are not a release (<code>dev</code>, <code>review-…</code>) never ask, and offline nothing is shown. <code>false</code>, or <code>SWARMEXEC_NO_UPDATE_CHECK=1</code>, turns it off</td></tr>
-          <tr><td id="check-registry"><code>ui.check_registry</code></td><td>bool</td><td>look up image versions in the registry (default <code>true</code>). For a service on <code>repo:latest@sha256:…</code> or a version tag the TUI asks the image's registry, with your Docker credentials, which version runs and whether a newer one exists; the answer shows as a marker at the end of the service row (<code>↑ 1.3.0</code>, capped at 18 columns) and in full in the service detail block (<code>(1.2.3) ↑ 1.3.0</code>). At most four lookups run at once, the results of the last 256 images are remembered, and a registry that fails keeps the earlier answer. <code>false</code>, or <code>SWARMEXEC_NO_REGISTRY_CHECK=1</code>, turns it off: no registry is contacted and no version is shown</td></tr>
+          <tr><td><code>ui.sync_docker_context</code></td><td>bool</td><td>a cluster switch in the TUI also makes that context docker's stored current one (<code>docker context use</code>), so your shells follow the TUI. Default <code>false</code>: the switch is the TUI's only, and <code>docker</code> in another terminal keeps going where it went. <code>swarmshell context use</code> always writes it — that command is an explicit choice</td></tr>
+          <tr><td id="check-updates"><code>ui.check_updates</code></td><td>bool</td><td>look for a newer release (default <code>true</code>). The TUI and <code>swarmshell doctor</code> ask <code>https://swarmshell.dev/latest.json</code> at most once a day; the request is a plain GET that sends nothing about you or your cluster, and the answer is cached in <code>update-check.json</code> next to the config file. A newer release shows in the TUI's status line (and in the <kbd>?</kbd> title) and as a line in <code>doctor</code>. Builds that are not a release (<code>dev</code>, <code>review-…</code>) never ask, and offline nothing is shown. <code>false</code>, or <code>SWARMSHELL_NO_UPDATE_CHECK=1</code>, turns it off</td></tr>
+          <tr><td id="check-registry"><code>ui.check_registry</code></td><td>bool</td><td>look up image versions in the registry (default <code>true</code>). For a service on <code>repo:latest@sha256:…</code> or a version tag the TUI asks the image's registry, with your Docker credentials, which version runs and whether a newer one exists; the answer shows as a marker at the end of the service row (<code>↑ 1.3.0</code>, capped at 18 columns) and in full in the service detail block (<code>(1.2.3) ↑ 1.3.0</code>). At most four lookups run at once, the results of the last 256 images are remembered, and a registry that fails keeps the earlier answer. <code>false</code>, or <code>SWARMSHELL_NO_REGISTRY_CHECK=1</code>, turns it off: no registry is contacted and no version is shown</td></tr>
           <tr><td><code>contexts.&lt;name&gt;.underlay</code></td><td>list of CIDRs</td><td>optional, per Docker context: the hosts' own network (e.g. <code>[10.0.0.0/16]</code>). The <a href="/docs/tui-tabs#tui-networks">Networks tab</a>, the create-network check and the MCP <code>networks_list</code> then also flag overlay subnets that overlap it. Without it only the nodes' own addresses are checked. A malformed CIDR is a load error naming the key</td></tr>
-          <tr><td><code>contexts.&lt;name&gt;.underlay_mtu</code></td><td>int</td><td>optional, per Docker context: the MTU of that host network (e.g. <code>1450</code> on a Hetzner private network). With it, the create-network check works out what an overlay should be told and warns when the current setting cannot fit: Docker assumes a 1500-byte underlay and subtracts 50 bytes of VXLAN overhead, so on a 1450 link its default produces frames that are silently dropped — which looks like a slow connection, not a broken one. There is deliberately <em>no default</em>: guessing 1500 is the very assumption this key exists to correct. Usually you do <strong>not</strong> need this key — the agents report their nodes' own link MTUs (from a read-only <code>/sys</code> mount) and swarmexec works the underlay out from those. Set it to override what they report, or for a cluster whose agents are older than that</td></tr>
+          <tr><td><code>contexts.&lt;name&gt;.underlay_mtu</code></td><td>int</td><td>optional, per Docker context: the MTU of that host network (e.g. <code>1450</code> on a Hetzner private network). With it, the create-network check works out what an overlay should be told and warns when the current setting cannot fit: Docker assumes a 1500-byte underlay and subtracts 50 bytes of VXLAN overhead, so on a 1450 link its default produces frames that are silently dropped — which looks like a slow connection, not a broken one. There is deliberately <em>no default</em>: guessing 1500 is the very assumption this key exists to correct. Usually you do <strong>not</strong> need this key — the agents report their nodes' own link MTUs (from a read-only <code>/sys</code> mount) and swarmshell works the underlay out from those. Set it to override what they report, or for a cluster whose agents are older than that</td></tr>
           <tr><td id="per-context-credentials"><code>contexts.&lt;name&gt;.{agent_secret, agent_secret_file, ca, cert, key, port, addr_mode, server_name, insecure}</code></td><td>as the global key</td><td>optional, per Docker context: the agent credentials and dial settings of that one cluster, so several clusters can have different secrets or CAs. Each key set here replaces the global key of the same name for this context only; keys you leave out fall back to the global value, so a config without a <code>contexts:</code> block behaves exactly as before. <code>init</code> writes these for the context it deployed to</td></tr>
           <tr><td><code>contexts.&lt;name&gt;.confirm_switch</code></td><td>bool</td><td>optional, per Docker context: switching <em>to</em> this context in the TUI asks for confirmation first — for production clusters, so a stray <kbd>Enter</kbd> in the contexts sidebar is not enough</td></tr>
         </tbody>
@@ -173,7 +173,7 @@
         <code>$DOCKER_HOST</code> / the local socket). <code>config show</code> prints the
         values in effect for the context it resolves — with where each credential or dial
         value came from (<code>contexts.prod.agent_secret</code>, <code>config file</code>,
-        <code>env SWARMEXEC_PORT</code>, <code>flag --port</code>, <code>default</code>) —
+        <code>env SWARMSHELL_PORT</code>, <code>flag --port</code>, <code>default</code>) —
         plus the underlay, <code>confirm_switch</code> and
         <code>ui.sync_docker_context</code>:
       </p>
@@ -193,13 +193,13 @@ contexts:
         <code>contexts.&lt;name&gt;.&lt;key&gt;</code> &rarr; global <code>&lt;key&gt;</code>
         in the file &rarr; built-in default. The environment stays above the context block
         because it always overrode the file: an exported
-        <code>SWARMEXEC_AGENT_SECRET</code> applies to every cluster. A context's
+        <code>SWARMSHELL_AGENT_SECRET</code> applies to every cluster. A context's
         <code>agent_secret</code> or <code>agent_secret_file</code> replaces
         <em>both</em> global spellings, so it is never shadowed by a global
         <code>agent_secret_file</code>. An explicit <code>insecure: false</code> in a
         context overrides a global <code>true</code>. The secret's two spellings are one
         setting at every level: <code>--agent-secret</code> or
-        <code>SWARMEXEC_AGENT_SECRET</code> beats an <code>agent_secret_file</code> from
+        <code>SWARMSHELL_AGENT_SECRET</code> beats an <code>agent_secret_file</code> from
         the file, and the other way round.
       </p>
       <p>
@@ -220,13 +220,13 @@ contexts:
         likely a newer version's, so it is ignored with one
         <code>warning: ... unknown key</code> line on stderr and the file keeps working.
         An environment variable that does not parse
-        (<code>SWARMEXEC_PORT=80a0</code>, <code>SWARMEXEC_INSECURE=maybe</code>,
-        <code>SWARMEXEC_UI_DIM=x</code>) and an unknown
+        (<code>SWARMSHELL_PORT=80a0</code>, <code>SWARMSHELL_INSECURE=maybe</code>,
+        <code>SWARMSHELL_UI_DIM=x</code>) and an unknown
         <code>--client-log-level</code> are errors too (exit 2 for the flag), not a quiet
         fall back to the default.
       </p>
       <p>Inspect the effective, merged configuration (secret masked) with:</p>
-      <div class="prompt"><span class="c">$</span> swarmexec config show          <span class="o"># or: --json</span></div>
+      <div class="prompt"><span class="c">$</span> swarmshell config show          <span class="o"># or: --json</span></div>
 
       <h3 id="addr-mode">addr-mode</h3>
       <p>
@@ -242,20 +242,20 @@ contexts:
       <div class="tablewrap"><table>
         <thead><tr><th>Variable</th><th>Sets</th></tr></thead>
         <tbody>
-          <tr><td><code>SWARMEXEC_CONFIG</code></td><td>config file path</td></tr>
-          <tr><td><code>SWARMEXEC_CA</code> / <code>_CERT</code> / <code>_KEY</code></td><td>mTLS material</td></tr>
-          <tr><td><code>SWARMEXEC_PORT</code></td><td>agent port</td></tr>
-          <tr><td><code>SWARMEXEC_ADDR_MODE</code></td><td><code>hostname</code> / <code>ip</code></td></tr>
-          <tr><td><code>SWARMEXEC_SERVER_NAME</code></td><td>TLS server name</td></tr>
-          <tr><td><code>SWARMEXEC_AGENT_SECRET</code> / <code>_FILE</code></td><td>shared secret / secret file</td></tr>
-          <tr><td><code>SWARMEXEC_INSECURE</code></td><td>skip verification (<code>1/true/yes/on</code>)</td></tr>
-          <tr><td><code>SWARMEXEC_OPERATOR</code></td><td>audit identity</td></tr>
-          <tr><td><code>SWARMEXEC_UI_DIM</code></td><td>overlay backdrop dim (<code>ui.dim</code>)</td></tr>
-          <tr><td><code>SWARMEXEC_NO_UPDATE_CHECK</code></td><td><code>1</code> (any value but <code>0</code>/<code>false</code>/<code>no</code>/<code>off</code>) switches the daily release check off, whatever <a href="#check-updates"><code>ui.check_updates</code></a> says</td></tr>
-          <tr><td><code>SWARMEXEC_NO_REGISTRY_CHECK</code></td><td><code>1</code> (any value but <code>0</code>/<code>false</code>/<code>no</code>/<code>off</code>) switches the TUI's registry version lookups off, whatever <a href="#check-registry"><code>ui.check_registry</code></a> says</td></tr>
-          <tr><td><code>SWARMEXEC_KEYS</code></td><td>path to the TUI keymap file (default <code>keys.yaml</code> next to the config file in use, so <code>--config</code> moves it too)</td></tr>
-          <tr><td><code>SWARMEXEC_SSH_MULTIPLEX</code></td><td><code>0</code>/<code>off</code>/<code>false</code>/<code>no</code> switches ssh connection sharing off (see <a href="/docs/contexts#sshsharing">ssh connection sharing</a>)</td></tr>
-          <tr><td><code>SWARMEXEC_SSH_ASKPASS</code></td><td><code>0</code>/<code>off</code>/<code>false</code>/<code>no</code> stops ssh from asking through swarmexec (see <a href="/docs/contexts#sshprompt">ssh passphrases and questions</a>)</td></tr>
+          <tr><td><code>SWARMSHELL_CONFIG</code></td><td>config file path</td></tr>
+          <tr><td><code>SWARMSHELL_CA</code> / <code>_CERT</code> / <code>_KEY</code></td><td>mTLS material</td></tr>
+          <tr><td><code>SWARMSHELL_PORT</code></td><td>agent port</td></tr>
+          <tr><td><code>SWARMSHELL_ADDR_MODE</code></td><td><code>hostname</code> / <code>ip</code></td></tr>
+          <tr><td><code>SWARMSHELL_SERVER_NAME</code></td><td>TLS server name</td></tr>
+          <tr><td><code>SWARMSHELL_AGENT_SECRET</code> / <code>_FILE</code></td><td>shared secret / secret file</td></tr>
+          <tr><td><code>SWARMSHELL_INSECURE</code></td><td>skip verification (<code>1/true/yes/on</code>)</td></tr>
+          <tr><td><code>SWARMSHELL_OPERATOR</code></td><td>audit identity</td></tr>
+          <tr><td><code>SWARMSHELL_UI_DIM</code></td><td>overlay backdrop dim (<code>ui.dim</code>)</td></tr>
+          <tr><td><code>SWARMSHELL_NO_UPDATE_CHECK</code></td><td><code>1</code> (any value but <code>0</code>/<code>false</code>/<code>no</code>/<code>off</code>) switches the daily release check off, whatever <a href="#check-updates"><code>ui.check_updates</code></a> says</td></tr>
+          <tr><td><code>SWARMSHELL_NO_REGISTRY_CHECK</code></td><td><code>1</code> (any value but <code>0</code>/<code>false</code>/<code>no</code>/<code>off</code>) switches the TUI's registry version lookups off, whatever <a href="#check-registry"><code>ui.check_registry</code></a> says</td></tr>
+          <tr><td><code>SWARMSHELL_KEYS</code></td><td>path to the TUI keymap file (default <code>keys.yaml</code> next to the config file in use, so <code>--config</code> moves it too)</td></tr>
+          <tr><td><code>SWARMSHELL_SSH_MULTIPLEX</code></td><td><code>0</code>/<code>off</code>/<code>false</code>/<code>no</code> switches ssh connection sharing off (see <a href="/docs/contexts#sshsharing">ssh connection sharing</a>)</td></tr>
+          <tr><td><code>SWARMSHELL_SSH_ASKPASS</code></td><td><code>0</code>/<code>off</code>/<code>false</code>/<code>no</code> stops ssh from asking through swarmshell (see <a href="/docs/contexts#sshprompt">ssh passphrases and questions</a>)</td></tr>
           <tr><td><code>DOCKER_CONTEXT</code></td><td>Docker context for the manager API</td></tr>
           <tr><td><code>XDG_CONFIG_HOME</code></td><td>base for the default config path</td></tr>
         </tbody>
@@ -263,8 +263,8 @@ contexts:
 
       <p class="note">
         These configure the <strong>client</strong>, the binary you run. The agent on
-        each node reads its own <code>SWARMEXEC_*</code> variables, and several names
-        overlap — <code>SWARMEXEC_PORT</code> and <code>SWARMEXEC_AGENT_SECRET</code>
+        each node reads its own <code>SWARMSHELL_*</code> variables, and several names
+        overlap — <code>SWARMSHELL_PORT</code> and <code>SWARMSHELL_AGENT_SECRET</code>
         mean one thing in your shell and another in the agent's container. The agent's
         side is listed under
         <a href="/docs/agents#flags">the agent's own flags and environment variables</a>.
@@ -274,24 +274,24 @@ contexts:
       <p>These persistent flags apply to every command. Each command's
         <code>--help</code> lists the everyday ones; the connection flags (TLS, the
         agent secret, node addressing) are printed in full only by
-        <code>swarmexec --help</code> and <code>swarmexec help connection</code>, and
+        <code>swarmshell --help</code> and <code>swarmshell help connection</code>, and
         every other help ends with a pointer there. The <a href="/docs/cli">CLI
         reference</a> lists every command's flags, generated from that help.</p>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td><code>--config</code></td><td>—</td><td>config file path (default <code>~/.config/swarmexec/config.yaml</code>)</td></tr>
+          <tr><td><code>--config</code></td><td>—</td><td>config file path (default <code>~/.config/swarmshell/config.yaml</code>)</td></tr>
           <tr><td><code>--context</code></td><td>—</td><td>docker context for the manager API; supports <code>ssh://</code> (also <code>$DOCKER_CONTEXT</code>)</td></tr>
-          <tr><td><code>--client-log-level</code></td><td><code>info</code></td><td>swarmexec's own log verbosity: <code>debug</code> | <code>info</code> | <code>warn</code> | <code>error</code> | <code>off</code> (<code>off</code> disables logging entirely)</td></tr>
-          <tr><td><code>--client-log-file</code></td><td>—</td><td>swarmexec's own log file (default <code>swarmexec.log</code> next to the config file)</td></tr>
+          <tr><td><code>--client-log-level</code></td><td><code>info</code></td><td>swarmshell's own log verbosity: <code>debug</code> | <code>info</code> | <code>warn</code> | <code>error</code> | <code>off</code> (<code>off</code> disables logging entirely)</td></tr>
+          <tr><td><code>--client-log-file</code></td><td>—</td><td>swarmshell's own log file (default <code>swarmexec.log</code> next to the config file)</td></tr>
           <tr><td><code>--info</code></td><td>—</td><td>show version, license, and contact info</td></tr>
           <tr><td><code>--version</code></td><td>—</td><td>print the client and protocol version</td></tr>
         </tbody>
       </table></div>
       <h3 id="connection">Connection flags</h3>
       <p>How the client reaches the agents. They override the matching config file
-        keys and <code>SWARMEXEC_*</code> variables above, so most setups set them
-        once in the config file. <code>swarmexec help connection</code> prints this
+        keys and <code>SWARMSHELL_*</code> variables above, so most setups set them
+        once in the config file. <code>swarmshell help connection</code> prints this
         list.</p>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
@@ -309,21 +309,21 @@ contexts:
         </tbody>
       </table></div>
       <div class="note">
-        <strong>Logging.</strong> swarmexec logs in structured form (Go
+        <strong>Logging.</strong> swarmshell logs in structured form (Go
         <code>slog</code>, text format) to the log file <em>and</em> an in-memory ring
         buffer. In the TUI, logs are never written to the terminal (that would corrupt
         the screen) — the ring buffer feeds a live in-app viewer instead
         (see <a href="/docs/tui#tui">The TUI</a>). <code>--client-log-level off</code> disables logging
         altogether; a log-file that can't be opened is non-fatal (it falls back to the
-        ring buffer only). These two flags are about swarmexec's <em>own</em> log, not the
-        container logs <code>swarmexec logs</code> streams — that output is filtered with
+        ring buffer only). These two flags are about swarmshell's <em>own</em> log, not the
+        container logs <code>swarmshell logs</code> streams — that output is filtered with
         <code>logs --min-level</code>. They were called <code>--log-level</code> and
         <code>--log-file</code> before; the old names still work.
       </div>
 
       <h2 id="config-show"><code>config show</code> — inspect config</h2>
       <p>Prints the effective, merged client configuration with the secret masked.</p>
-      <div class="cmd">swarmexec config show  [--json]</div>
+      <div class="cmd">swarmshell config show  [--json]</div>
 
       <h2 id="exit">Exit codes</h2>
       <div class="tablewrap"><table>
@@ -420,7 +420,7 @@ contexts:
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

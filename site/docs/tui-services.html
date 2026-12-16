@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec TUI — the Stacks/Services tab</title>
-  <meta name="description" content="The Stacks/Services tab of the swarmexec TUI: its keys, the container action menu, and where the tree, the risks overlay, inspect and editing are documented.">
+  <title>swarmshell TUI — the Stacks/Services tab</title>
+  <meta name="description" content="The Stacks/Services tab of the swarmshell TUI: its keys, the container action menu, and where the tree, the risks overlay, inspect and editing are documented.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/tui-services">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec TUI — the Stacks/Services tab">
-  <meta property="og:description" content="The Stacks/Services tab of the swarmexec TUI: its keys, the container action menu, and where the tree, the risks overlay, inspect and editing are documented.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell TUI — the Stacks/Services tab">
+  <meta property="og:description" content="The Stacks/Services tab of the swarmshell TUI: its keys, the container action menu, and where the tree, the risks overlay, inspect and editing are documented.">
   <meta property="og:url" content="https://swarmshell.dev/docs/tui-services">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec TUI — the Stacks/Services tab">
-  <meta name="twitter:description" content="The Stacks/Services tab of the swarmexec TUI: its keys, the container action menu, and where the tree, the risks overlay, inspect and editing are documented.">
+  <meta name="twitter:title" content="swarmshell TUI — the Stacks/Services tab">
+  <meta name="twitter:description" content="The Stacks/Services tab of the swarmshell TUI: its keys, the container action menu, and where the tree, the risks overlay, inspect and editing are documented.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -30,8 +30,8 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec TUI — the Stacks/Services tab",
-        "description": "The Stacks/Services tab of the swarmexec TUI: its keys, the container action menu, and where the tree, the risks overlay, inspect and editing are documented.",
+        "headline": "swarmshell TUI — the Stacks/Services tab",
+        "description": "The Stacks/Services tab of the swarmshell TUI: its keys, the container action menu, and where the tree, the risks overlay, inspect and editing are documented.",
         "url": "https://swarmshell.dev/docs/tui-services",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -95,12 +95,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -113,7 +113,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › TUI: the Stacks/Services tab</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › TUI: the Stacks/Services tab</p>
       <h1>TUI: the Stacks/Services tab<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">Services and their containers, and everything you can do to them.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
@@ -153,7 +153,7 @@
           <tr><td><kbd>h</kbd> <kbd>l</kbd></td><td>fold / unfold, walking all three levels. <kbd>h</kbd> folds the row under the cursor — a stack folds the whole group, an expanded service folds its containers — and where there is nothing left to fold it steps <em>out</em> to the parent instead, so repeated presses walk up container&nbsp;→ service&nbsp;→ stack. <kbd>l</kbd> expands the row under the cursor, or descends to its first child when it is already open</td></tr>
           <tr><td><kbd>Enter</kbd></td><td>on a container: open the action menu; on a service or a stack: expand / collapse it</td></tr>
           <tr><td><kbd>s</kbd></td><td>toggle stack grouping — grouped tree ⟷ flat service list (see <a href="/docs/tui-services-tree#tui-stacks">grouped by stack</a>)</td></tr>
-          <tr><td><kbd>L</kbd></td><td>logs (capital <kbd>L</kbd>) — on a container its own logs, on a service the aggregated logs of all its tasks; on a <strong>stack</strong> row every container of every service in the stack, each line tagged <code>[svc.slot]</code> (or <code>[svc@node]</code> for a global service), starting from the last 50 lines each — like <code>swarmexec logs --stack</code>. Up to 64 containers; the <em>(no stack)</em> row is a grouping, not a stack, and opens nothing</td></tr>
+          <tr><td><kbd>L</kbd></td><td>logs (capital <kbd>L</kbd>) — on a container its own logs, on a service the aggregated logs of all its tasks; on a <strong>stack</strong> row every container of every service in the stack, each line tagged <code>[svc.slot]</code> (or <code>[svc@node]</code> for a global service), starting from the last 50 lines each — like <code>swarmshell logs --stack</code>. Up to 64 containers; the <em>(no stack)</em> row is a grouping, not a stack, and opens nothing</td></tr>
           <tr><td><kbd>D</kbd></td><td>lay a long image reference across <strong>both lines</strong> of the detail block (under the tree, two lines hold an ordinary digest reference; in the box beside the tree on a wide terminal the lines are about 34 columns each, so a digest-pinned reference of around 120 still shows a marked cut in the middle there) instead of shortening it (capital <kbd>D</kbd>, i.e. Shift+d) — registry, namespace and the <strong>full digest</strong>, which is what a shortened line has to drop; the ports yield while it is on. Press it again to go back. It applies to every context in the session and resets when you leave the UI; remappable as <code>image_full</code>. Not lowercase <kbd>d</kbd>, which used to be the delete key. See <a href="/docs/tui-services-tree#tui-image">the detail block</a></td></tr>
           <tr><td><kbd>!</kbd></td><td>open the security-risks overlay for the whole service list (see <a href="/docs/tui-services-security#tui-security-risks">security risks</a>)</td></tr>
           <tr><td><kbd>E</kbd></td><td>stack file — a three-entry menu for the stack under the cursor: <em>export to a file</em>, <em>compare with a file</em> and <em>deploy a file</em> (checks it for antipatterns, then applies it); see <a href="/docs/stack">stack export &amp; diff</a> and <a href="/docs/security-scan">security scan</a>; the footer lists it as <em>E stack file</em>. Remappable as <code>stack_file</code></td></tr>
@@ -182,7 +182,7 @@
           container's environment; the summary does not.</li>
         <li><strong>copy file out of container&hellip;</strong> and
           <strong>copy file into container&hellip;</strong> &mdash; the two halves of
-          <a href="/docs/exec#cp"><code>swarmexec cp</code></a> on the container the
+          <a href="/docs/exec#cp"><code>swarmshell cp</code></a> on the container the
           cursor is on. Each asks two paths: what to copy, and where it goes. Nothing is
           needed inside the container, not even <code>tar</code> &mdash; the copy goes
           through the Engine's archive endpoint on the node, so it works with distroless
@@ -210,7 +210,7 @@
       <p>
         Inspect and kill need an agent from the release that introduced them; an older
         agent answers with <em>agent is older than this client</em> &mdash; update it from
-        the Nodes tab or with <code>swarmexec init --force</code>. A
+        the Nodes tab or with <code>swarmshell init --force</code>. A
         <a href="/docs/authentication#policy">policy</a> can refuse them separately
         (actions <code>inspect</code> and <code>kill</code>). In the search bar, <kbd>Enter</kbd> keeps the filter
         and returns to the list; <kbd>Esc</kbd> clears the filter and closes the bar.
@@ -301,7 +301,7 @@
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

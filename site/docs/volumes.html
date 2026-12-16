@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec volume ls, volume rm, node prune and prune-schedule — disk across a Docker Swarm</title>
+  <title>swarmshell volume ls, volume rm, node prune and prune-schedule — disk across a Docker Swarm</title>
   <meta name="description" content="List volumes on every Docker Swarm node with the services that use them, remove one where it lives, and set the cluster-wide prune schedule the agents run.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/volumes">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec volume ls, volume rm, node prune and prune-schedule — disk across a Docker Swarm">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell volume ls, volume rm, node prune and prune-schedule — disk across a Docker Swarm">
   <meta property="og:description" content="List volumes on every Docker Swarm node with the services that use them, remove one where it lives, and set the cluster-wide prune schedule the agents run.">
   <meta property="og:url" content="https://swarmshell.dev/docs/volumes">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec volume ls, volume rm, node prune and prune-schedule — disk across a Docker Swarm">
+  <meta name="twitter:title" content="swarmshell volume ls, volume rm, node prune and prune-schedule — disk across a Docker Swarm">
   <meta name="twitter:description" content="List volumes on every Docker Swarm node with the services that use them, remove one where it lives, and set the cluster-wide prune schedule the agents run.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
@@ -30,7 +30,7 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec volume ls, volume rm, node prune and prune-schedule — disk across a Docker Swarm",
+        "headline": "swarmshell volume ls, volume rm, node prune and prune-schedule — disk across a Docker Swarm",
         "description": "List volumes on every Docker Swarm node with the services that use them, remove one where it lives, and set the cluster-wide prune schedule the agents run.",
         "url": "https://swarmshell.dev/docs/volumes",
         "inLanguage": "en",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,7 +102,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › Volumes &amp; prune schedule</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › Volumes &amp; prune schedule</p>
       <h1>Volumes &amp; prune schedule<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">Node-local volumes, seen and cleaned up cluster-wide.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
@@ -125,7 +125,7 @@
         (plus <code>SIZE</code> with <code>--size</code>). <code>AGE</code> is compact:
         <code>3d4h</code> up to 30 days, then <code>3mo</code> / <code>4y</code>.
       </p>
-      <div class="cmd">swarmexec volume ls [name-filter]</div>
+      <div class="cmd">swarmshell volume ls [name-filter]</div>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
@@ -142,7 +142,7 @@
         Remove a volume on every node that holds it (<code>--all</code>) or on specific
         nodes (<code>--node</code>, repeatable). One of the two is required.
       </p>
-      <div class="cmd">swarmexec volume rm <span class="k">&lt;name&gt;</span>  (--all | --node N …)</div>
+      <div class="cmd">swarmshell volume rm <span class="k">&lt;name&gt;</span>  (--all | --node N …)</div>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
@@ -163,11 +163,11 @@
         labels; <code>--json</code> gives every field, the labels themselves included.
         A node is named by hostname, id or a unique id prefix.
       </p>
-      <div class="cmd">swarmexec node ls
-swarmexec node prune worker-1
-swarmexec node prune worker-1 --categories containers,images --yes
-swarmexec node update worker-1 --availability drain --yes
-swarmexec node update worker-1 --label-add zone=b --label-rm old</div>
+      <div class="cmd">swarmshell node ls
+swarmshell node prune worker-1
+swarmshell node prune worker-1 --categories containers,images --yes
+swarmshell node update worker-1 --availability drain --yes
+swarmshell node update worker-1 --label-add zone=b --label-rm old</div>
       <p>
         <strong><code>node prune</code></strong> is the TUI's <a href="/docs/tui-nodes#nodeprune">node
         prune</a>: it shows what each category would free, as the agent last measured it,
@@ -204,8 +204,8 @@ swarmexec node update worker-1 --label-add zone=b --label-rm old</div>
         the agents <strong>restart one by one</strong>; the command asks first. It was the
         top-level <code>prune-schedule</code>, which still works.
       </p>
-      <div class="cmd">swarmexec node prune-schedule show
-swarmexec node prune-schedule set --days mon-fri --start 03:00 --times 2 --tz Europe/Berlin</div>
+      <div class="cmd">swarmshell node prune-schedule show
+swarmshell node prune-schedule set --days mon-fri --start 03:00 --times 2 --tz Europe/Berlin</div>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag (set)</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
@@ -300,7 +300,7 @@ swarmexec node prune-schedule set --days mon-fri --start 03:00 --times 2 --tz Eu
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

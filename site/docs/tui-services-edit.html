@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec TUI — edit a Swarm service: version, scale, env, placement</title>
-  <meta name="description" content="Edit a Docker Swarm service from the swarmexec TUI: image version and rollback, scale, force-update, remove, and the staged editors for ports, env and more.">
+  <title>swarmshell TUI — edit a Swarm service: version, scale, env, placement</title>
+  <meta name="description" content="Edit a Docker Swarm service from the swarmshell TUI: image version and rollback, scale, force-update, remove, and the staged editors for ports, env and more.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/tui-services-edit">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec TUI — edit a Swarm service: version, scale, env, placement">
-  <meta property="og:description" content="Edit a Docker Swarm service from the swarmexec TUI: image version and rollback, scale, force-update, remove, and the staged editors for ports, env and more.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell TUI — edit a Swarm service: version, scale, env, placement">
+  <meta property="og:description" content="Edit a Docker Swarm service from the swarmshell TUI: image version and rollback, scale, force-update, remove, and the staged editors for ports, env and more.">
   <meta property="og:url" content="https://swarmshell.dev/docs/tui-services-edit">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec TUI — edit a Swarm service: version, scale, env, placement">
-  <meta name="twitter:description" content="Edit a Docker Swarm service from the swarmexec TUI: image version and rollback, scale, force-update, remove, and the staged editors for ports, env and more.">
+  <meta name="twitter:title" content="swarmshell TUI — edit a Swarm service: version, scale, env, placement">
+  <meta name="twitter:description" content="Edit a Docker Swarm service from the swarmshell TUI: image version and rollback, scale, force-update, remove, and the staged editors for ports, env and more.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -30,8 +30,8 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec TUI — edit a Swarm service: version, scale, env, placement",
-        "description": "Edit a Docker Swarm service from the swarmexec TUI: image version and rollback, scale, force-update, remove, and the staged editors for ports, env and more.",
+        "headline": "swarmshell TUI — edit a Swarm service: version, scale, env, placement",
+        "description": "Edit a Docker Swarm service from the swarmshell TUI: image version and rollback, scale, force-update, remove, and the staged editors for ports, env and more.",
         "url": "https://swarmshell.dev/docs/tui-services-edit",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,7 +102,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › TUI: edit a service &amp; the env editor</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › TUI: edit a service &amp; the env editor</p>
       <h1>TUI: edit a service &amp; the env editor<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">Every service change behind <kbd>a</kbd>, each one rolling update.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
@@ -166,7 +166,7 @@
       <h2 id="tui-set-version">Setting a version with <kbd>u</kbd> — not only when an update exists</h2>
       <p>
         <kbd>u</kbd> is <strong>not gated on an upgrade being offered</strong>. It is available on
-        <em>any</em> service inspect whose image tags swarmexec could read from the registry —
+        <em>any</em> service inspect whose image tags swarmshell could read from the registry —
         version-pinned <em>and</em> <code>:latest</code> services alike — and from <em>any</em> row
         of the overlay, so you never have to hunt for the hint. Setting the <strong>same</strong> version again,
         <strong>pinning</strong> what is currently running, or going back to an
@@ -213,14 +213,14 @@
           <tr><td><kbd>R</kbd></td><td>roll back to the previous version (capital <kbd>R</kbd>, i.e. Shift+r, to distinguish it from <kbd>r</kbd> edit resources) — the counterpart of the <kbd>d</kbd> diff above: it undoes the last rolling update. The confirm dialog shows <strong>that same diff reversed</strong> under “This will undo:”, because that is what the rollback will actually change — a line the update <em>added</em> is listed as <span class="tc-red">- removed</span>, and one it <em>removed</em> comes back as <span class="tc-green">+ added</span>. The preview is capped at <strong>12</strong> entries, followed by an “… and N more” note pointing back at <kbd>d</kbd> for the full diff (if only metadata changed it says there are no field-level differences). Confirming does a <strong>server-side</strong> rollback — one manager-API <code>ServiceUpdate</code> with <code>ServiceUpdateOptions{Rollback: "previous"}</code>, <em>not</em> a client-side re-apply of <code>PreviousSpec</code> — so the <strong>manager</strong> drives it and honours the service's own <strong>rollback configuration</strong> (parallelism, delay, failure action), and reports progress as the update state <code>rollback_started</code>: exactly the <span class="tc-amber">↺&nbsp;rolling&nbsp;back</span> badge of the <a href="/docs/tui-services-tree#tui-rows">service tree</a>, on the tree row and in this overlay. A service that has <strong>never been updated</strong> has no previous spec — you get an explanatory notice, not an error. Reached through the <kbd>a</kbd> actions menu only (<kbd>a</kbd> <kbd>R</kbd>). Like every action letter here it is fixed, not a remappable keymap action</td></tr>
           <tr><td><kbd>s</kbd></td><td>scale — prompts for a new replica count and applies it (replicated services only; a global service reports it can't be scaled)</td></tr>
           <tr><td><kbd>f</kbd></td><td>force-update — redeploys the service without changing its spec (the equivalent of <code>docker service update --force</code>: bumps <code>TaskTemplate.ForceUpdate</code>), after a confirm. Every task is restarted / rescheduled, which is how you unstick a service sitting in an <strong>incomplete state</strong> (e.g. <code>1/2</code> replicas). One <code>ServiceUpdate</code> (rolling update)</td></tr>
-          <tr><td><kbd>X</kbd></td><td>remove the service (capital <kbd>X</kbd>) — <strong>permanently deletes</strong> it and stops all its tasks, behind a confirm; cannot be undone. One manager-API <code>ServiceRemove</code>; on success the inspect overlay closes and the service tree refreshes. If the service was the <strong>sole user of one or more secrets</strong>, swarmexec then asks whether to <strong>delete those now-orphaned secrets</strong> too (secrets still referenced by another service are left alone)</td></tr>
+          <tr><td><kbd>X</kbd></td><td>remove the service (capital <kbd>X</kbd>) — <strong>permanently deletes</strong> it and stops all its tasks, behind a confirm; cannot be undone. One manager-API <code>ServiceRemove</code>; on success the inspect overlay closes and the service tree refreshes. If the service was the <strong>sole user of one or more secrets</strong>, swarmshell then asks whether to <strong>delete those now-orphaned secrets</strong> too (secrets still referenced by another service are left alone)</td></tr>
           <tr><td><kbd>D</kbd></td><td>diagnose placement (capital <kbd>D</kbd>) — answers <em>why a service isn't running everywhere you expect</em> in one view, instead of chasing it through several <code>docker</code> commands. For a <strong>global</strong> service it lists every node with ✓ running or ✗ and the reason it is excluded (<strong>availability</strong> drain/pause, a <strong>down</strong> state, an unmet placement <strong>constraint</strong>, or a <strong>platform</strong> mismatch) — which is why a 3-node cluster can legitimately show <code>2/2</code> (the third node is not eligible). For a <strong>replicated</strong> service it lists each task that is <em>not</em> running with the scheduler's own message (constraints, insufficient resources, image-pull errors, …). Constraints that can't be checked client-side (<code>engine.labels.*</code>) are noted, not guessed. Read-only overlay</td></tr>
           <tr><td><kbd>p</kbd></td><td>edit published ports — opens a staged list editor of the service's ports, each in the form <code>PUBLISHED:TARGET[/proto]</code> (proto <code>tcp</code>|<code>udp</code>|<code>sctp</code>, default <code>tcp</code>), e.g. <code>8080:80/tcp</code>; host-mode ports are shown with a <code>host</code> suffix (<code>8080:80/tcp host</code>), no suffix means ingress. Ports you leave alone are kept exactly as they are. The add/edit input is a wide field that wraps a long entry onto further rows instead of scrolling it out of sight; <kbd>Enter</kbd> saves</td></tr>
           <tr><td><kbd>l</kbd></td><td>edit labels — the same staged list editor over <code>key=value</code> entries. Adding (<kbd>a</kbd>) or editing (<kbd>e</kbd>) opens a small form with two wrapping fields, <strong>key</strong> and <strong>value</strong>, so a long key or a long value such as a Traefik rule stays readable as a whole; <kbd>Enter</kbd> moves to the next field</td></tr>
           <tr><td><kbd>e</kbd></td><td>edit environment variables — opens the service's whole environment as <strong>text</strong> in a small <strong>vim-style editor</strong>, one <code>KEY=VALUE</code> per line (e.g. <code>LOG_LEVEL=debug</code>); the key is required, the value may be empty and may itself contain <code>=</code>. A value with newlines, such as <code>GITLAB_OMNIBUS_CONFIG</code>, is written as a heredoc: <code>KEY&lt;&lt;EOF</code>, the value's lines, then a line <code>EOF</code>. Lines starting with <code>#</code> are comments, so commenting a line out removes that variable. <kbd>:w</kbd> checks every line first — an error names the line and puts the cursor on it — then shows which keys are added, changed and removed and applies them in one <code>ServiceUpdate</code> (rolling update). <kbd>:list</kbd> switches to the staged list editor with your edits carried over. See <a href="#env-editor">the env editor</a> below for the keys</td></tr>
           <tr><td><kbd>n</kbd></td><td>edit networks — a staged list editor over the service's network attachments; attachments you keep retain their aliases and options; since an entry is just a name it's <strong>add/remove only</strong> (no <kbd>e</kbd> edit). The add input <strong>autocompletes network names</strong> (suggesting networks the service isn't already attached to, or type one yourself). Applying replaces the attachments in one <code>ServiceUpdate</code>. <strong>DNS aliases</strong> are edited from here too: select a network in this editor and press <kbd>A</kbd> to open a staged list of the service's DNS aliases <em>on that network</em> (<kbd>a</kbd> add / <kbd>e</kbd> edit / <kbd>d</kbd> delete / <kbd>y</kbd> copy / <kbd>u</kbd> undo / <kbd>Ctrl-S</kbd> or <kbd>w</kbd> apply / <kbd>Esc</kbd> cancel); applying replaces that network's aliases in one <code>ServiceUpdate</code>. Works even when the service has no aliases yet. (You must apply a newly-added network first before you can set its aliases.)</td></tr>
           <tr><td><kbd>S</kbd></td><td>edit secrets (capital <kbd>S</kbd>, i.e. Shift+s, to distinguish it from <kbd>s</kbd> scale) — the same staged list editor as networks over the secrets the service references; references you keep retain their file name, owner and mode (only newly added secrets get the default <code>/run/secrets/&lt;name&gt;</code>, uid 0, mode 0444); an entry is just a name, so it's <strong>add/remove only</strong> (no <kbd>e</kbd> edit). The add input <strong>autocompletes secret names</strong> (suggesting secrets the service doesn't already use, or type one yourself). Applying replaces the service's secret references in one <code>ServiceUpdate</code> (rolling update); each secret is mounted at <code>/run/secrets/&lt;name&gt;</code>. Works even when the service currently has no secrets</td></tr>
-          <tr><td><kbd>v</kbd></td><td>edit mounts — a staged list editor over the service's volumes and bind mounts. tmpfs, npipe and cluster mounts are listed too, and mounts you leave alone keep their driver options, labels and tmpfs settings. Adding (<kbd>a</kbd>) or editing (<kbd>e</kbd>) opens a small <strong>form</strong> instead of a single text field: a <strong>bind mount</strong> checkbox, a <strong>source</strong> (when the box is unchecked it's a <em>volume</em> name with <strong>autocomplete</strong> of existing cluster volumes; when checked it's a <em>host path</em>), a <strong>container path</strong>, and a <strong>read-only</strong> checkbox. The host path and the container path are wide fields that wrap a long path onto further rows, so the whole path stays visible; <kbd>Enter</kbd> moves to the next field. (Under the hood each entry is still <code>volume:NAME:TARGET[:ro]</code> / <code>bind:/host/path:TARGET[:ro]</code>.) Bind sources and all targets must be absolute paths. Applying replaces the mounts in one <code>ServiceUpdate</code> (rolling update). <strong>Bind-mount guard (soft):</strong> if the staged list contains any bind mounts, applying first shows a warning listing the nodes the service could be scheduled on (computed from placement constraints plus node role/labels/availability) and reminds you that each bind source must <strong>already exist</strong> on all of them — swarmexec cannot verify host paths (the agent has no host filesystem access), so bind paths are not autocompleted or existence-checked; it is advisory only</td></tr>
+          <tr><td><kbd>v</kbd></td><td>edit mounts — a staged list editor over the service's volumes and bind mounts. tmpfs, npipe and cluster mounts are listed too, and mounts you leave alone keep their driver options, labels and tmpfs settings. Adding (<kbd>a</kbd>) or editing (<kbd>e</kbd>) opens a small <strong>form</strong> instead of a single text field: a <strong>bind mount</strong> checkbox, a <strong>source</strong> (when the box is unchecked it's a <em>volume</em> name with <strong>autocomplete</strong> of existing cluster volumes; when checked it's a <em>host path</em>), a <strong>container path</strong>, and a <strong>read-only</strong> checkbox. The host path and the container path are wide fields that wrap a long path onto further rows, so the whole path stays visible; <kbd>Enter</kbd> moves to the next field. (Under the hood each entry is still <code>volume:NAME:TARGET[:ro]</code> / <code>bind:/host/path:TARGET[:ro]</code>.) Bind sources and all targets must be absolute paths. Applying replaces the mounts in one <code>ServiceUpdate</code> (rolling update). <strong>Bind-mount guard (soft):</strong> if the staged list contains any bind mounts, applying first shows a warning listing the nodes the service could be scheduled on (computed from placement constraints plus node role/labels/availability) and reminds you that each bind source must <strong>already exist</strong> on all of them — swarmshell cannot verify host paths (the agent has no host filesystem access), so bind paths are not autocompleted or existence-checked; it is advisory only</td></tr>
           <tr><td><kbd>r</kbd></td><td>edit resource limits — a small form to set, change or clear the service's <strong>CPU</strong> and <strong>memory</strong> limits (and, optionally, reservations). CPU is given in cores (e.g. <code>0.5</code>, <code>2</code>); memory as a human size (e.g. <code>512m</code>, <code>2g</code>, <code>1.5GiB</code>). Leaving a field <strong>empty clears</strong> that limit (Swarm then treats it as unlimited). A reservation may not exceed its limit. Applying does one <code>ServiceUpdate</code> (rolling update); existing Pids limits and device/generic reservations are preserved</td></tr>
           <tr><td><kbd>P</kbd></td><td>edit placement (capital <kbd>P</kbd>, i.e. Shift+p, to distinguish it from <kbd>p</kbd> ports) — opens a small menu with two staged editors: <strong>Constraints</strong> and <strong>Spread preferences</strong>.
             <ul>
@@ -384,7 +384,7 @@ EOF</span></pre>
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

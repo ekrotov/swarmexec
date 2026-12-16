@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec CLI, TUI and MCP — which interface does what</title>
-  <meta name="description" content="One table of every swarmexec capability with its CLI command, TUI key and MCP tool, and the reason for each one the TUI alone offers.">
+  <title>swarmshell CLI, TUI and MCP — which interface does what</title>
+  <meta name="description" content="One table of every swarmshell capability with its CLI command, TUI key and MCP tool, and the reason for each one the TUI alone offers.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/parity">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec CLI, TUI and MCP — which interface does what">
-  <meta property="og:description" content="One table of every swarmexec capability with its CLI command, TUI key and MCP tool, and the reason for each one the TUI alone offers.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell CLI, TUI and MCP — which interface does what">
+  <meta property="og:description" content="One table of every swarmshell capability with its CLI command, TUI key and MCP tool, and the reason for each one the TUI alone offers.">
   <meta property="og:url" content="https://swarmshell.dev/docs/parity">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec CLI, TUI and MCP — which interface does what">
-  <meta name="twitter:description" content="One table of every swarmexec capability with its CLI command, TUI key and MCP tool, and the reason for each one the TUI alone offers.">
+  <meta name="twitter:title" content="swarmshell CLI, TUI and MCP — which interface does what">
+  <meta name="twitter:description" content="One table of every swarmshell capability with its CLI command, TUI key and MCP tool, and the reason for each one the TUI alone offers.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -30,8 +30,8 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec CLI, TUI and MCP — which interface does what",
-        "description": "One table of every swarmexec capability with its CLI command, TUI key and MCP tool, and the reason for each one the TUI alone offers.",
+        "headline": "swarmshell CLI, TUI and MCP — which interface does what",
+        "description": "One table of every swarmshell capability with its CLI command, TUI key and MCP tool, and the reason for each one the TUI alone offers.",
         "url": "https://swarmshell.dev/docs/parity",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,16 +102,16 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › CLI · TUI · MCP</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › CLI · TUI · MCP</p>
       <h1>CLI · TUI · MCP<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">Which interface does what — and why some things live in the TUI alone.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
 
       <p class="lead">
-        swarmexec has three faces: the <strong>CLI</strong> for scripts and one-off
-        commands, the <strong>TUI</strong> (<code>swarmexec ui</code>) for looking around
+        swarmshell has three faces: the <strong>CLI</strong> for scripts and one-off
+        commands, the <strong>TUI</strong> (<code>swarmshell ui</code>) for looking around
         and changing things interactively, and the <strong>MCP server</strong>
-        (<code>swarmexec mcp</code>) that lets an AI assistant read the services you opt
+        (<code>swarmshell mcp</code>) that lets an AI assistant read the services you opt
         in. This table puts them side by side.
       </p>
       <p>
@@ -120,7 +120,7 @@
         on purpose, with one exception (<code>exec_run</code>, off unless a service's
         labels allow it), so a write action is never a gap in the MCP column.
         The <a href="/docs/cli">CLI reference</a> lists every command and flag.
-        This table is swarmexec against itself; for the line between swarmexec and the
+        This table is swarmshell against itself; for the line between swarmshell and the
         Docker CLI, see <a href="/docs/next-to-docker">Next to docker</a>.
       </p>
       <p class="more">
@@ -195,7 +195,7 @@
         purpose: each is an interactive, staged edit of one live service. In a script
         the declarative way is the stack file — <code>stack diff</code>, then
         <code>stack deploy</code> — and every one of them is also a
-        <code>docker service update</code> flag against the manager, which swarmexec
+        <code>docker service update</code> flag against the manager, which swarmshell
         does not need to repeat.
       </p>
       <div class="tablewrap"><table class="parity">
@@ -332,7 +332,7 @@
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

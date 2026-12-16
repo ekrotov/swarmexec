@@ -4,25 +4,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec CLI reference — every command and flag</title>
-  <meta name="description" content="Every swarmexec command, subcommand and flag on one page, generated from the client's own help text: usage, aliases, defaults and the global flags.">
+  <title>swarmshell CLI reference — every command and flag</title>
+  <meta name="description" content="Every swarmshell command, subcommand and flag on one page, generated from the client's own help text: usage, aliases, defaults and the global flags.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/cli">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec CLI reference — every command and flag">
-  <meta property="og:description" content="Every swarmexec command, subcommand and flag on one page, generated from the client's own help text: usage, aliases, defaults and the global flags.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell CLI reference — every command and flag">
+  <meta property="og:description" content="Every swarmshell command, subcommand and flag on one page, generated from the client's own help text: usage, aliases, defaults and the global flags.">
   <meta property="og:url" content="https://swarmshell.dev/docs/cli">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec CLI reference — every command and flag">
-  <meta name="twitter:description" content="Every swarmexec command, subcommand and flag on one page, generated from the client's own help text: usage, aliases, defaults and the global flags.">
+  <meta name="twitter:title" content="swarmshell CLI reference — every command and flag">
+  <meta name="twitter:description" content="Every swarmshell command, subcommand and flag on one page, generated from the client's own help text: usage, aliases, defaults and the global flags.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -31,8 +31,8 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec CLI reference — every command and flag",
-        "description": "Every swarmexec command, subcommand and flag on one page, generated from the client's own help text: usage, aliases, defaults and the global flags.",
+        "headline": "swarmshell CLI reference — every command and flag",
+        "description": "Every swarmshell command, subcommand and flag on one page, generated from the client's own help text: usage, aliases, defaults and the global flags.",
         "url": "https://swarmshell.dev/docs/cli",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -43,7 +43,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -53,7 +53,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,14 +102,14 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › CLI reference</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › CLI reference</p>
       <h1>CLI reference<span class="cursor">_</span></h1>
       <p class="tagline">Every command and flag, from the binary's own help.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
 
       <p class="lead">
-        This page is generated from the command tree of the <code>swarmexec</code>
-        client, so it says what <code>swarmexec &lt;command&gt; --help</code> says.
+        This page is generated from the command tree of the <code>swarmshell</code>
+        client, so it says what <code>swarmshell &lt;command&gt; --help</code> says.
         The topic pages explain the commands with context and examples; the
         <a href="/docs/parity">parity matrix</a> shows which of them the TUI and the
         MCP server offer too.
@@ -971,7 +971,7 @@ swarmshell volume [command]</div>
       <p>
         Every command takes these too; they reach the agents on the nodes. Most setups
         set them once in the <a href="/docs/configuration">config file</a> and never on
-        the command line. <code>swarmexec help connection</code> prints them.
+        the command line. <code>swarmshell help connection</code> prints them.
       </p>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
@@ -1080,7 +1080,7 @@ swarmshell volume [command]</div>
       <footer>
         <span>Current release: <strong>__VERSION__</strong></span> ·
         <a href="/docker-swarm-exec-alternatives">compare</a> ·
-        pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+        pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
         <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
         (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
         · <a href="/">home</a><br>

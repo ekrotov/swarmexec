@@ -12,7 +12,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Datenschutz — swarmexec</title>
+  <title>Datenschutz — swarmshell</title>
   <meta name="description" content="Datenschutzerklärung für swarmshell.dev.">
   <meta name="robots" content="noindex">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -31,12 +31,12 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs">Docs</a>
@@ -92,11 +92,11 @@
         lange gespeichert, wie es für diese Zwecke erforderlich ist.
       </p>
       <p>
-        Der swarmexec-Client ruft höchstens einmal täglich die Datei
+        Der swarmshell-Client ruft höchstens einmal täglich die Datei
         <code>/latest.json</code> dieser Website ab, um zu prüfen, ob eine neuere
         Version verfügbar ist, sofern diese Prüfung nicht abgeschaltet ist
         (<code>ui.check_updates: false</code> oder Umgebungsvariable
-        <code>SWARMEXEC_NO_UPDATE_CHECK=1</code>). Dieser Abruf erreicht den
+        <code>SWARMSHELL_NO_UPDATE_CHECK=1</code>). Dieser Abruf erreicht den
         Webserver wie ein gewöhnlicher Seitenaufruf; die oben genannten
         Zugriffsdaten werden dabei im selben Umfang und mit derselben
         Speicherdauer verarbeitet. Der Abruf enthält keine Angaben über Sie, Ihr

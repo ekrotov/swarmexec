@@ -1,4 +1,4 @@
-/* swarmexec — site-next: the stage and the three toys.
+/* swarmshell — site-next: the stage and the three toys.
    Every scene re-enacts a documented mechanism, and every string printed is the
    client's own (see NOTES.md for the source of each). No library: requestAnimationFrame
    for packets, CSS for everything else. Without JS the page shows the health scene's
@@ -356,7 +356,7 @@
 
       var b3 = el('div', 'con-block'); var h3 = el('p', 'con-h'); b3.appendChild(h3);
       con.appendChild(b3);
-      await r.type(h3, 'swarmexec ui · the tree row', 90);
+      await r.type(h3, 'swarmshell ui · the tree row', 90);
       b3.appendChild(H.row); b3.appendChild(H.why);
       ['node-2', 'node-3', 'node-4'].forEach(function (n) { off(n); card(n, false); });
       WEB.forEach(function (w) { var p = pod(w[0]); p.classList.remove('is-on'); p.disabled = false; });
@@ -368,7 +368,7 @@
 
     scenes.exec = async function (r) {
       setCap(['The client asks the manager which node runs the task, then dials that node’s agent directly on :9443. No SSH to node-3, no helper container per command, and the remote exit code comes back verbatim. There is no agent-to-agent mesh.']);
-      await cmd(r, 'swarmexec exec web.2 -- sh');
+      await cmd(r, 'swarmshell exec web.2 -- sh');
       on('mgr'); card('mgr'); label('mgr', 'TaskList · NodeInspect');
       await r.packet('mgr', false);
       label('mgr', 'web.2 → node-3, 3f9a2b1c7d4e', true);
@@ -400,7 +400,7 @@
     scenes.forward = async function (r) {
       setCap(['The agent cannot route to db.1’s overlay address — it shares no network with it. So it starts a sidecar from its own image inside db.1’s network namespace, where the port is simply 127.0.0.1:5432. One sidecar per forward, not per connection; your end binds to 127.0.0.1 only.']);
       pod('db.1').classList.add('is-on');
-      await cmd(r, 'swarmexec port-forward db 5432');
+      await cmd(r, 'swarmshell port-forward db 5432');
       pod('db.1').classList.remove('is-on');
       on('mgr'); card('mgr'); label('mgr', 'which node runs db?');
       await r.packet('mgr', false);
@@ -443,7 +443,7 @@
 
     scenes.logs = async function (r) {
       setCap(['The per-node agents cannot see a swarm-level replacement, so the client watches for it through the manager it is already talking to, re-resolves the slot and reconnects. It waits about 30 s for a replacement, and stops cleanly if the service is removed.']);
-      await cmd(r, 'swarmexec logs -f web.2');
+      await cmd(r, 'swarmshell logs -f web.2');
       on('mgr'); card('mgr'); label('mgr', 'resolve web.2');
       await r.packet('mgr', false);
       label('mgr', 'node-3, 3f9a2b1c7d4e', true);
@@ -632,11 +632,11 @@
       if (ex.textContent !== code) restartAnim(ex, 'pop');
       ex.textContent = code;
       ex.className = 'exit ' + (s.d.exit ? 'bad' : 'ok') + (ex.classList.contains('pop') ? ' pop' : '');
-      title.textContent = s.mode === 'sx' ? 'swarmexec stack diff web.yml' : 'a plain text diff of the same two';
+      title.textContent = s.mode === 'sx' ? 'swarmshell stack diff web.yml' : 'a plain text diff of the same two';
       note.textContent = s.d.note;
       lastMode = s.mode;
     }
-    /* text -> swarmexec: the noise collapses away first, so you see what normalising removed */
+    /* text -> swarmshell: the noise collapses away first, so you see what normalising removed */
     function render() {
       var s = state(), my = ++busy;
       if (!reduce && lastMode === 'text' && s.mode === 'sx') {
@@ -651,7 +651,7 @@
       i.addEventListener('change', function () { touched = true; render(); });
     });
     if (reduce) { paint(state(), false); return; }
-    /* start as text, and flip to swarmexec's view once the reader is looking at it */
+    /* start as text, and flip to swarmshell's view once the reader is looking at it */
     $('input[name="diff-mode"][value="text"]', diffToy).checked = true;
     paint(state(), false);
     onceVisible($('.term', diffToy), 0.6, function () {

@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Install swarmexec and get started — swarmexec docs</title>
-  <meta name="description" content="Install the swarmexec client with the script, Homebrew, Scoop or a binary, add shell completion, and run your first exec in a Docker Swarm.">
+  <title>Install swarmshell and get started — swarmshell docs</title>
+  <meta name="description" content="Install the swarmshell client with the script, Homebrew, Scoop or a binary, add shell completion, and run your first exec in a Docker Swarm.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/install">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="Install swarmexec and get started — swarmexec docs">
-  <meta property="og:description" content="Install the swarmexec client with the script, Homebrew, Scoop or a binary, add shell completion, and run your first exec in a Docker Swarm.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="Install swarmshell and get started — swarmshell docs">
+  <meta property="og:description" content="Install the swarmshell client with the script, Homebrew, Scoop or a binary, add shell completion, and run your first exec in a Docker Swarm.">
   <meta property="og:url" content="https://swarmshell.dev/docs/install">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Install swarmexec and get started — swarmexec docs">
-  <meta name="twitter:description" content="Install the swarmexec client with the script, Homebrew, Scoop or a binary, add shell completion, and run your first exec in a Docker Swarm.">
+  <meta name="twitter:title" content="Install swarmshell and get started — swarmshell docs">
+  <meta name="twitter:description" content="Install the swarmshell client with the script, Homebrew, Scoop or a binary, add shell completion, and run your first exec in a Docker Swarm.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -30,8 +30,8 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "Install swarmexec and get started — swarmexec docs",
-        "description": "Install the swarmexec client with the script, Homebrew, Scoop or a binary, add shell completion, and run your first exec in a Docker Swarm.",
+        "headline": "Install swarmshell and get started — swarmshell docs",
+        "description": "Install the swarmshell client with the script, Homebrew, Scoop or a binary, add shell completion, and run your first exec in a Docker Swarm.",
         "url": "https://swarmshell.dev/docs/install",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -85,12 +85,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -103,7 +103,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › Install &amp; quick start</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › Install &amp; quick start</p>
       <h1>Install &amp; quick start<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">One static binary, then one command to provision the agents.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
@@ -111,15 +111,47 @@
       <div class="toc">
         <p class="th">On this page</p>
         <ol>
+          <li><a href="#renamed">Renamed from swarmexec</a></li>
           <li><a href="#install">Install</a></li>
           <li><a href="#quickstart">Quick start</a></li>
         </ol>
       </div>
 
+      <h2 id="renamed">Renamed from swarmexec</h2>
+      <p>
+        The client was called <code>swarmexec</code> until v2.0.0. The site has been
+        swarmshell.dev for a while and the two names had drifted apart, so the command,
+        the configuration and the agent image now all say the same thing.
+      </p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Before v2.0.0</th><th>Now</th><th>If you do nothing</th></tr></thead>
+        <tbody>
+          <tr><td><code>swarmexec</code></td><td><code>swarmshell</code></td>
+              <td>The installer and the Homebrew formula leave a <code>swarmexec</code> symlink beside the binary, so scripts and aliases keep running.</td></tr>
+          <tr><td><code>~/.config/swarmexec/config.yaml</code></td><td><code>~/.config/swarmshell/config.yaml</code></td>
+              <td>Read from the old directory when the new one has no file — the agent secret is not lost. It says so once on start.</td></tr>
+          <tr><td><code>SWARMEXEC_*</code></td><td><code>SWARMSHELL_*</code></td>
+              <td>The old spelling is still read, and names itself in a warning.</td></tr>
+          <tr><td><code>logleio/swarmexec-agent</code></td><td><code>swarmshell/agent</code></td>
+              <td>Both repositories get every release, so an agent deployed before v2.0.0 keeps updating. <code>init --force</code> moves a cluster to the new reference.</td></tr>
+          <tr><td><code>brew install ekrotov/swarmexec/swarmexec</code></td><td><code>brew install ekrotov/swarmshell/swarmshell</code></td>
+              <td><code>brew upgrade</code> migrates an installed formula by itself.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">
+        What did <strong>not</strong> change is everything a deployed agent looks at: the gRPC
+        metadata keys, the protocol version, the Swarm service <code>swarmexec_agent</code>, the
+        secret <code>swarmexec_agent_secret</code>, the labels <code>swarmexec.role</code>,
+        <code>swarmexec.mcp.*</code> and <code>swarmexec.prune.*</code>, and the
+        <code>swarmexec_*</code> Prometheus metrics. Renaming those would have meant an outage
+        and a re-labelling pass over your own services, not a rename. Your dashboards, alert
+        rules and MCP labels are untouched.
+      </p>
+
       <h2 id="install">Install</h2>
       <p id="requirements">
         <strong>Requires Docker Engine 19.03 or newer</strong> (API <strong>1.40</strong>)
-        on the manager and on every node. swarmexec refuses an older daemon at connect
+        on the manager and on every node. swarmshell refuses an older daemon at connect
         with a message naming both versions, rather than connecting and then failing one
         view at a time. Two features want a little more from the <em>node's</em> daemon —
         live resource usage and the per-node image view need <strong>Docker 23.0</strong>
@@ -132,33 +164,33 @@
         shell profile — <a href="/install.sh">read it first</a>, it is short.
       </p>
       <div class="prompt" data-copy="curl -fsSL https://swarmshell.dev/install.sh | sh" data-copy-label="Copy the install command"><span class="c">$</span> curl -fsSL https://swarmshell.dev/install.sh | sh
-<span class="c">$</span> curl -fsSL https://swarmshell.dev/install.sh | SWARMEXEC_VERSION=v1.19.2 sh   <span class="o"># a specific release</span></div>
+<span class="c">$</span> curl -fsSL https://swarmshell.dev/install.sh | SWARMSHELL_VERSION=v1.19.2 sh   <span class="o"># a specific release</span></div>
       <p>
         <strong>With a package manager</strong> — then <code>brew upgrade</code> or
         <code>scoop update</code> brings each new release, which keeps the client in step
         with the agents:
       </p>
-      <div class="prompt"><span class="c">$</span> brew install ekrotov/swarmexec/swarmexec             <span class="o"># macOS, Linux</span>
-<span class="c">$</span> scoop bucket add swarmexec https://github.com/ekrotov/scoop-swarmexec
-<span class="c">$</span> scoop install swarmexec                               <span class="o"># Windows</span></div>
+      <div class="prompt"><span class="c">$</span> brew install ekrotov/swarmshell/swarmshell             <span class="o"># macOS, Linux</span>
+<span class="c">$</span> scoop bucket add swarmshell https://github.com/ekrotov/scoop-swarmshell
+<span class="c">$</span> scoop install swarmshell                               <span class="o"># Windows</span></div>
       <p>Or by hand:</p>
       <p>The client is a single static binary. Grab the latest release build for your platform:</p>
-      <div class="prompt"><span class="c">$</span> curl -fsSLo swarmexec \
-    https://github.com/ekrotov/swarmexec/releases/latest/download/swarmexec-linux-amd64
-<span class="c">$</span> chmod +x swarmexec &amp;&amp; sudo mv swarmexec /usr/local/bin/
-<span class="c">$</span> swarmexec --version</div>
+      <div class="prompt"><span class="c">$</span> curl -fsSLo swarmshell \
+    https://github.com/ekrotov/swarmexec/releases/latest/download/swarmshell-linux-amd64
+<span class="c">$</span> chmod +x swarmshell &amp;&amp; sudo mv swarmshell /usr/local/bin/
+<span class="c">$</span> swarmshell --version</div>
       <p class="lead">
-        Builds: <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmexec-linux-amd64">linux-amd64</a>,
-        <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmexec-linux-arm64">linux-arm64</a>,
-        <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmexec-darwin-arm64">darwin-arm64</a>,
-        <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmexec-darwin-amd64">darwin-amd64</a>,
-        <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmexec-windows-amd64.exe">windows-amd64</a>.
+        Builds: <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmshell-linux-amd64">linux-amd64</a>,
+        <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmshell-linux-arm64">linux-arm64</a>,
+        <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmshell-darwin-arm64">darwin-arm64</a>,
+        <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmshell-darwin-amd64">darwin-amd64</a>,
+        <a href="https://github.com/ekrotov/swarmexec/releases/latest/download/swarmshell-windows-amd64.exe">windows-amd64</a>.
         The agent image is public on Docker Hub as
-        <a href="https://hub.docker.com/r/logleio/swarmexec-agent" data-umami-event="dockerhub"><code>logleio/swarmexec-agent</code></a>.
+        <a href="https://hub.docker.com/r/swarmshell/agent" data-umami-event="dockerhub"><code>swarmshell/agent</code></a>.
       </p>
       <p id="updates">
         <strong>Updates:</strong> when a newer release is out, the TUI's status line and
-        <code>swarmexec doctor</code> say so; update the way you installed (the script,
+        <code>swarmshell doctor</code> say so; update the way you installed (the script,
         <code>brew upgrade</code>, <code>scoop update</code> or a new download). The
         client learns of it from this site at most once a day, sending nothing about you
         or your cluster; <a href="/docs/configuration#check-updates"><code>ui.check_updates: false</code></a>
@@ -167,7 +199,7 @@
 
       <h3 id="completion">Shell completion</h3>
       <p>
-        <code>swarmexec completion bash|zsh|fish|powershell</code> prints a completion
+        <code>swarmshell completion bash|zsh|fish|powershell</code> prints a completion
         script. It completes more than flags: <code>exec &lt;TAB&gt;</code> offers the services
         that exist, <code>logs web.&lt;TAB&gt;</code> their running slots, <code>--stack
         &lt;TAB&gt;</code> the deployed stacks and <code>--context &lt;TAB&gt;</code> your Docker
@@ -175,9 +207,9 @@
         two seconds and over <code>ssh://</code> it is never allowed to prompt, so a context
         that would ask for a password offers nothing instead of freezing the shell.
       </p>
-      <div class="prompt"><span class="c">$</span> swarmexec completion bash &gt; /etc/bash_completion.d/swarmexec      <span class="o"># or ~/.local/share/bash-completion/completions/</span>
-<span class="c">$</span> swarmexec completion zsh &gt; "${fpath[1]}/_swarmexec"
-<span class="c">$</span> swarmexec completion fish &gt; ~/.config/fish/completions/swarmexec.fish</div>
+      <div class="prompt"><span class="c">$</span> swarmshell completion bash &gt; /etc/bash_completion.d/swarmshell      <span class="o"># or ~/.local/share/bash-completion/completions/</span>
+<span class="c">$</span> swarmshell completion zsh &gt; "${fpath[1]}/_swarmexec"
+<span class="c">$</span> swarmshell completion fish &gt; ~/.config/fish/completions/swarmexec.fish</div>
 
       <h2 id="quickstart">Quick start</h2>
       <p>
@@ -186,14 +218,14 @@
         self-signed mode, and writes a matching client config — so the other commands
         work immediately.
       </p>
-      <div class="prompt"><span class="c">$</span> swarmexec --context my-swarm init      <span class="o"># deploy agents on every node (once)</span>
-<span class="c">$</span> swarmexec ps                            <span class="o"># list tasks and the node each runs on</span>
-<span class="c">$</span> swarmexec exec web -- sh                <span class="o"># shell into service "web", any node</span>
-<span class="c">$</span> swarmexec logs -f web                   <span class="o"># follow a service's logs</span>
-<span class="c">$</span> swarmexec port-forward db 5432          <span class="o"># localhost:5432 → container:5432</span>
-<span class="c">$</span> swarmexec ui                            <span class="o"># interactive TUI</span></div>
+      <div class="prompt"><span class="c">$</span> swarmshell --context my-swarm init      <span class="o"># deploy agents on every node (once)</span>
+<span class="c">$</span> swarmshell ps                            <span class="o"># list tasks and the node each runs on</span>
+<span class="c">$</span> swarmshell exec web -- sh                <span class="o"># shell into service "web", any node</span>
+<span class="c">$</span> swarmshell logs -f web                   <span class="o"># follow a service's logs</span>
+<span class="c">$</span> swarmshell port-forward db 5432          <span class="o"># localhost:5432 → container:5432</span>
+<span class="c">$</span> swarmshell ui                            <span class="o"># interactive TUI</span></div>
       <p>
-        Tear the agents down again with <code>swarmexec down</code> (it leaves your
+        Tear the agents down again with <code>swarmshell down</code> (it leaves your
         client config untouched).
       </p>
 
@@ -275,7 +307,7 @@
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec with Docker contexts and SSH bastions</title>
-  <meta name="description" content="How swarmexec picks the Docker context, works through ssh:// bastions with no local Docker installed, shares SSH connections and asks for passphrases.">
+  <title>swarmshell with Docker contexts and SSH bastions</title>
+  <meta name="description" content="How swarmshell picks the Docker context, works through ssh:// bastions with no local Docker installed, shares SSH connections and asks for passphrases.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/contexts">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec with Docker contexts and SSH bastions">
-  <meta property="og:description" content="How swarmexec picks the Docker context, works through ssh:// bastions with no local Docker installed, shares SSH connections and asks for passphrases.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell with Docker contexts and SSH bastions">
+  <meta property="og:description" content="How swarmshell picks the Docker context, works through ssh:// bastions with no local Docker installed, shares SSH connections and asks for passphrases.">
   <meta property="og:url" content="https://swarmshell.dev/docs/contexts">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec with Docker contexts and SSH bastions">
-  <meta name="twitter:description" content="How swarmexec picks the Docker context, works through ssh:// bastions with no local Docker installed, shares SSH connections and asks for passphrases.">
+  <meta name="twitter:title" content="swarmshell with Docker contexts and SSH bastions">
+  <meta name="twitter:description" content="How swarmshell picks the Docker context, works through ssh:// bastions with no local Docker installed, shares SSH connections and asks for passphrases.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -30,8 +30,8 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec with Docker contexts and SSH bastions",
-        "description": "How swarmexec picks the Docker context, works through ssh:// bastions with no local Docker installed, shares SSH connections and asks for passphrases.",
+        "headline": "swarmshell with Docker contexts and SSH bastions",
+        "description": "How swarmshell picks the Docker context, works through ssh:// bastions with no local Docker installed, shares SSH connections and asks for passphrases.",
         "url": "https://swarmshell.dev/docs/contexts",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,7 +102,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › Docker contexts &amp; SSH</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › Docker contexts &amp; SSH</p>
       <h1>Docker contexts &amp; SSH<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">Which cluster, and how to reach it — including through a bastion.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
@@ -140,11 +140,11 @@
         <code>config.json</code>. Switching to a named context in the TUI goes to that
         context's own endpoint for the rest of the session; <code>default</code> stays
         <code>$DOCKER_HOST</code>. The switch does not touch docker's current context, so
-        your shells and the next <code>swarmexec ui</code> start where they did; with
+        your shells and the next <code>swarmshell ui</code> start where they did; with
         <code>ui.sync_docker_context: true</code> in the
         <a href="/docs/configuration">config</a> it becomes docker's current context too,
         but a shell that still exports <code>$DOCKER_HOST</code> keeps going there.
-        <code>swarmexec context use</code> always sets it.
+        <code>swarmshell context use</code> always sets it.
       </p>
       <div class="note">
         <strong>No local Docker required.</strong> The client never runs the
@@ -162,7 +162,7 @@
         </ul>
         The <code>docker</code> CLI itself is needed only to <em>create</em> named
         contexts (<code>docker context create</code>) — or create them with
-        <code>swarmexec context create &lt;name&gt; --docker-host …</code>, so the docker
+        <code>swarmshell context create &lt;name&gt; --docker-host …</code>, so the docker
         CLI is no longer needed even for that; use <code>$DOCKER_HOST</code> to skip
         named contexts entirely. (<code>init</code> reads local <code>docker login</code>
         credentials only for a <em>private</em> agent image — not for the public default.)
@@ -175,19 +175,19 @@
         over the same SSH host automatically. No extra flags needed.
       </p>
       <div class="prompt"><span class="c">$</span> docker context create swarm --docker host=ssh://ops@manager.example.com
-<span class="c">$</span> swarmexec --context swarm exec web -- sh</div>
+<span class="c">$</span> swarmshell --context swarm exec web -- sh</div>
 
       <h2 id="context-cmd"><code>context</code> (alias <code>ctx</code>) — manage Docker contexts</h2>
       <p>
         Create and manage the Docker contexts that <code>--context</code> (and
-        <code>$DOCKER_CONTEXT</code>) resolve for the manager API. swarmexec writes
+        <code>$DOCKER_CONTEXT</code>) resolve for the manager API. swarmshell writes
         docker's own on-disk store, so contexts made here are interchangeable with the
         <code>docker</code> CLI — and you no longer need docker installed even to create
         one. The built-in <code>default</code> context cannot be removed.
       </p>
 
       <p><code>context create &lt;name&gt;</code> — create a context pointing at a manager host (takes exactly one name argument):</p>
-      <div class="cmd">swarmexec context create <span class="k">&lt;name&gt;</span> --docker-host &lt;endpoint&gt;</div>
+      <div class="cmd">swarmshell context create <span class="k">&lt;name&gt;</span> --docker-host &lt;endpoint&gt;</div>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
@@ -199,13 +199,13 @@
       </table></div>
 
       <p><code>context ls</code> (alias <code>list</code>) — list contexts; columns <code>NAME&nbsp;&nbsp;CURRENT&nbsp;&nbsp;DOCKER&nbsp;ENDPOINT</code> (the active one marked <code>*</code>):</p>
-      <div class="cmd">swarmexec context ls  [--json]</div>
+      <div class="cmd">swarmshell context ls  [--json]</div>
 
       <p><code>context use &lt;name&gt;</code> — set the current context:</p>
-      <div class="cmd">swarmexec context use <span class="k">&lt;name&gt;</span></div>
+      <div class="cmd">swarmshell context use <span class="k">&lt;name&gt;</span></div>
 
       <p><code>context rm &lt;name&gt; [name...]</code> (alias <code>remove</code>) — remove one or more contexts:</p>
-      <div class="cmd">swarmexec context rm <span class="k">&lt;name&gt;</span> [name...]</div>
+      <div class="cmd">swarmshell context rm <span class="k">&lt;name&gt;</span> [name...]</div>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
@@ -213,13 +213,13 @@
         </tbody>
       </table></div>
 
-      <div class="prompt"><span class="c">$</span> swarmexec context create prod --docker-host ssh://ops@manager --use
-<span class="c">$</span> swarmexec context ls
-<span class="c">$</span> swarmexec --context prod ps</div>
+      <div class="prompt"><span class="c">$</span> swarmshell context create prod --docker-host ssh://ops@manager --use
+<span class="c">$</span> swarmshell context ls
+<span class="c">$</span> swarmshell --context prod ps</div>
 
       <h2 id="sshsharing">ssh connection sharing</h2>
       <p>
-        With an <code>ssh://</code> context, swarmexec reaches the cluster over ssh twice
+        With an <code>ssh://</code> context, swarmshell reaches the cluster over ssh twice
         over: the Docker manager API through ssh's connection helper, and every node
         agent through its own tunnel to the same host. Each exec, log stream,
         port-forward, stats poll and refresh cycle used to open a fresh ssh connection
@@ -227,10 +227,10 @@
         jump host — against a bastion that was connected a moment earlier.
       </p>
       <p>
-        swarmexec now lets them share one transport, using OpenSSH's own
+        swarmshell now lets them share one transport, using OpenSSH's own
         <code>ControlMaster</code>: the first connection to a destination opens it, and
         every later one becomes a channel on it. Measured on a three-node cluster behind
-        a jump host, <code>swarmexec doctor</code> went from <strong>8 authentications
+        a jump host, <code>swarmshell doctor</code> went from <strong>8 authentications
         and 3.6&nbsp;s</strong> to <strong>2 and 1.0&nbsp;s</strong>. Nothing about the
         traffic itself changes, and the effect grows with how much you do in one session.
       </p>
@@ -246,7 +246,7 @@
       </p>
       <ul>
         <li>
-          The control sockets live in <code>$XDG_RUNTIME_DIR/swarmexec/ssh/</code>
+          The control sockets live in <code>$XDG_RUNTIME_DIR/swarmshell/ssh/</code>
           (falling back to your cache directory), created <code>0700</code> — a control
           socket is a live authenticated session, so it stays inside your own tree and
           never in <code>/tmp</code>.
@@ -258,12 +258,12 @@
         </li>
         <li>
           The shared connection outlives the command by <strong>60&nbsp;s</strong>, so
-          the next one is cheap, and then it exits on its own. Nothing of swarmexec's is
+          the next one is cheap, and then it exits on its own. Nothing of swarmshell's is
           left holding a connection afterwards.
         </li>
         <li>
           One level up, the agent connections are reused as well: within a session (the
-          TUI, the MCP server, a single command) swarmexec keeps one connection per node
+          TUI, the MCP server, a single command) swarmshell keeps one connection per node
           agent instead of dialling for every call, and closes it after
           <strong>2&nbsp;minutes</strong> unused, when you switch to another cluster, and
           on exit. A running port-forward keeps its connection across a switch.
@@ -274,31 +274,31 @@
         </li>
         <li>
           Not available on Windows, whose OpenSSH does not implement connection sharing.
-          Set <code>SWARMEXEC_SSH_MULTIPLEX=0</code> to switch it off everywhere else —
+          Set <code>SWARMSHELL_SSH_MULTIPLEX=0</code> to switch it off everywhere else —
           worth knowing if you configure <code>ControlPath</code> yourself, since
-          swarmexec's setting is passed on the ssh command line and takes precedence over
+          swarmshell's setting is passed on the ssh command line and takes precedence over
           <code>~/.ssh/config</code>.
         </li>
       </ul>
 
       <h2 id="sshprompt">ssh passphrases and questions</h2>
       <p>
-        The ssh processes swarmexec starts have no terminal of their own, so ssh cannot
+        The ssh processes swarmshell starts have no terminal of their own, so ssh cannot
         ask you anything directly. With <strong>OpenSSH 8.4 or newer</strong> (macOS and
-        current Linux distributions) swarmexec asks for it, through ssh's
+        current Linux distributions) swarmshell asks for it, through ssh's
         <code>SSH_ASKPASS</code>: a key's passphrase, a password, or whether to trust a
         host key it has not seen before.
       </p>
       <ul>
         <li>
-          In <code>swarmexec ui</code> the question opens as a dialog
+          In <code>swarmshell ui</code> the question opens as a dialog
           (<kbd>Enter</kbd> sends, <kbd>Esc</kbd> cancels). Everywhere else — and while
           the TUI is still starting — it is asked on the terminal, hidden like ssh does.
         </li>
         <li>
           You answer once. Connections that ask the same question at the same moment
           share the answer, and afterwards they all ride the
-          <a href="#sshsharing">shared connection</a>. swarmexec does not store
+          <a href="#sshsharing">shared connection</a>. swarmshell does not store
           anything you type.
         </li>
         <li>
@@ -308,7 +308,7 @@
         </li>
         <li>
           <strong>Older OpenSSH, Windows, or switched off</strong>
-          (<code>SWARMEXEC_SSH_ASKPASS=0</code>): when the sign-in fails, the TUI offers
+          (<code>SWARMSHELL_SSH_ASKPASS=0</code>): when the sign-in fails, the TUI offers
           to run <code>ssh-add</code> for the key ssh would use, hands you the terminal
           for its passphrase and tries again; the CLI names the exact
           <code>ssh-add</code> command. Both need a running <code>ssh-agent</code>. A
@@ -316,7 +316,7 @@
           plain <code>ssh</code> first.
         </li>
         <li>
-          If you set <code>SSH_ASKPASS_REQUIRE</code> yourself, swarmexec leaves your
+          If you set <code>SSH_ASKPASS_REQUIRE</code> yourself, swarmshell leaves your
           askpass setup alone.
         </li>
       </ul>
@@ -399,7 +399,7 @@
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

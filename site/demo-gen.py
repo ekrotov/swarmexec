@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate site/demo.gif — the swarmexec before/after demo (docker exec vs swarmexec).
+"""Generate site/demo.gif — the swarmshell before/after demo (docker exec vs swarmshell).
 
 The GIF is committed, so you only rerun this to change the animation. Needs
 Pillow and the Ubuntu Mono fonts (fonts-ubuntu; the paths below are for
@@ -135,10 +135,10 @@ snap(1700, cursor=False,
      caption=("docker exec: find the node, SSH in, then exec",
               "one command does all of it"))
 
-# ============================ SCENE B: swarmexec ============================
+# ============================ SCENE B: swarmshell ============================
 rows.clear()
 snap(400)
-type_cmd(LOCAL, "swarmexec exec web -- sh")
+type_cmd(LOCAL, "swarmshell exec web -- sh")
 new_row(); put("/ ", MUTED); put("# ", GREEN, True)
 put("you're in", AQUA, True); put(" — any node, one command", MUTED)
 snap(2500)

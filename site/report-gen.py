@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate site/report.gif — the swarmexec cluster security report.
+"""Generate site/report.gif — the swarmshell cluster security report.
 
 Sibling of demo-gen.py and portforward-gen.py: same scripted-terminal
 mechanism, palette, theme and save pipeline, and like them it needs no live
@@ -164,7 +164,7 @@ LOCAL = [("you@laptop", GREEN, False), (":~", MUTED, False), ("$ ", AQUA, True)]
 
 # ===================== PAGE 1: the command and what it covers ===============
 # Frame 0: the payoff command, fully legible right away.
-show_cmd(LOCAL, "swarmexec security report -o security.md")
+show_cmd(LOCAL, "swarmshell security report -o security.md")
 snap(1200)
 
 out()
@@ -184,7 +184,7 @@ clear()
 out("# Security report — prod", FG, True)
 snap(600)
 out()
-out("Generated 2026-09-15T10:04:11Z by swarmexec v1.17.0.", COMMENT)
+out("Generated 2026-09-15T10:04:11Z by swarmshell v1.17.0.", COMMENT)
 snap(200)
 out()
 out("Scanned 47 services, 15 networks, 37 secrets, 9 configs and 3 nodes.", MUTED)
