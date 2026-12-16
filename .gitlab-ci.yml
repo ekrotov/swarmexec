@@ -507,11 +507,18 @@ agent-image:
     # Registry auth for Kaniko (it reads /kaniko/.docker/config.json). Always the
     # GitLab registry; additionally Docker Hub when DOCKERHUB_USER/TOKEN are set,
     # so a release can be mirrored there in the same build.
+    #
+    # One pair, not one per namespace: the token reaches both swarmshell/agent
+    # and logleio/swarmexec-agent, because a Kaniko config.json holds a single
+    # auth per registry and index.docker.io is one registry.
     - mkdir -p /kaniko/.docker
     - |
       AUTHS="\"$CI_REGISTRY\":{\"auth\":\"$(printf '%s:%s' "$CI_REGISTRY_USER" "$CI_REGISTRY_PASSWORD" | base64 | tr -d '\n')\"}"
       if [ -n "$DOCKERHUB_USER" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
+        echo "Docker Hub: pushing as $DOCKERHUB_USER"
         AUTHS="$AUTHS,\"https://index.docker.io/v1/\":{\"auth\":\"$(printf '%s:%s' "$DOCKERHUB_USER" "$DOCKERHUB_TOKEN" | base64 | tr -d '\n')\"}"
+      else
+        echo "Docker Hub: no credentials — set DOCKERHUB_USER and DOCKERHUB_TOKEN to mirror releases there."
       fi
       echo "{\"auths\":{$AUTHS}}" > /kaniko/.docker/config.json
   script:
