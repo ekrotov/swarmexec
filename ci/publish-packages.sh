@@ -5,8 +5,8 @@
 #   ci/publish-packages.sh <tag> <packaging-dir>
 #
 # Environment:
-#   GITHUB_TAP_REPO        owner/repo of the Homebrew tap, e.g. ekrotov/homebrew-swarmexec
-#   GITHUB_SCOOP_REPO      owner/repo of the Scoop bucket, e.g. ekrotov/scoop-swarmexec
+#   GITHUB_TAP_REPO        owner/repo of the Homebrew tap, e.g. ekrotov/homebrew-swarmshell
+#   GITHUB_SCOOP_REPO      owner/repo of the Scoop bucket, e.g. ekrotov/scoop-swarmshell
 #   GITHUB_PACKAGES_TOKEN  token that may push to both (falls back to GITHUB_MIRROR_TOKEN)
 #   GIT_REMOTE_BASE        test hook: where the repos live (default https://github.com)
 #
@@ -53,15 +53,24 @@ redact() {
 	fi
 }
 
-# publish <repo> <source file> <path in repo> <what>
+# publish <repo> <what> <path to delete, or -> <src:dest> [<src:dest>...]
+#
+# More than one file per push, because the Homebrew tap needs two in the SAME
+# commit: the formula and the formula_renames.json that points the old name at
+# it. Two commits would leave a window in which an installed swarmexec maps to
+# a formula that is not there yet. The delete is for the old formula file,
+# which the rename replaces rather than keeps.
 publish() {
-	repo=$1 src=$2 dest=$3 what=$4
+	repo=$1 what=$2 drop=$3
+	shift 3
 	if [ -z "$repo" ]; then
 		echo "$what: no repository configured — skipped"
 		return 0
 	fi
 	[ -n "$token" ] || { echo "$what: no token (GITHUB_PACKAGES_TOKEN) — cannot push to $repo"; return 1; }
-	[ -f "$src" ] || { echo "$what: $src was not generated"; return 1; }
+	for pair in "$@"; do
+		[ -f "${pair%%:*}" ] || { echo "$what: ${pair%%:*} was not generated"; return 1; }
+	done
 
 	work=$(mktemp -d)
 	url="$base/$repo.git"
@@ -73,14 +82,20 @@ publish() {
 	cd "$work"
 	# An empty repository has no branch yet; give it main.
 	git rev-parse --verify --quiet HEAD >/dev/null || git checkout --quiet -b main
-	mkdir -p "$(dirname "$dest")"
-	cp "$src" "$dest"
-	git add "$dest"
+	for pair in "$@"; do
+		src=${pair%%:*} dest=${pair#*:}
+		mkdir -p "$(dirname "$dest")"
+		cp "$src" "$dest"
+		git add "$dest"
+	done
+	if [ "$drop" != "-" ] && [ -e "$drop" ]; then
+		git rm --quiet "$drop"
+	fi
 	if git diff --cached --quiet; then
 		echo "$what: $repo already has $tag"
 	else
-		git -c user.name="swarmexec release" -c user.email="noreply@cloud-surfers.de" \
-			commit --quiet -m "swarmexec $tag"
+		git -c user.name="swarmshell release" -c user.email="noreply@cloud-surfers.de" \
+			commit --quiet -m "swarmshell $tag"
 		git_logged "$what" "push to $repo" push --quiet origin HEAD || { cd - >/dev/null; rm -rf "$work"; return 1; }
 		echo "$what: published $tag to $repo"
 	fi
@@ -89,6 +104,12 @@ publish() {
 }
 
 rc=0
-publish "${GITHUB_TAP_REPO:-}" "$PWD/$dir/swarmexec.rb" Formula/swarmexec.rb "Homebrew" || rc=1
-publish "${GITHUB_SCOOP_REPO:-}" "$PWD/$dir/swarmexec.json" bucket/swarmexec.json "Scoop" || rc=1
+publish "${GITHUB_TAP_REPO:-}" "Homebrew" Formula/swarmexec.rb \
+	"$PWD/$dir/swarmshell.rb:Formula/swarmshell.rb" \
+	"$PWD/$dir/formula_renames.json:formula_renames.json" || rc=1
+# Scoop has no rename map: the old manifest stays so an installed swarmexec
+# keeps updating, and it names the same binaries as the new one.
+publish "${GITHUB_SCOOP_REPO:-}" "Scoop" - \
+	"$PWD/$dir/swarmshell.json:bucket/swarmshell.json" \
+	"$PWD/$dir/swarmshell.json:bucket/swarmexec.json" || rc=1
 exit $rc

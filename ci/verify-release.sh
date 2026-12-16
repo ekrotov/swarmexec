@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # verify-release.sh TAG — check, from the outside, that a release reached the
-# places people get swarmexec from.
+# places people get swarmshell from.
 #
 # Every other release job checks its own step. This one checks the result, the
 # way a user meets it: anonymously, through the public URLs, against the
@@ -41,7 +41,7 @@ SEMVER="${TAG#v}"
 SITE_URL="${SITE_URL:-https://swarmshell.dev}"
 GITLAB_PROJECT_URL="${GITLAB_PROJECT_URL:-${CI_PROJECT_URL:-https://gitlab.logle.io/cs-public/swarm-remote-exec}}"
 WAIT="${VERIFY_WAIT:-900}"
-BINARIES="swarmexec-linux-amd64 swarmexec-linux-arm64 swarmexec-darwin-amd64 swarmexec-darwin-arm64 swarmexec-windows-amd64.exe"
+BINARIES="swarmshell-linux-amd64 swarmshell-linux-arm64 swarmshell-darwin-amd64 swarmshell-darwin-arm64 swarmshell-windows-amd64.exe"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -144,10 +144,10 @@ fi
 if want homebrew; then
 echo "== homebrew: formula"
 brew_ok() {
-	fetch "https://raw.githubusercontent.com/$GITHUB_TAP_REPO/HEAD/Formula/swarmexec.rb" "$work/swarmexec.rb" || return 1
-	grep -q "version \"$SEMVER\"" "$work/swarmexec.rb" || { echo "    (formula not at $SEMVER yet)"; return 1; }
-	for b in swarmexec-linux-amd64 swarmexec-linux-arm64 swarmexec-darwin-amd64 swarmexec-darwin-arm64; do
-		grep -q "$(hash_of "$b")" "$work/swarmexec.rb" || { echo "    ($b hash missing)"; return 1; }
+	fetch "https://raw.githubusercontent.com/$GITHUB_TAP_REPO/HEAD/Formula/swarmshell.rb" "$work/swarmshell.rb" || return 1
+	grep -q "version \"$SEMVER\"" "$work/swarmshell.rb" || { echo "    (formula not at $SEMVER yet)"; return 1; }
+	for b in swarmshell-linux-amd64 swarmshell-linux-arm64 swarmshell-darwin-amd64 swarmshell-darwin-arm64; do
+		grep -q "$(hash_of "$b")" "$work/swarmshell.rb" || { echo "    ($b hash missing)"; return 1; }
 	done
 }
 if [ -n "${GITHUB_TAP_REPO:-}" ]; then
@@ -160,9 +160,9 @@ fi
 if want scoop; then
 echo "== scoop: manifest"
 scoop_ok() {
-	fetch "https://raw.githubusercontent.com/$GITHUB_SCOOP_REPO/HEAD/bucket/swarmexec.json" "$work/swarmexec.json" || return 1
-	[ "$(jq -r '.version' "$work/swarmexec.json")" = "$SEMVER" ] || { echo "    (manifest not at $SEMVER yet)"; return 1; }
-	grep -q "$(hash_of swarmexec-windows-amd64.exe)" "$work/swarmexec.json" || { echo "    (hash differs)"; return 1; }
+	fetch "https://raw.githubusercontent.com/$GITHUB_SCOOP_REPO/HEAD/bucket/swarmshell.json" "$work/swarmshell.json" || return 1
+	[ "$(jq -r '.version' "$work/swarmshell.json")" = "$SEMVER" ] || { echo "    (manifest not at $SEMVER yet)"; return 1; }
+	grep -q "$(hash_of swarmshell-windows-amd64.exe)" "$work/swarmshell.json" || { echo "    (hash differs)"; return 1; }
 }
 if [ -n "${GITHUB_SCOOP_REPO:-}" ]; then
 	retry scoop scoop_ok && ok "version $SEMVER, hash matches" || bad "Scoop manifest wrong"
@@ -191,11 +191,11 @@ if want install; then
 echo "== install.sh from the live site"
 install_ok() {
 	rm -rf "$work/bin"
-	curl -fsSL "$SITE_URL/install.sh" | SWARMEXEC_VERSION="$TAG" SWARMEXEC_INSTALL_DIR="$work/bin" sh >"$work/install.log" 2>&1 || {
+	curl -fsSL "$SITE_URL/install.sh" | SWARMSHELL_VERSION="$TAG" SWARMSHELL_INSTALL_DIR="$work/bin" sh >"$work/install.log" 2>&1 || {
 		sed 's/^/    /' "$work/install.log"
 		return 1
 	}
-	"$work/bin/swarmexec" --version 2>/dev/null | grep -q "$TAG"
+	"$work/bin/swarmshell" --version 2>/dev/null | grep -q "$TAG"
 }
 retry install install_ok && ok "installs $TAG" || bad "install.sh did not install $TAG"
 fi

@@ -1,4 +1,4 @@
-# swarmexec CI / CD
+# swarmshell CI / CD
 #
 # Stages:
 #   .pre    — verify-tag-on-main: gate that a release tag actually sits on main
@@ -463,7 +463,7 @@ build-cli:
     - VERSION="${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA}"
     - echo "building cli version $VERSION"
     # The platform list is PLATFORMS in the Makefile, the one definition;
-    # `make release` writes dist/swarmexec-<os>-<arch>[.exe] and dist/SHA256SUMS.
+    # `make release` writes dist/swarmshell-<os>-<arch>[.exe] and dist/SHA256SUMS.
     # An MR builds two of the five: the code has exactly one platform split
     # (unix vs. other: client/internal/term/winch_*.go), which linux and
     # windows cover; each extra target was ~85 s of compiling. main and tags
@@ -475,7 +475,7 @@ build-cli:
         make release VERSION="$VERSION"
       fi
   artifacts:
-    name: "swarmexec-cli-${CI_COMMIT_REF_SLUG}"
+    name: "swarmshell-cli-${CI_COMMIT_REF_SLUG}"
     paths:
       - dist/
     expire_in: 4 weeks
@@ -649,7 +649,7 @@ release-publish:
     - echo "publishing GitLab Release $CI_COMMIT_TAG"
   release:
     tag_name: "$CI_COMMIT_TAG"
-    name: "swarmexec $CI_COMMIT_TAG"
+    name: "swarmshell $CI_COMMIT_TAG"
     description: |
       Automated release for `$CI_COMMIT_TAG`.
 
@@ -664,21 +664,21 @@ release-publish:
       # away" page, not an HTTP redirect, so scripts, the site, install.sh,
       # Homebrew and Scoop use the GitHub URLs directly.
       links:
-        - name: swarmexec-linux-amd64
-          url: "https://github.com/$GITHUB_MIRROR_REPO/releases/download/$CI_COMMIT_TAG/swarmexec-linux-amd64"
-          filepath: /bin/swarmexec-linux-amd64
-        - name: swarmexec-linux-arm64
-          url: "https://github.com/$GITHUB_MIRROR_REPO/releases/download/$CI_COMMIT_TAG/swarmexec-linux-arm64"
-          filepath: /bin/swarmexec-linux-arm64
-        - name: swarmexec-darwin-amd64
-          url: "https://github.com/$GITHUB_MIRROR_REPO/releases/download/$CI_COMMIT_TAG/swarmexec-darwin-amd64"
-          filepath: /bin/swarmexec-darwin-amd64
-        - name: swarmexec-darwin-arm64
-          url: "https://github.com/$GITHUB_MIRROR_REPO/releases/download/$CI_COMMIT_TAG/swarmexec-darwin-arm64"
-          filepath: /bin/swarmexec-darwin-arm64
-        - name: swarmexec-windows-amd64.exe
-          url: "https://github.com/$GITHUB_MIRROR_REPO/releases/download/$CI_COMMIT_TAG/swarmexec-windows-amd64.exe"
-          filepath: /bin/swarmexec-windows-amd64.exe
+        - name: swarmshell-linux-amd64
+          url: "https://github.com/$GITHUB_MIRROR_REPO/releases/download/$CI_COMMIT_TAG/swarmshell-linux-amd64"
+          filepath: /bin/swarmshell-linux-amd64
+        - name: swarmshell-linux-arm64
+          url: "https://github.com/$GITHUB_MIRROR_REPO/releases/download/$CI_COMMIT_TAG/swarmshell-linux-arm64"
+          filepath: /bin/swarmshell-linux-arm64
+        - name: swarmshell-darwin-amd64
+          url: "https://github.com/$GITHUB_MIRROR_REPO/releases/download/$CI_COMMIT_TAG/swarmshell-darwin-amd64"
+          filepath: /bin/swarmshell-darwin-amd64
+        - name: swarmshell-darwin-arm64
+          url: "https://github.com/$GITHUB_MIRROR_REPO/releases/download/$CI_COMMIT_TAG/swarmshell-darwin-arm64"
+          filepath: /bin/swarmshell-darwin-arm64
+        - name: swarmshell-windows-amd64.exe
+          url: "https://github.com/$GITHUB_MIRROR_REPO/releases/download/$CI_COMMIT_TAG/swarmshell-windows-amd64.exe"
+          filepath: /bin/swarmshell-windows-amd64.exe
         - name: SHA256SUMS
           url: "https://github.com/$GITHUB_MIRROR_REPO/releases/download/$CI_COMMIT_TAG/SHA256SUMS"
           filepath: /bin/SHA256SUMS
@@ -912,7 +912,7 @@ mirror-github:
         # The annotated tag message, exactly as the GitLab release and both
         # announcement posts use it. One changelog, four places.
         NOTES="$(release_notes)"
-        ID="$(jq -n --arg tag "$CI_COMMIT_TAG" --arg name "swarmexec $CI_COMMIT_TAG" \
+        ID="$(jq -n --arg tag "$CI_COMMIT_TAG" --arg name "swarmshell $CI_COMMIT_TAG" \
                     --arg body "$NOTES" --argjson pre "$PRE" \
                     '{tag_name:$tag, name:$name, body:$body, prerelease:$pre, draft:true}' \
               | GHW --request POST --data @- "$API/releases" | jq -r '.id')"
@@ -1013,8 +1013,8 @@ package-manifests:
 # publish-packages — pushes those two files to the public Homebrew tap and
 # Scoop bucket, so `brew upgrade` / `scoop update` pick up the release. Set up
 # once (Settings > CI/CD > Variables):
-#   GITHUB_TAP_REPO        e.g. ekrotov/homebrew-swarmexec   (repo must exist)
-#   GITHUB_SCOOP_REPO      e.g. ekrotov/scoop-swarmexec      (repo must exist)
+#   GITHUB_TAP_REPO        e.g. ekrotov/homebrew-swarmshell   (repo must exist)
+#   GITHUB_SCOOP_REPO      e.g. ekrotov/scoop-swarmshell      (repo must exist)
 #   GITHUB_PACKAGES_TOKEN  fine-grained token, Contents: read and write on both
 #                          repos (masked, protected); falls back to
 #                          GITHUB_MIRROR_TOKEN if that one covers them

@@ -1,5 +1,5 @@
 #!/bin/sh
-# swarmexec installer — downloads the client binary for this machine, verifies
+# swarmshell installer — downloads the client binary for this machine, verifies
 # it against the release's SHA256SUMS, and puts it on your PATH.
 #
 #   curl -fsSL https://swarmshell.dev/install.sh | sh
@@ -9,14 +9,14 @@
 # off half way executes nothing.
 #
 # Environment:
-#   SWARMEXEC_VERSION      a release tag, e.g. v1.19.2 (default: the latest)
-#   SWARMEXEC_INSTALL_DIR  where to put the binary (default: /usr/local/bin if
+#   SWARMSHELL_VERSION     a release tag, e.g. v1.19.2 (default: the latest)
+#   SWARMSHELL_INSTALL_DIR where to put the binary (default: /usr/local/bin if
 #                          writable, else ~/.local/bin)
-#   SWARMEXEC_BASE_URL     download from this directory instead — a mirror that
+#   SWARMSHELL_BASE_URL    download from this directory instead — a mirror that
 #                          holds the release's binaries and its SHA256SUMS
 #
 # It never uses sudo, never edits shell profiles, and refuses to install a
-# binary it could not verify. Windows: download swarmexec-windows-amd64.exe
+# binary it could not verify. Windows: download swarmshell-windows-amd64.exe
 # from the releases page instead.
 
 set -eu
@@ -25,8 +25,15 @@ set -eu
 # gitlab.logle.io/cs-public/swarm-remote-exec is where the code lives).
 RELEASES="https://github.com/ekrotov/swarmexec/releases"
 
+# The client was called swarmexec before v2.0.0. Its variables are still read,
+# so a pinned install in someone's script keeps working; resolve each pair once
+# here rather than in three places.
+VERSION="${SWARMSHELL_VERSION:-${SWARMEXEC_VERSION:-}}"
+INSTALL_DIR="${SWARMSHELL_INSTALL_DIR:-${SWARMEXEC_INSTALL_DIR:-}}"
+BASE_URL="${SWARMSHELL_BASE_URL:-${SWARMEXEC_BASE_URL:-}}"
+
 say() { printf '%s\n' "$*" >&2; }
-die() { say "swarmexec install: $*"; exit 1; }
+die() { say "swarmshell install: $*"; exit 1; }
 
 platform() {
 	os=$(uname -s)
@@ -41,14 +48,14 @@ platform() {
 	aarch64 | arm64) arch=arm64 ;;
 	*) die "unsupported architecture '$arch' (amd64 and arm64 only)" ;;
 	esac
-	printf 'swarmexec-%s-%s' "$os" "$arch"
+	printf 'swarmshell-%s-%s' "$os" "$arch"
 }
 
 base_url() {
-	if [ -n "${SWARMEXEC_BASE_URL:-}" ]; then
-		printf '%s' "${SWARMEXEC_BASE_URL%/}"
-	elif [ -n "${SWARMEXEC_VERSION:-}" ]; then
-		printf '%s/download/%s' "$RELEASES" "$SWARMEXEC_VERSION"
+	if [ -n "$BASE_URL" ]; then
+		printf '%s' "${BASE_URL%/}"
+	elif [ -n "$VERSION" ]; then
+		printf '%s/download/%s' "$RELEASES" "$VERSION"
 	else
 		printf '%s/latest/download' "$RELEASES"
 	fi
@@ -75,8 +82,8 @@ sha256() { # file
 }
 
 install_dir() {
-	if [ -n "${SWARMEXEC_INSTALL_DIR:-}" ]; then
-		printf '%s' "$SWARMEXEC_INSTALL_DIR"
+	if [ -n "$INSTALL_DIR" ]; then
+		printf '%s' "$INSTALL_DIR"
 	elif [ -w /usr/local/bin ]; then
 		printf '/usr/local/bin'
 	else
@@ -90,7 +97,7 @@ main() {
 	tmp=$(mktemp -d)
 	trap 'rm -rf "$tmp"' EXIT INT TERM
 
-	say "downloading $name ${SWARMEXEC_VERSION:-(latest)}"
+	say "downloading $name ${VERSION:-(latest)}"
 	fetch "$url/$name" "$tmp/$name" || die "download failed: $url/$name"
 	fetch "$url/SHA256SUMS" "$tmp/SHA256SUMS" || die "download failed: $url/SHA256SUMS"
 
@@ -101,10 +108,17 @@ main() {
 	say "checksum ok"
 
 	dir=$(install_dir)
-	mkdir -p "$dir" || die "cannot create $dir (set SWARMEXEC_INSTALL_DIR)"
+	mkdir -p "$dir" || die "cannot create $dir (set SWARMSHELL_INSTALL_DIR)"
 	chmod 0755 "$tmp/$name"
-	mv "$tmp/$name" "$dir/swarmexec" || die "cannot write $dir/swarmexec (set SWARMEXEC_INSTALL_DIR, or run with sudo yourself)"
-	say "installed $("$dir/swarmexec" --version 2>/dev/null || echo swarmexec) to $dir/swarmexec"
+	mv "$tmp/$name" "$dir/swarmshell" || die "cannot write $dir/swarmshell (set SWARMSHELL_INSTALL_DIR, or run with sudo yourself)"
+	say "installed $("$dir/swarmshell" --version 2>/dev/null || echo swarmshell) to $dir/swarmshell"
+
+	# The client was called swarmexec before v2.0.0. A link keeps an existing
+	# script, alias or cron entry working; it is not an error when it cannot be
+	# written, because the install itself has already succeeded.
+	if ln -sf swarmshell "$dir/swarmexec" 2>/dev/null; then
+		say "linked $dir/swarmexec -> swarmshell (the old name, for now)"
+	fi
 
 	case ":$PATH:" in
 	*":$dir:"*) ;;
