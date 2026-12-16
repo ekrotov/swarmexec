@@ -22,3 +22,9 @@ lint:
 breaking:
   use:
     - FILE
+  # go_package is the Go import path, not the wire: it follows the module name
+  # and changed with it when the client became swarmshell (v2.0.0). Nothing a
+  # peer sees depends on it — the protobuf package, the service name and every
+  # message keep the names they were deployed with, and FILE still guards those.
+  except:
+    - FILE_SAME_GO_PACKAGE
