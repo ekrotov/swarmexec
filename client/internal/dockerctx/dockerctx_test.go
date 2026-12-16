@@ -14,7 +14,7 @@ import (
 
 	"github.com/moby/moby/client"
 
-	"swarmexec/client/internal/clientlog"
+	"swarmshell/client/internal/clientlog"
 )
 
 func TestList(t *testing.T) {

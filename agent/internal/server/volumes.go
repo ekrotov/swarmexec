@@ -11,8 +11,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/internal/pb"
 )
 
 // ListVolumes lists the volumes on this node. Swarm volumes are node-local, so

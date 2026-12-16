@@ -53,7 +53,7 @@ const (
 	// RotateMarkerLabel is set on the temporary secret, valued with the name
 	// it stands in for. A NAME_rotating without it is someone else's secret,
 	// and is left alone.
-	RotateMarkerLabel = "swarmexec.rotating-for"
+	RotateMarkerLabel = "swarmshell.rotating-for"
 	// RotateSteps is the number of steps progress is counted in.
 	RotateSteps = 6
 	// maxSecretNameLen is swarm's limit on an object name.
@@ -228,7 +228,7 @@ func loadRotateState(ctx context.Context, api SecretRotateAPI, name string) (rot
 		}
 	}
 	if st.temp != nil && st.temp.Spec.Labels[RotateMarkerLabel] != name {
-		return st, fmt.Errorf("a secret %q exists that swarmexec did not create for this rotation (no %s=%s label) — refusing to touch it; rename or remove it first",
+		return st, fmt.Errorf("a secret %q exists that swarmshell did not create for this rotation (no %s=%s label) — refusing to touch it; rename or remove it first",
 			temp, RotateMarkerLabel, name)
 	}
 	if st.orig == nil && st.temp == nil {

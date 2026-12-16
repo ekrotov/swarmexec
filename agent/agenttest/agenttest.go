@@ -1,7 +1,7 @@
 // Copyright 2026 Cloud Surfers GmbH
 // SPDX-License-Identifier: Apache-2.0
 
-// Package agenttest starts the real swarmexec agent — server.New, the real
+// Package agenttest starts the real swarmshell agent — server.New, the real
 // interceptor chain, the real TLS configuration and policy loader — on a
 // loopback listener, with a fake Docker daemon behind it, so that tests of the
 // client (or of the agent's wire behaviour) talk to the code they will meet in
@@ -40,11 +40,11 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 
-	"swarmexec/agent/internal/audit"
-	"swarmexec/agent/internal/auth"
-	"swarmexec/agent/internal/server"
-	"swarmexec/agent/internal/tlsconf"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/audit"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/agent/internal/server"
+	"swarmshell/agent/internal/tlsconf"
+	"swarmshell/internal/pb"
 )
 
 // Options selects how the agent authenticates and what it enforces. At least
@@ -52,7 +52,7 @@ import (
 // anyone, and the real one refuses to start that way.
 type Options struct {
 	// Secret turns on shared-secret authentication (the self-signed agent of
-	// `swarmexec init`). Without MTLS the server certificate is generated and
+	// `swarmshell init`). Without MTLS the server certificate is generated and
 	// self-signed, the audit identity is the client-supplied operator name, and
 	// the audit log says identity_verified=false.
 	Secret string

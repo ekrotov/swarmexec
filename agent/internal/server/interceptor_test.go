@@ -13,7 +13,7 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/internal/authmeta"
+	"swarmshell/internal/authmeta"
 )
 
 func ctxWithMD(pairs ...string) context.Context {

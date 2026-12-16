@@ -15,7 +15,7 @@ import (
 	"github.com/docker/cli/cli/connhelper/ssh"
 )
 
-// Every ssh hop swarmexec makes starts its own `ssh` process: one per exec, per
+// Every ssh hop swarmshell makes starts its own `ssh` process: one per exec, per
 // log stream, per port-forward, per stats poll, per node, every refresh cycle.
 // Each of those paid for a TCP handshake, a key exchange and an authentication
 // before a single byte of ours moved — against a bastion that was already
@@ -27,7 +27,7 @@ import (
 //
 // This is deliberately built out of ssh's own options rather than a master
 // process we start and have to reap. A master we owned would need a lifetime,
-// a shutdown path and a story for the case where swarmexec is killed — and a
+// a shutdown path and a story for the case where swarmshell is killed — and a
 // leftover master that nobody can reach is worse than no sharing at all.
 // ControlPersist gives the master a lifetime that survives us without needing
 // us.
@@ -37,13 +37,13 @@ import (
 // deliberately configured ControlPath themselves needs a way to keep it, and
 // sharing is the kind of thing that is blamed first when a bastion misbehaves.
 // Setting it to 0/off/false returns behaviour to one process per dial exactly.
-const sshMuxEnv = "SWARMEXEC_SSH_MULTIPLEX"
+const sshMuxEnv = "SWARMSHELL_SSH_MULTIPLEX"
 
 // sshMuxPersist is how long the master outlives its last channel.
 //
 // Not "yes": a master that never exits on its own is a process an operator did
 // not start, cannot see, and will find still holding a bastion connection hours
-// after closing the tool. A minute covers the way swarmexec actually works —
+// after closing the tool. A minute covers the way swarmshell actually works —
 // the ui refreshes every ten seconds, and a run of commands in a terminal comes
 // in bursts — while bounding how long anything of ours lives past the exit.
 const sshMuxPersist = "60s"
@@ -143,7 +143,7 @@ func sshMuxDir() string {
 		}
 		base = cache
 	}
-	dir := filepath.Join(base, "swarmexec", "ssh")
+	dir := filepath.Join(base, "swarmshell", "ssh")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return ""
 	}

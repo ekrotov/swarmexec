@@ -6,10 +6,10 @@ package mcp
 import (
 	"testing"
 
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/mcpaccess"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/stackfile"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/mcpaccess"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/stackfile"
 )
 
 // sanitizeStacks, piece by piece: file-side credentials masked (saying when

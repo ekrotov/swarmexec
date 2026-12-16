@@ -15,8 +15,8 @@ import (
 	"google.golang.org/grpc/connectivity"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/pb"
 )
 
 func version(t *testing.T, ac *Client, n resolve.Node) {

@@ -12,14 +12,14 @@ import (
 
 // SEC-08: a set-but-invalid environment value aborts the start, like an invalid
 // flag. It used to fall back to the default silently — for
-// SWARMEXEC_ALLOW_LEGACY_SECRET (default true) that left the unsafe path open.
+// SWARMSHELL_ALLOW_LEGACY_SECRET (default true) that left the unsafe path open.
 func TestParse_InvalidEnvIsAnError(t *testing.T) {
 	cases := []struct{ key, val string }{
-		{"SWARMEXEC_ALLOW_LEGACY_SECRET", "flase"},
-		{"SWARMEXEC_SELF_SIGNED", "maybe"},
-		{"SWARMEXEC_MAX_STREAMS", "ten"},
-		{"SWARMEXEC_PORT", "94x3"},
-		{"SWARMEXEC_DRAIN_TIMEOUT", "5"}, // a duration needs a unit
+		{"SWARMSHELL_ALLOW_LEGACY_SECRET", "flase"},
+		{"SWARMSHELL_SELF_SIGNED", "maybe"},
+		{"SWARMSHELL_MAX_STREAMS", "ten"},
+		{"SWARMSHELL_PORT", "94x3"},
+		{"SWARMSHELL_DRAIN_TIMEOUT", "5"}, // a duration needs a unit
 	}
 	for _, c := range cases {
 		t.Run(c.key, func(t *testing.T) {
@@ -36,9 +36,9 @@ func TestParse_InvalidEnvIsAnError(t *testing.T) {
 }
 
 func TestParse_ValidEnvStillWorks(t *testing.T) {
-	t.Setenv("SWARMEXEC_ALLOW_LEGACY_SECRET", " No ")
-	t.Setenv("SWARMEXEC_DRAIN_TIMEOUT", "7s")
-	t.Setenv("SWARMEXEC_MAX_STREAMS", "12")
+	t.Setenv("SWARMSHELL_ALLOW_LEGACY_SECRET", " No ")
+	t.Setenv("SWARMSHELL_DRAIN_TIMEOUT", "7s")
+	t.Setenv("SWARMSHELL_MAX_STREAMS", "12")
 	c, err := Parse(nil, io.Discard)
 	if err != nil {
 		t.Fatal(err)
@@ -49,7 +49,7 @@ func TestParse_ValidEnvStillWorks(t *testing.T) {
 }
 
 func TestParse_InvalidEnvDoesNotBlockVersion(t *testing.T) {
-	t.Setenv("SWARMEXEC_ALLOW_LEGACY_SECRET", "flase")
+	t.Setenv("SWARMSHELL_ALLOW_LEGACY_SECRET", "flase")
 	c, err := Parse([]string{"-version"}, io.Discard)
 	if err != nil || !c.ShowVersion {
 		t.Errorf("-version with a bad env: %v %+v", err, c)

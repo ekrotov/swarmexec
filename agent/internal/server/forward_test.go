@@ -20,9 +20,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/internal/forwardmux"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/internal/forwardmux"
+	"swarmshell/internal/pb"
 )
 
 // --- fake PortForward stream ---

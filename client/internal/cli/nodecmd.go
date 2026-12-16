@@ -16,11 +16,11 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/dockerfmt"
-	"swarmexec/internal/pb"
-	"swarmexec/internal/prunesched"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/dockerfmt"
+	"swarmshell/internal/pb"
+	"swarmshell/internal/prunesched"
 )
 
 // The `node` group is the cli twin of the TUI's Nodes tab (review P-02): the
@@ -35,7 +35,7 @@ func newNodeCmd(g *globalFlags) *cobra.Command {
 		Aliases: []string{"nodes"},
 		Short:   "List the swarm's nodes, prune them, set availability and labels, schedule prunes",
 	})
-	cmd.AddCommand(newNodeLsCmd(g), newNodePruneCmd(g), newNodeUpdateCmd(g), newPruneScheduleCmd(g, "swarmexec node prune-schedule"))
+	cmd.AddCommand(newNodeLsCmd(g), newNodePruneCmd(g), newNodeUpdateCmd(g), newPruneScheduleCmd(g, "swarmshell node prune-schedule"))
 	return cmd
 }
 
@@ -219,9 +219,9 @@ func newNodePruneCmd(g *globalFlags) *cobra.Command {
 			"Before pruning it shows what each category would free, as the agent last\n" +
 			"measured it, and asks; --yes answers in advance. Without a terminal and\n" +
 			"without --yes nothing is pruned.",
-		Example: "  swarmexec node prune worker-1\n" +
-			"  swarmexec node prune worker-1 --categories containers,images --yes\n" +
-			"  swarmexec node prune worker-1 --containers-until 2h",
+		Example: "  swarmshell node prune worker-1\n" +
+			"  swarmshell node prune worker-1 --categories containers,images --yes\n" +
+			"  swarmshell node prune worker-1 --containers-until 2h",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runNodePrune(cmd, g, f, args[0])
@@ -344,8 +344,8 @@ func newNodeUpdateCmd(g *globalFlags) *cobra.Command {
 			"no rolling update. Draining moves every task off the node, so it asks first\n" +
 			"(--yes answers in advance); active and pause apply directly — pause only\n" +
 			"stops new placements.",
-		Example: "  swarmexec node update worker-1 --availability drain --yes\n" +
-			"  swarmexec node update worker-1 --label-add zone=b --label-rm old",
+		Example: "  swarmshell node update worker-1 --availability drain --yes\n" +
+			"  swarmshell node update worker-1 --label-add zone=b --label-rm old",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runNodeUpdate(cmd, g, f, args[0])

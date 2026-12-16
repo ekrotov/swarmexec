@@ -12,13 +12,13 @@ import (
 
 	"github.com/moby/moby/client"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/dockerctx"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmapi"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/dockerctx"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmapi"
+	"swarmshell/client/internal/swarmops"
 )
 
 // Switching cluster used to mean tearing the whole UI down and building it

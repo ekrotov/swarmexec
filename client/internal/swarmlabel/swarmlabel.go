@@ -1,7 +1,7 @@
 // Copyright 2026 Cloud Surfers GmbH
 // SPDX-License-Identifier: Apache-2.0
 
-// Package swarmlabel names the Docker labels swarmexec reads but does not own.
+// Package swarmlabel names the Docker labels swarmshell reads but does not own.
 //
 // They are `docker stack deploy`'s, and they are the only thing that makes a
 // stack a stack: the engine has no stack object, just services, networks,
@@ -16,7 +16,7 @@ const (
 
 	// StackImage records the image reference as it was written in the compose
 	// file, before the digest was resolved. `docker stack deploy` sets it;
-	// swarmexec strips it when it renders a spec back out as compose, so a
+	// swarmshell strips it when it renders a spec back out as compose, so a
 	// round trip does not grow a field the operator never wrote.
 	StackImage = "com.docker.stack.image"
 )

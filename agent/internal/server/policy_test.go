@@ -12,8 +12,8 @@ import (
 
 	"google.golang.org/grpc/codes"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/internal/pb"
 )
 
 // End to end through a real RPC: the policy refuses, the client gets

@@ -15,9 +15,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/agent/internal/hostlink"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/agent/internal/hostlink"
+	"swarmshell/internal/pb"
 )
 
 // An overlay network's state is per node: each daemon keeps its own copy of

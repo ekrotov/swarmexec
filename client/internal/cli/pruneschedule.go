@@ -11,9 +11,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/prunesched"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/prunesched"
 )
 
 type pruneScheduleSetFlags struct {
@@ -32,7 +32,7 @@ func newPruneScheduleCmd(g *globalFlags, path string) *cobra.Command {
 		Long: "The agents can prune their node on a schedule: stopped containers, unused\n" +
 			"images, build cache and unused local networks by default; volumes only when\n" +
 			"added explicitly. The schedule is stored as container labels on the agent\n" +
-			"service (swarmexec.prune.*), so setting it restarts the agents one by one.",
+			"service (swarmshell.prune.*), so setting it restarts the agents one by one.",
 	})
 	cmd.AddCommand(&cobra.Command{
 		Use:   "show",
@@ -87,9 +87,9 @@ func newPruneScheduleCmd(g *globalFlags, path string) *cobra.Command {
 // newHiddenPruneScheduleCmd is the old top-level `prune-schedule`: it still
 // works, out of the help.
 func newHiddenPruneScheduleCmd(g *globalFlags) *cobra.Command {
-	cmd := newPruneScheduleCmd(g, "swarmexec node prune-schedule")
+	cmd := newPruneScheduleCmd(g, "swarmshell node prune-schedule")
 	cmd.Hidden = true
-	cmd.Annotations = map[string]string{renamedAnnotation: "swarmexec node prune-schedule"}
+	cmd.Annotations = map[string]string{renamedAnnotation: "swarmshell node prune-schedule"}
 	return cmd
 }
 

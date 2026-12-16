@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"strings"
 
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/swarmops"
 
 	"github.com/rivo/tview"
 )

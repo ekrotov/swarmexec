@@ -14,12 +14,12 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/dockerfmt"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/dockerfmt"
+	"swarmshell/internal/pb"
 )
 
 // nodesTab is the Nodes tab: the swarm's nodes, with what each one holds
@@ -725,7 +725,7 @@ func nodeUsageSection(n clusterread.NodeInfo, use nodeUsage, known bool) string 
 // without this line a node can sit at 90% with every service on it idle and
 // nothing on screen explains the gap.
 //
-// It is a total, not a list. Which container specifically is `swarmexec stats
+// It is a total, not a list. Which container specifically is `swarmshell stats
 // --all`, and repeating that here would be a second, smaller version of a
 // view that already exists.
 //

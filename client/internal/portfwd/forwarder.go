@@ -22,10 +22,10 @@ import (
 	"sync"
 	"time"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/agenterr"
-	"swarmexec/client/internal/resolve"
-	pb "swarmexec/internal/pb"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/agenterr"
+	"swarmshell/client/internal/resolve"
+	pb "swarmshell/internal/pb"
 )
 
 // Params is one forward as the operator asked for it.

@@ -16,9 +16,9 @@ import (
 	"github.com/moby/moby/client"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/swarmops"
 )
 
 func (m *listManager) TaskList(context.Context, client.TaskListOptions) (client.TaskListResult, error) {

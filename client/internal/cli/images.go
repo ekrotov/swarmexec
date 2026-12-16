@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"strings"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmops"
 )
 
 // Images are node-local and the manager API cannot see them at all — a node

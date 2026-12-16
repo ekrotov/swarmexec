@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/dockerfmt"
-	pb "swarmexec/internal/pb"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/dockerfmt"
+	pb "swarmshell/internal/pb"
 )
 
 // The log view shows what a container SAID. It said nothing about being killed
@@ -39,8 +39,8 @@ const (
 // Docker emits over twenty container actions, and several of them are caused by
 // this tool: opening a shell produces exec_create, exec_start and attach, and a
 // resize produces one event per keystroke-sized window change. Showing those
-// would make the view report on itself — the operator would watch swarmexec
-// narrate swarmexec. What is left is what the container did on its own.
+// would make the view report on itself — the operator would watch swarmshell
+// narrate swarmshell. What is left is what the container did on its own.
 var interestingEvents = map[string]bool{
 	"die":     true,
 	"kill":    true,
@@ -82,7 +82,7 @@ func watchContainerEvents(ctx context.Context, ac *agentcall.Client, ep resolve.
 			reported = true
 			if agentTooOld(err) {
 				note("container events unavailable — the agent on "+dockerfmt.OrDash(ep.NodeName)+
-					" predates this feature (swarmexec init --force)", toneNeutral)
+					" predates this feature (swarmshell init --force)", toneNeutral)
 			} else {
 				note("container events unavailable: "+err.Error(), toneNeutral)
 			}

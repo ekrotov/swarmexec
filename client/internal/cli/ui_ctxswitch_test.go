@@ -10,9 +10,9 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/dockerctx"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/dockerctx"
+	"swarmshell/client/internal/resolve"
 )
 
 // A sidebar switch is the TUI's own business: docker's stored current context

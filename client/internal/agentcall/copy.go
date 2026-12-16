@@ -9,11 +9,11 @@ import (
 	"io"
 	"time"
 
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/pb"
 )
 
-// The three calls behind `swarmexec cp` (CONTRACT.md §3.11). Unlike the other
+// The three calls behind `swarmshell cp` (CONTRACT.md §3.11). Unlike the other
 // container calls they are not bounded by containerCallTimeout: a copy is as
 // long as the file is. Only the dial is bounded; the transfer runs under the
 // caller's context, which is what Ctrl-C cancels.

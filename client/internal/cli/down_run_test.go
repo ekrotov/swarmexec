@@ -10,9 +10,9 @@ import (
 
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/agentdeploy"
-	"swarmexec/client/internal/session"
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/client/internal/agentdeploy"
+	"swarmshell/client/internal/session"
+	"swarmshell/client/internal/swarmfake"
 )
 
 // agentSwarm is a cluster with the agent deployed: its service, shared
@@ -142,7 +142,7 @@ func TestDownRun(t *testing.T) {
 		return out, q.String(), err
 	}
 	// A declined confirmation is the command's "no", not a transport failure
-	// (review CLI-03): exit 1, and reportError prints "swarmexec: aborted".
+	// (review CLI-03): exit 1, and reportError prints "swarmshell: aborted".
 	aborted := func(t *testing.T, err error) {
 		t.Helper()
 		var ce *cliError

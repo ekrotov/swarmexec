@@ -17,9 +17,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/agent/internal/metrics"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/agent/internal/metrics"
+	"swarmshell/internal/pb"
 )
 
 // gateStream is the bare grpc.ServerStream the gate sees in these tests; the
@@ -135,7 +135,7 @@ func TestStreamGate_LeavesOtherMethodsAlone(t *testing.T) {
 	srv, _ := newTestServer(newFakeDocker(), auth.AllowAll{}, Options{MaxStreams: 1})
 	srv.StartDrain()
 	ran := false
-	err := viaGate(srv, "/swarmexec.Agent/SomethingElse", context.Background(), func(context.Context) error { ran = true; return nil })
+	err := viaGate(srv, "/swarmshell.Agent/SomethingElse", context.Background(), func(context.Context) error { ran = true; return nil })
 	if err != nil || !ran {
 		t.Fatalf("an ungated method was blocked: ran=%v err=%v", ran, err)
 	}

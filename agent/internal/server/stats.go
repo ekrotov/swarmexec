@@ -7,9 +7,9 @@ import (
 	"context"
 	"time"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/agent/internal/statsampler"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/agent/internal/statsampler"
+	"swarmshell/internal/pb"
 )
 
 // Stats reports resource usage of the containers on this node. Container stats

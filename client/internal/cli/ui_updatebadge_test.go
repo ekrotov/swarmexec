@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/resolve"
 )
 
 func TestUpdateBadge(t *testing.T) {

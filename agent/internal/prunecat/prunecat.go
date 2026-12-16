@@ -13,8 +13,8 @@ import (
 	"slices"
 	"strings"
 
-	"swarmexec/internal/pb"
-	"swarmexec/internal/prunesched"
+	"swarmshell/internal/pb"
+	"swarmshell/internal/prunesched"
 )
 
 // Category ties a wire category to its label name and authz action.

@@ -14,15 +14,15 @@ import (
 	"github.com/moby/moby/client"
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/agentdeploy"
-	"swarmexec/client/internal/clockskew"
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/client/internal/updatecheck"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/agentdeploy"
+	"swarmshell/client/internal/clockskew"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/client/internal/updatecheck"
+	"swarmshell/internal/dockerfmt"
 )
 
 type doctorFlags struct {
@@ -57,7 +57,7 @@ type doctorReport struct {
 	Healthy       bool   `json:"healthy"`
 	// SpecDrift is how the deployed agent service differs from the one init
 	// writes. Empty is the normal answer; anything here means the cluster is
-	// running a spec from an older swarmexec, or one edited by hand.
+	// running a spec from an older swarmshell, or one edited by hand.
 	SpecDrift []agentdeploy.Finding `json:"spec_drift,omitempty"`
 	Nodes     []doctorNode          `json:"nodes,omitempty"`
 	// ConfigError is why the agents were not probed: the agent configuration
@@ -215,14 +215,14 @@ func printDoctorTable(out io.Writer, r doctorReport, swarmNodes int) {
 		}
 		fmt.Fprintln(out)
 	} else {
-		fmt.Fprintln(out, "agent:   NOT DEPLOYED — run `swarmexec init`")
+		fmt.Fprintln(out, "agent:   NOT DEPLOYED — run `swarmshell init`")
 	}
 
 	if r.ConfigError != "" {
 		fmt.Fprintf(out, "config:  agent configuration incomplete, agents not probed: %s\n", r.ConfigError)
 	}
 	if len(r.SpecDrift) > 0 {
-		fmt.Fprintf(out, "spec:    DRIFTED from what `swarmexec init` writes (%s)\n", plural(len(r.SpecDrift), "difference"))
+		fmt.Fprintf(out, "spec:    DRIFTED from what `swarmshell init` writes (%s)\n", plural(len(r.SpecDrift), "difference"))
 		for _, d := range r.SpecDrift {
 			fmt.Fprintf(out, "         - %s\n", d)
 		}

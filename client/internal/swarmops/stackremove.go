@@ -11,7 +11,7 @@ import (
 
 	"github.com/moby/moby/client"
 
-	"swarmexec/client/internal/swarmlabel"
+	"swarmshell/client/internal/swarmlabel"
 )
 
 // Removing a stack is the most destructive thing this program does: it is the

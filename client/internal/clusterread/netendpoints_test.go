@@ -16,12 +16,12 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/fanout"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmfake"
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/fanout"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmfake"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/pb"
 )
 
 // tid is a task id of the right shape (25 lowercase alphanumerics).

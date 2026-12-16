@@ -12,8 +12,8 @@ import (
 	"strconv"
 	"strings"
 
-	"swarmexec/client/internal/swarmapi"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/swarmapi"
+	"swarmshell/internal/dockerfmt"
 
 	"github.com/moby/moby/api/types/network"
 	"github.com/moby/moby/api/types/swarm"

@@ -27,9 +27,9 @@ import (
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/metadata"
 
-	"swarmexec/client/internal/config"
-	"swarmexec/internal/authmeta"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/config"
+	"swarmshell/internal/authmeta"
+	"swarmshell/internal/pb"
 )
 
 // These tests pin down what Dial promises its callers, against a real TLS

@@ -7,9 +7,9 @@ import (
 	"context"
 	"time"
 
-	"swarmexec/client/internal/fanout"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/fanout"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/pb"
 )
 
 // Overlay endpoint state is per node: each daemon keeps its own networkdb copy

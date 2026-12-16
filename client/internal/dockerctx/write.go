@@ -75,13 +75,13 @@ func Exists(name string) bool {
 	return err == nil
 }
 
-// ProxyJumpKey is the context-metadata key under which swarmexec stores an
+// ProxyJumpKey is the context-metadata key under which swarmshell stores an
 // ssh ProxyJump (comma-separated jump hosts). Docker ignores unknown metadata
 // keys, so this rides along in the standard context without breaking `docker`.
-const ProxyJumpKey = "swarmexec.ssh.proxyjump"
+const ProxyJumpKey = "swarmshell.ssh.proxyjump"
 
 // CreateOptions describes a context to create. Host must carry a supported
-// scheme (ssh/tcp/unix/npipe). ProxyJump (ssh only) is stored so swarmexec can
+// scheme (ssh/tcp/unix/npipe). ProxyJump (ssh only) is stored so swarmshell can
 // inject `-J` into both the Docker-API and agent-tunnel ssh connections.
 type CreateOptions struct {
 	Name        string

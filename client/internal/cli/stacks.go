@@ -7,9 +7,9 @@ import (
 	"sort"
 	"strings"
 
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/secscan"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/secscan"
+	"swarmshell/client/internal/swarmops"
 )
 
 // noStackLabel names the bucket for services that carry no stack label — one

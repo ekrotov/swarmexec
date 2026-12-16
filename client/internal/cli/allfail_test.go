@@ -9,7 +9,7 @@ import (
 
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/client/internal/swarmfake"
 )
 
 // A cluster whose agent service is deployed but whose agents all refuse the

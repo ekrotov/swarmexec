@@ -15,7 +15,7 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/moby/moby/client"
 
-	"swarmexec/client/internal/swarmlabel"
+	"swarmshell/client/internal/swarmlabel"
 )
 
 // Deploying a stack is CLIENT-side work: the engine has no "deploy a stack"

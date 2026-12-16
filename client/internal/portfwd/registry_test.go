@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/resolve"
 )
 
 func cand(id, service, node string) resolve.Candidate {

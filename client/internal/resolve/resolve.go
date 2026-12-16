@@ -24,9 +24,9 @@ import (
 
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/imageref"
-	"swarmexec/client/internal/secscan"
-	"swarmexec/client/internal/swarmlabel"
+	"swarmshell/client/internal/imageref"
+	"swarmshell/client/internal/secscan"
+	"swarmshell/client/internal/swarmlabel"
 )
 
 // DockerClient is the subset of the Docker SDK the resolver needs. The real
@@ -507,12 +507,12 @@ func (r *Resolver) resolveContainerID(ctx context.Context, id, nodeHint string) 
 // the way out; for anything else, a typo is far likelier.
 func unknownTarget(id string) error {
 	if isHexID(id) && len(id) < MinIDPrefix {
-		return fmt.Errorf("no such service %q — a task or container ID prefix needs at least %d characters; `swarmexec ps` lists what is running", id, MinIDPrefix)
+		return fmt.Errorf("no such service %q — a task or container ID prefix needs at least %d characters; `swarmshell ps` lists what is running", id, MinIDPrefix)
 	}
 	if isHexID(id) {
 		return fmt.Errorf("no service, task or swarm container %q — for a container started outside swarm, pass --node <hostname|ip|nodeID>", id)
 	}
-	return fmt.Errorf("no such service, task or container %q — `swarmexec ps` lists what is running", id)
+	return fmt.Errorf("no such service, task or container %q — `swarmshell ps` lists what is running", id)
 }
 
 // isHexID says whether s could be a (prefix of a) container ID.

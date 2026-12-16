@@ -12,7 +12,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"swarmexec/client/internal/cli"
+	"swarmshell/client/internal/cli"
 )
 
 const (

@@ -11,9 +11,9 @@ import (
 
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/clientlog"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/updatecheck"
+	"swarmshell/client/internal/clientlog"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/updatecheck"
 )
 
 // checkForUpdate is the release check (F17). A variable so the package's
@@ -33,8 +33,8 @@ func (g *globalFlags) configDir() string {
 	return filepath.Dir(p)
 }
 
-// newerRelease is a swarmexec release newer than this binary, if cfg allows
-// asking (ui.check_updates, SWARMEXEC_NO_UPDATE_CHECK) and the site — or the
+// newerRelease is a swarmshell release newer than this binary, if cfg allows
+// asking (ui.check_updates, SWARMSHELL_NO_UPDATE_CHECK) and the site — or the
 // day-old cache — knows one. Silent on every failure.
 func (g *globalFlags) newerRelease(ctx context.Context, cfg config.Config) (string, bool) {
 	if !cfg.UI.UpdateChecks() {
@@ -98,7 +98,7 @@ func (u *ui) showNewerRelease(newer string) {
 // (0: not drawn yet).
 func updateNotice(newer string, width int) string {
 	v := tview.Escape(newer)
-	full := " [yellow]swarmexec " + v + " is available[white] — see " + updatecheck.InstallURL
+	full := " [yellow]swarmshell " + v + " is available[white] — see " + updatecheck.InstallURL
 	if width == 0 || tview.TaggedStringWidth(full) <= width {
 		return full
 	}
@@ -108,7 +108,7 @@ func updateNotice(newer string, width int) string {
 // helpTitle is the ? overlay's title: it names the version, which a narrow
 // status line leaves out (T-17), and a newer release when there is one.
 func (u *ui) helpTitle() string {
-	t := " keybindings — swarmexec " + tview.Escape(u.binaryVersion())
+	t := " keybindings — swarmshell " + tview.Escape(u.binaryVersion())
 	if u.newerRelease != "" {
 		t += " (" + tview.Escape(u.newerRelease) + " available)"
 	}

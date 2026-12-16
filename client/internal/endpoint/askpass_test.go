@@ -36,8 +36,8 @@ func TestParseSSHVersion(t *testing.T) {
 }
 
 func TestAskpassScriptQuotesThePath(t *testing.T) {
-	got := askpassScript("/opt/it's here/swarmexec")
-	want := "#!/bin/sh\nexec '/opt/it'\\''s here/swarmexec' __askpass \"$@\"\n"
+	got := askpassScript("/opt/it's here/swarmshell")
+	want := "#!/bin/sh\nexec '/opt/it'\\''s here/swarmshell' __askpass \"$@\"\n"
 	if got != want {
 		t.Errorf("script:\n%s\nwant:\n%s", got, want)
 	}

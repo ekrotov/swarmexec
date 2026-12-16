@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/resolve"
 )
 
 // Characterization of exec_run's argument checks, container pick and errors,

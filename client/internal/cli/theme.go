@@ -4,7 +4,7 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/config"
+	"swarmshell/client/internal/config"
 )
 
 // This file centralises the TUI's visual theme: the border glyphs and the

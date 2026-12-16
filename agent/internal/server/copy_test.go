@@ -19,8 +19,8 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/internal/pb"
 )
 
 // A fake CopyFrom stream: it keeps what the handler sent.

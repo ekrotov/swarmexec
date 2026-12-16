@@ -10,7 +10,7 @@ import (
 	"github.com/moby/moby/api/types/mount"
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/imageref"
+	"swarmshell/client/internal/imageref"
 )
 
 // rootUserAnalyzer flags services whose container is not pinned to a non-root

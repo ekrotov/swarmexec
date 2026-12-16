@@ -11,8 +11,8 @@ import (
 
 	"google.golang.org/grpc/credentials"
 
-	"swarmexec/client/internal/config"
-	"swarmexec/internal/authmeta"
+	"swarmshell/client/internal/config"
+	"swarmshell/internal/authmeta"
 )
 
 func TestLoadTLS_InsecureSkipsVerify(t *testing.T) {

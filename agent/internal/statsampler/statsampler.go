@@ -12,7 +12,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"strings"
-	"swarmexec/agent/internal/safego"
+	"swarmshell/agent/internal/safego"
 	"sync"
 	"time"
 

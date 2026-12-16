@@ -35,9 +35,9 @@ func TestPortfwdStaysBelowTheCLI(t *testing.T) {
 			switch {
 			case strings.Contains(p, "tview"), strings.Contains(p, "tcell"):
 				t.Errorf("%s imports %s; a forward has no screen", path, p)
-			case p == "swarmexec/client/internal/cli":
+			case p == "swarmshell/client/internal/cli":
 				t.Errorf("%s imports the cli package; cli starts forwards, never the reverse", path)
-			case p == "swarmexec/client/internal/dial":
+			case p == "swarmshell/client/internal/dial":
 				t.Errorf("%s imports dial; agent connections belong to agentcall", path)
 			}
 		}

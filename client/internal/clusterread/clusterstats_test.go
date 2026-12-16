@@ -7,8 +7,8 @@ import (
 	"reflect"
 	"testing"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/resolve"
 )
 
 func TestStatsTargets(t *testing.T) {

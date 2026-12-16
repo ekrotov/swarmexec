@@ -10,7 +10,7 @@ import (
 	"github.com/moby/moby/api/types/network"
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/client/internal/swarmfake"
 )
 
 // KOR-01 / TST-04: the TUI editors' data layer must leave the entries the

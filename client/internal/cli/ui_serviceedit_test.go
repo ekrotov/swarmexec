@@ -13,7 +13,7 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/swarmops"
 )
 
 // The service editors end to end (review Q-01): each opens on the fake

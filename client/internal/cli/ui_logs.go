@@ -14,10 +14,10 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/logfmt"
-	"swarmexec/client/internal/logstream"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/logfmt"
+	"swarmshell/client/internal/logstream"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/dockerfmt"
 )
 
 // logDefaults resolves the log view's initial format+filter from config,
@@ -346,7 +346,7 @@ func (u *ui) showLastExitedLogs(service string) {
 }
 
 // showStackLogs follows every container of every service in a stack, like
-// `swarmexec logs --stack`. The members come from the last fetch rather than
+// `swarmshell logs --stack`. The members come from the last fetch rather than
 // from the tree, so a folded service is followed as well as an open one.
 func (u *ui) showStackLogs(stack string) {
 	if stack == noStackLabel {
@@ -358,7 +358,7 @@ func (u *ui) showStackLogs(stack string) {
 	case len(members) == 0:
 		u.info(fmt.Sprintf("stack %s has no running container to follow.", stack))
 	case len(members) > stackLogLimit:
-		u.info(fmt.Sprintf("stack %s has %d running containers; following more than %d at once is not readable and costs every agent a stream each.\n\nOpen logs on its services one at a time, or use swarmexec logs --stack %s with --grep.",
+		u.info(fmt.Sprintf("stack %s has %d running containers; following more than %d at once is not readable and costs every agent a stream each.\n\nOpen logs on its services one at a time, or use swarmshell logs --stack %s with --grep.",
 			stack, len(members), stackLogLimit, stack))
 	default:
 		u.showMemberLogs("stack logs", stack, members, true, "")

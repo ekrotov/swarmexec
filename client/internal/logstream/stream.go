@@ -15,11 +15,11 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/agenterr"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/dockerfmt"
-	pb "swarmexec/internal/pb"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/agenterr"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/dockerfmt"
+	pb "swarmshell/internal/pb"
 )
 
 const (

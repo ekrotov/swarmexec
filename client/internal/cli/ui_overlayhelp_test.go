@@ -10,7 +10,7 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/internal/pb"
+	"swarmshell/internal/pb"
 )
 
 // pressViaApp delivers r the way the event loop does with the app's input

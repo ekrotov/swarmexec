@@ -9,8 +9,8 @@ import (
 
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/imageref"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/imageref"
+	"swarmshell/client/internal/resolve"
 )
 
 // digestPinned is the case the shortened cell cannot serve: the hex is the

@@ -14,8 +14,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/endpoint"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/endpoint"
 )
 
 // An upgraded client talking to an agent that predates connection-bound
@@ -28,7 +28,7 @@ func TestExplainSession_ExplainsARejectedSecret(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected an error")
 	}
-	for _, want := range []string{"swarmexec init --force", "legacy_secret", "does not match"} {
+	for _, want := range []string{"swarmshell init --force", "legacy_secret", "does not match"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("hint does not mention %q: %v", want, err)
 		}

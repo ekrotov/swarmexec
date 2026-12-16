@@ -8,13 +8,13 @@ import (
 	"sort"
 	"time"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/dockerfmt"
 )
 
 // Live container usage, one row per container — what the MCP tool `stats`
-// and the CLI's `swarmexec stats` both answer. One implementation, so the
+// and the CLI's `swarmshell stats` both answer. One implementation, so the
 // assistant and the operator cannot be told two different things about the
 // same container (review P-03).
 

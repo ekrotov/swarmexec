@@ -12,8 +12,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/agent/agenttest"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/agenttest"
+	"swarmshell/internal/pb"
 )
 
 // SEC-08: when the container cannot be inspected its service is unknown, so a

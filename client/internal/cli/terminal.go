@@ -16,10 +16,10 @@ import (
 	"github.com/hinshun/vt10x"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/session"
-	pb "swarmexec/internal/pb"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/session"
+	pb "swarmshell/internal/pb"
 )
 
 // terminalView is a tview primitive that embeds a vt10x terminal emulator and

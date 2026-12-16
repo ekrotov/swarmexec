@@ -35,7 +35,7 @@ func TestOnlyAgentcallDialsAgents(t *testing.T) {
 		for _, imp := range f.Imports {
 			p, _ := strconv.Unquote(imp.Path.Value)
 			switch {
-			case p == "swarmexec/client/internal/dial" && dir != "agentcall" && dir != "dial":
+			case p == "swarmshell/client/internal/dial" && dir != "agentcall" && dir != "dial":
 				t.Errorf("%s imports dial; agent connections belong to agentcall", path)
 			case dir == "agentcall" && strings.Contains(p, "tview"):
 				t.Errorf("%s imports %s; agentcall must stay free of the TUI", path, p)

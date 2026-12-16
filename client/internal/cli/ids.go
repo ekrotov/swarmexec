@@ -6,7 +6,7 @@ package cli
 import (
 	"time"
 
-	"swarmexec/client/internal/clusterread"
+	"swarmshell/client/internal/clusterread"
 )
 
 // uptime renders how long a container has run, compactly ("3d4h").

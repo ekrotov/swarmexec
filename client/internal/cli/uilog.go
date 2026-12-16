@@ -14,7 +14,7 @@ import (
 
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/logfmt"
+	"swarmshell/client/internal/logfmt"
 )
 
 // logBufferCap bounds how many raw lines a log view keeps so it can re-render
@@ -173,7 +173,7 @@ func (v *logViewer) autoVerdictLocked() (logfmt.Format, string, bool) {
 
 // sampleLocked collects the raw lines the detector may look at. Notes are ours,
 // not the container's — feeding the view's own reconnect and event lines to the
-// detector would have it classify swarmexec. Caller holds mu.
+// detector would have it classify swarmshell. Caller holds mu.
 func (v *logViewer) sampleLocked() []string {
 	out := make([]string, 0, min(len(v.rows), logfmt.DetectSample))
 	for i := len(v.rows) - 1; i >= 0 && len(out) < logfmt.DetectSample; i-- {

@@ -20,7 +20,7 @@ import (
 	"log/slog"
 	"slices"
 	"strings"
-	"swarmexec/agent/internal/safego"
+	"swarmshell/agent/internal/safego"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -33,15 +33,15 @@ import (
 	"google.golang.org/grpc/peer"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/agent/internal/audit"
-	"swarmexec/agent/internal/auth"
-	"swarmexec/agent/internal/limits"
-	"swarmexec/agent/internal/muxpool"
-	"swarmexec/agent/internal/reclaim"
-	"swarmexec/agent/internal/scheduler"
-	"swarmexec/agent/internal/statsampler"
-	"swarmexec/agent/internal/volsize"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/audit"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/agent/internal/limits"
+	"swarmshell/agent/internal/muxpool"
+	"swarmshell/agent/internal/reclaim"
+	"swarmshell/agent/internal/scheduler"
+	"swarmshell/agent/internal/statsampler"
+	"swarmshell/agent/internal/volsize"
+	"swarmshell/internal/pb"
 )
 
 // Options tunes per-session behavior.

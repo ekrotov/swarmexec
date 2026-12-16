@@ -18,11 +18,11 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/internal/pb"
 )
 
-// The two halves of `swarmexec cp` (CONTRACT.md §3.11). Both go through the
+// The two halves of `swarmshell cp` (CONTRACT.md §3.11). Both go through the
 // Engine's archive endpoint, which is the whole point: it needs nothing inside
 // the container — not even tar, which distroless and scratch images, the very
 // images one wants a file out of, do not carry.

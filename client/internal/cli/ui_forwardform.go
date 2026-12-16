@@ -17,12 +17,12 @@ import (
 	"github.com/moby/moby/client"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/portfwd"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmapi"
-	"swarmexec/internal/dockerfmt"
-	pb "swarmexec/internal/pb"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/portfwd"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmapi"
+	"swarmshell/internal/dockerfmt"
+	pb "swarmshell/internal/pb"
 )
 
 // normalizeForwardAddress trims an address typed into the form, drops the
@@ -439,7 +439,7 @@ func (u *ui) portPrompt(c resolve.Candidate) {
 }
 
 // openForwardForm runs the dialog: container port, local port, address — the
-// same three things `swarmexec port-forward --address A svc L:R` takes — and
+// same three things `swarmshell port-forward --address A svc L:R` takes — and
 // hands a valid, conflict-free spec to start once the form has closed.
 //
 // The container port is suggested from the container's real ports, which the

@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/fanout"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/fanout"
+	"swarmshell/client/internal/resolve"
 )
 
 // A volume operation whose context ended before a node was reached must say so

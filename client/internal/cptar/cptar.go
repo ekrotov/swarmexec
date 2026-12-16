@@ -1,7 +1,7 @@
 // Copyright 2026 Cloud Surfers GmbH
 // SPDX-License-Identifier: Apache-2.0
 
-// Package cptar packs and unpacks the tar streams `swarmexec cp` moves between
+// Package cptar packs and unpacks the tar streams `swarmshell cp` moves between
 // the workstation and a container.
 //
 // Unpacking is the dangerous half, and it is dangerous on the workstation, not

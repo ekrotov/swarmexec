@@ -10,9 +10,9 @@ import (
 	"github.com/moby/moby/api/types/image"
 	"github.com/moby/moby/client"
 
-	"swarmexec/agent/internal/auth"
+	"swarmshell/agent/internal/auth"
 
-	"swarmexec/internal/pb"
+	"swarmshell/internal/pb"
 )
 
 // img builds an image summary as DiskUsage returns one: size is the image's

@@ -10,7 +10,7 @@ import (
 
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/client/internal/swarmfake"
 )
 
 // dbSecretCluster is a cluster with a templated secret "db" and one service

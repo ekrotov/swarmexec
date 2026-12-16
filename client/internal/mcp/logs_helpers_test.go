@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"swarmexec/client/internal/logstream"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/logstream"
+	"swarmshell/client/internal/resolve"
 )
 
 // Unit tests for the steps toolLogs is built from.

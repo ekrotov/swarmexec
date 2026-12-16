@@ -14,8 +14,8 @@ import (
 	"github.com/moby/moby/api/types/network"
 	"google.golang.org/grpc/codes"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/internal/pb"
 )
 
 func mustMAC(t *testing.T, s string) network.HardwareAddr {

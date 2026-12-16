@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"swarmexec/client/internal/logstream"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/logstream"
+	"swarmshell/client/internal/resolve"
 )
 
 // A stack view follows every container of the stack's services — taken from

@@ -1,7 +1,7 @@
 // Copyright 2026 Cloud Surfers GmbH
 // SPDX-License-Identifier: Apache-2.0
 
-// Package agentdeploy is what `swarmexec init` writes to a cluster: the agent
+// Package agentdeploy is what `swarmshell init` writes to a cluster: the agent
 // service's spec, the shared secret, the policy config, the registry
 // credentials the nodes pull with, and the wait for the rollout.
 //
@@ -31,14 +31,14 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/moby/moby/client"
 
-	"swarmexec/client/internal/imageref"
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/deploy"
-	"swarmexec/internal/prunesched"
+	"swarmshell/client/internal/imageref"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/deploy"
+	"swarmshell/internal/prunesched"
 )
 
 // Options is the agent deployment as the operator asked for it. It mirrors the
-// flags of `swarmexec init`, but it is not those flags: the spec has to be
+// flags of `swarmshell init`, but it is not those flags: the spec has to be
 // buildable from a struct literal in a test.
 type Options struct {
 	// Image is the agent image the nodes pull.
@@ -182,7 +182,7 @@ func EnsurePolicyConfig(ctx context.Context, dcli *client.Client, data []byte) (
 	}, nil
 }
 
-// Spec is the service `swarmexec init` deploys.
+// Spec is the service `swarmshell init` deploys.
 //
 // It is the same agent as agent/deploy/agent-stack-selfsigned.yml provisions,
 // not the same spec: the stack file binds with -listen=:9443 and attaches an

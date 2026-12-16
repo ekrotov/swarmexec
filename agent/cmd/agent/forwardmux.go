@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"swarmexec/internal/forwardmux"
+	"swarmshell/internal/forwardmux"
 )
 
 // forwardMuxFlag selects sidecar mode. The agent binary doubles as the

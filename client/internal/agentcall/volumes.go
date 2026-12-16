@@ -8,9 +8,9 @@ import (
 	"sort"
 	"time"
 
-	"swarmexec/client/internal/fanout"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/fanout"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/pb"
 )
 
 // Volumes are node-local: the manager cannot list them, so every node's agent

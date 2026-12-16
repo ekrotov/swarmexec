@@ -12,7 +12,7 @@ import (
 
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/client/internal/swarmfake"
 )
 
 // An empty cluster says "no stacks" on stderr; stdout stays one stack name

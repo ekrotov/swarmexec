@@ -15,10 +15,10 @@ import (
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/agent/internal/server"
-	"swarmexec/agent/internal/tlsconf"
-	"swarmexec/internal/authmeta"
-	pb "swarmexec/internal/pb"
+	"swarmshell/agent/internal/server"
+	"swarmshell/agent/internal/tlsconf"
+	"swarmshell/internal/authmeta"
+	pb "swarmshell/internal/pb"
 )
 
 // stubAgent is a minimal Agent server used to exercise the secret interceptor

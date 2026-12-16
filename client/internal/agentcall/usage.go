@@ -7,8 +7,8 @@ import (
 	"context"
 	"time"
 
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/pb"
 )
 
 // Live resource usage is node-local: the manager API knows what the scheduler

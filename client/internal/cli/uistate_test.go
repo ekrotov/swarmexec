@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"swarmexec/client/internal/portfwd"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/portfwd"
+	"swarmshell/client/internal/swarmops"
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"

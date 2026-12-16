@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Package mcpaccess decides what an AI assistant connected through
-// `swarmexec mcp` may see and do, and keeps the means of that decision out of
+// `swarmshell mcp` may see and do, and keeps the means of that decision out of
 // its sight.
 //
 // Access is granted per service by service labels under one prefix, the way
@@ -28,7 +28,7 @@ import (
 	"github.com/moby/moby/api/types/mount"
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/secscan"
+	"swarmshell/client/internal/secscan"
 )
 
 // Prefix is the label namespace. Everything under it is access control.

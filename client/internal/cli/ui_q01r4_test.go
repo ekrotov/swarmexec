@@ -12,9 +12,9 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/pb"
 )
 
 // Pins for the review Q-01 round-4 splits: the node label editor, the

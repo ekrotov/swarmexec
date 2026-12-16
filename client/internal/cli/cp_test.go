@@ -14,8 +14,8 @@ import (
 	"sync"
 	"testing"
 
-	"swarmexec/client/internal/cptar"
-	pb "swarmexec/internal/pb"
+	"swarmshell/client/internal/cptar"
+	pb "swarmshell/internal/pb"
 )
 
 // cpAgent is an agent that serves one file and one directory, and keeps what a

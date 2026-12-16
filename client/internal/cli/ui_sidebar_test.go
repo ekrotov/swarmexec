@@ -10,7 +10,7 @@ import (
 	"github.com/moby/moby/client"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/dockerctx"
+	"swarmshell/client/internal/dockerctx"
 )
 
 // A cluster only has to be non-nil for the marker test; nothing dials it.

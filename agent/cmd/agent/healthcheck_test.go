@@ -21,11 +21,11 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 
-	"swarmexec/agent/internal/audit"
-	"swarmexec/agent/internal/auth"
-	"swarmexec/agent/internal/server"
-	"swarmexec/agent/internal/tlsconf"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/audit"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/agent/internal/server"
+	"swarmshell/agent/internal/tlsconf"
+	"swarmshell/internal/pb"
 )
 
 // testAgent serves the real Agent service over TLS on loopback, the way main
@@ -93,7 +93,7 @@ func probe(t *testing.T, args ...string) (string, error) {
 	return healthcheck(ctx, args, noCmdline)
 }
 
-// The mode `swarmexec init` deploys: self-signed, shared secret, no client CA.
+// The mode `swarmshell init` deploys: self-signed, shared secret, no client CA.
 // The probe holds no secret, and the refusal of the auth layer is an answer
 // from a live agent.
 func TestHealthcheck_HealthySharedSecretAgent(t *testing.T) {

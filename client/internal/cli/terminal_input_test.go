@@ -13,8 +13,8 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/session"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/session"
 )
 
 // deadline fails the test when fn does not return in time: the regression

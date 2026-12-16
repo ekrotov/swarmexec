@@ -8,11 +8,11 @@ import (
 	"fmt"
 	"time"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/agenterr"
-	"swarmexec/client/internal/clientlog"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/agenterr"
+	"swarmshell/client/internal/clientlog"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmops"
 )
 
 // The readings both front-ends show the same way — the TUI and the MCP

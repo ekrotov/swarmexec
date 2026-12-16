@@ -16,16 +16,16 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
-	"swarmexec/agent/internal/safego"
+	"swarmshell/agent/internal/safego"
 	"sync"
 	"time"
 
 	"github.com/moby/moby/client"
 	"google.golang.org/protobuf/proto"
 
-	"swarmexec/agent/internal/prunecat"
-	"swarmexec/internal/pb"
-	"swarmexec/internal/prunesched"
+	"swarmshell/agent/internal/prunecat"
+	"swarmshell/internal/pb"
+	"swarmshell/internal/prunesched"
 )
 
 // The prune schedule is read from the agent's OWN container labels, once, at

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/pb"
-	"swarmexec/internal/prunesched"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/pb"
+	"swarmshell/internal/prunesched"
 )
 
 // Disk cleanup on a node: what a prune would free there (the agent measures it

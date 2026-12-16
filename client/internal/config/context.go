@@ -37,14 +37,14 @@ func SourceEnv(name string) string { return "env " + name }
 
 // envNames maps a tracked key to the variables that can set it.
 var envNames = map[string][]string{
-	KeyCA:          {"SWARMEXEC_CA"},
-	KeyCert:        {"SWARMEXEC_CERT"},
-	KeyKey:         {"SWARMEXEC_KEY"},
-	KeyPort:        {"SWARMEXEC_PORT"},
-	KeyAddrMode:    {"SWARMEXEC_ADDR_MODE"},
-	KeyServerName:  {"SWARMEXEC_SERVER_NAME"},
-	KeyAgentSecret: {"SWARMEXEC_AGENT_SECRET", "SWARMEXEC_AGENT_SECRET_FILE"},
-	KeyInsecure:    {"SWARMEXEC_INSECURE"},
+	KeyCA:          {"SWARMSHELL_CA"},
+	KeyCert:        {"SWARMSHELL_CERT"},
+	KeyKey:         {"SWARMSHELL_KEY"},
+	KeyPort:        {"SWARMSHELL_PORT"},
+	KeyAddrMode:    {"SWARMSHELL_ADDR_MODE"},
+	KeyServerName:  {"SWARMSHELL_SERVER_NAME"},
+	KeyAgentSecret: {"SWARMSHELL_AGENT_SECRET", "SWARMSHELL_AGENT_SECRET_FILE"},
+	KeyInsecure:    {"SWARMSHELL_INSECURE"},
 }
 
 // loadSources works out, for a freshly loaded config, which tracked keys came
@@ -112,7 +112,7 @@ func fromEnv(src string) bool { return strings.HasPrefix(src, "env ") }
 //	environment variable > contexts.<name>.<key> > global <key> in the file > default
 //
 // The environment stays on top because it always was: a user who exports
-// SWARMEXEC_AGENT_SECRET gets exactly that for every cluster, as before. A
+// SWARMSHELL_AGENT_SECRET gets exactly that for every cluster, as before. A
 // context key only ever fills in where the environment is silent, and a
 // context that sets no credential key sees the global values unchanged — so a
 // config written before per-context credentials existed resolves identically.
@@ -181,7 +181,7 @@ type ContextKeys struct {
 // config file at path and leaves everything else as it was — other contexts,
 // global keys, comments, unknown keys. It edits the YAML tree rather than
 // marshalling a Config, because a Config is defaults + file + environment and
-// marshalling it persists all three (an exported SWARMEXEC_CA ended up in the
+// marshalling it persists all three (an exported SWARMSHELL_CA ended up in the
 // file). A file that does not parse is an error and is not touched. The write
 // is atomic and 0600.
 //

@@ -15,11 +15,11 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/dockerfmt"
-	"swarmexec/internal/pb"
-	"swarmexec/internal/prunesched"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/dockerfmt"
+	"swarmshell/internal/pb"
+	"swarmshell/internal/prunesched"
 )
 
 // --- per-node prune dialog --------------------------------------------------

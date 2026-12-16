@@ -13,12 +13,12 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/logfmt"
-	"swarmexec/client/internal/logstream"
-	"swarmexec/client/internal/resolve"
-	cterm "swarmexec/client/internal/term"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/logfmt"
+	"swarmshell/client/internal/logstream"
+	"swarmshell/client/internal/resolve"
+	cterm "swarmshell/client/internal/term"
 )
 
 type logsFlags struct {
@@ -51,11 +51,11 @@ A service (or service.slot) with no running container — crash-looping,
 failing its health check — shows the newest exited container of each slot
 instead, so the logs that say why it fails are one command away.
 
---min-level filters the log output shown here; swarmexec's own logging is the
+--min-level filters the log output shown here; swarmshell's own logging is the
 global --client-log-level.`,
-		Example: "  swarmexec logs -f --tail 100 web\n" +
-			"  swarmexec logs --grep 'timeout|refused' -f web\n" +
-			"  swarmexec logs -f --tail 20 --stack shop",
+		Example: "  swarmshell logs -f --tail 100 web\n" +
+			"  swarmshell logs --grep 'timeout|refused' -f web\n" +
+			"  swarmshell logs -f --tail 20 --stack shop",
 		// Every target is read: runLogs follows all of them. A target is
 		// required unless --stack names what to follow.
 		Args: func(cmd *cobra.Command, args []string) error {

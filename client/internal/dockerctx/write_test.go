@@ -50,7 +50,7 @@ func TestCreateRoundTrip(t *testing.T) {
 		t.Errorf("description = %q, want %q", meta.Metadata["Description"], "the prod swarm")
 	}
 
-	// And swarmexec's own resolver must round-trip it.
+	// And swarmshell's own resolver must round-trip it.
 	host, err := ResolveHost("prod")
 	if err != nil {
 		t.Fatalf("ResolveHost: %v", err)

@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"swarmexec/agent/internal/muxpool"
-	"swarmexec/internal/forwardmux"
+	"swarmshell/agent/internal/muxpool"
+	"swarmshell/internal/forwardmux"
 )
 
 // These tests hang the agent's muxpool.Pool on the real muxSidecar.serve over

@@ -14,7 +14,7 @@
 // that forbids exec to a user who may still rebuild the cluster is not a
 // fence, and is not sold as one.
 //
-// Shared by the agent, which evaluates it, and `swarmexec init`, which checks
+// Shared by the agent, which evaluates it, and `swarmshell init`, which checks
 // a file before deploying it, so a typo fails on the operator's machine and
 // not as an agent that will not start on every node.
 package policy

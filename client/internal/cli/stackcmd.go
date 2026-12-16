@@ -8,8 +8,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/stackfile"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/stackfile"
 )
 
 // `stack export` and `stack diff` are two readings of the same rendering. Export

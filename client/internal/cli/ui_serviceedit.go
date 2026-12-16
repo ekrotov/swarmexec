@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/swarmops"
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/moby/moby/api/types/mount"
@@ -652,7 +652,7 @@ func (l mountsLoad) bindNote(list []string) string {
 	if l.nerr == nil {
 		where = fmt.Sprintf("%d node(s): %s", len(l.nodes), strings.Join(l.nodes, ", "))
 	}
-	msg := fmt.Sprintf("⚠ bind sources must ALREADY exist on every node this service can run on — swarmexec cannot verify this.\nnodes: %s\nbinds: %s", where, strings.Join(binds, ", "))
+	msg := fmt.Sprintf("⚠ bind sources must ALREADY exist on every node this service can run on — swarmshell cannot verify this.\nnodes: %s\nbinds: %s", where, strings.Join(binds, ", "))
 	if l.nerr == nil && len(l.uneval) > 0 {
 		msg += fmt.Sprintf("\n(unevaluated constraints: %s — the real node set may be narrower)", strings.Join(l.uneval, ", "))
 	}

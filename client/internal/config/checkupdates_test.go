@@ -11,7 +11,7 @@ import (
 )
 
 // ui.check_updates: on by default, off from the file or from
-// SWARMEXEC_NO_UPDATE_CHECK, and a saved config neither writes the default
+// SWARMSHELL_NO_UPDATE_CHECK, and a saved config neither writes the default
 // nor loses a written false (F17).
 func TestCheckUpdatesFileEnvAndSave(t *testing.T) {
 	t.Setenv(EnvNoUpdateCheck, "")

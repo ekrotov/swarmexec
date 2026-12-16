@@ -12,11 +12,11 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/dockerfmt"
 )
 
-// The TUI half of `swarmexec cp`: two entries in the container menu, each a
+// The TUI half of `swarmshell cp`: two entries in the container menu, each a
 // two-field form. The copy itself is the CLI's own core (copyOut / copyIn in
 // cp.go), called with the container the operator is looking at — so the tar
 // handling, the destination rules and the refusals are the same code, and
@@ -25,7 +25,7 @@ import (
 // Container-to-container is deliberately absent here. It needs the operator to
 // pick a SECOND container, and a two-container selection exists nowhere else
 // in this UI; inventing one in a copy dialog would be the wrong place to try
-// it. The command line does it today: `swarmexec cp web.1:/f db.2:/tmp/`.
+// it. The command line does it today: `swarmshell cp web.1:/f db.2:/tmp/`.
 
 // tuiCopyMaxBytes caps a copy started from the TUI, as --max-size does on the
 // command line. The same 1 GiB: the point of the cap is to stop a mistyped

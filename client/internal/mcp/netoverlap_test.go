@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/swarmops"
 )
 
 // A restricted caller sees overlap findings, but never the name or subnet of

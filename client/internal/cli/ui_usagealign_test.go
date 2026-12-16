@@ -10,8 +10,8 @@ import (
 
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/resolve"
 )
 
 // usageAlignTab is a tree with every service expanded, drawn wide enough that

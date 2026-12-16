@@ -8,8 +8,8 @@ import (
 	"reflect"
 	"testing"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/internal/pb"
 )
 
 // Focused tests for the steps analyzeNetwork is built from; the end-to-end

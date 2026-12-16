@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Package deploy is the vocabulary the client and the agent must agree on for
-// `swarmexec init` to deploy an agent this agent binary can actually run.
+// `swarmshell init` to deploy an agent this agent binary can actually run.
 //
 // CONTRACT.md and the proto govern the bytes on the wire, and they govern them
 // well. They did not govern how the agent comes to exist. The client writes the
@@ -10,7 +10,7 @@
 // and every one of those spellings existed twice, once where it is written and
 // once where it is parsed, joined by nothing but habit. Renaming an agent flag
 // passed `go build`, passed `go test`, passed review, and then broke
-// `swarmexec init` against every cluster at deploy time. It was the only
+// `swarmshell init` against every cluster at deploy time. It was the only
 // coupling in the system with no compile-time and no wire-time check.
 //
 // This package is that second contract, written down. Both halves import it:
@@ -31,7 +31,7 @@ import (
 
 // Identity and layout of a deployed agent.
 const (
-	// ServiceName is the swarm service `swarmexec init` creates.
+	// ServiceName is the swarm service `swarmshell init` creates.
 	ServiceName = "swarmexec_agent"
 
 	// SecretName is the Docker secret holding the shared secret, and SecretPath
@@ -66,8 +66,8 @@ const (
 	HostSysfsPath  = "/sys"
 	HostSysfsMount = "/host/sys"
 
-	// RoleLabel marks the objects swarmexec creates, so an operator (and
-	// `swarmexec down`) can find them without guessing from an image name.
+	// RoleLabel marks the objects swarmshell creates, so an operator (and
+	// `swarmshell down`) can find them without guessing from an image name.
 	// RoleAgent is on the agent service, RoleForward on a port-forward sidecar:
 	// one key, two values, defined together so they cannot drift apart.
 	RoleLabel   = "swarmexec.role"
@@ -80,7 +80,7 @@ const (
 	DefaultPort = 9443
 )
 
-// The agent flags `swarmexec init` sets. These are the deployment contract: the
+// The agent flags `swarmshell init` sets. These are the deployment contract: the
 // agent registers them from these same constants, so a rename moves both sides
 // at once. Flags the client never writes are deliberately absent.
 const (
@@ -119,7 +119,7 @@ type AgentOptions struct {
 	Policy bool
 }
 
-// AgentArgs is the agent's command line as `swarmexec init` deploys it.
+// AgentArgs is the agent's command line as `swarmshell init` deploys it.
 //
 // One construction, so the argv that is written and the flags that are parsed
 // cannot be edited apart. Its exact output is pinned by a test here, and parsed
@@ -148,7 +148,7 @@ func AgentArgs(o AgentOptions) []string {
 
 // The agent's container health check timings. The probe itself is the image's
 // (agent/Dockerfile: HEALTHCHECK CMD ["/agent", "-healthcheck"]), which ships
-// these same values, so an image-only update activates it. `swarmexec init`
+// these same values, so an image-only update activates it. `swarmshell init`
 // and the stack files write the timings only and leave the command to the
 // image on purpose: a spec that named `-healthcheck` would put an agent
 // rolled back to an image without the probe into a restart loop — the moment

@@ -10,9 +10,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/dockerfmt"
 )
 
 func newPsCmd(g *globalFlags) *cobra.Command {
@@ -20,9 +20,9 @@ func newPsCmd(g *globalFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "ps [service]",
 		Short: "List candidate tasks/containers and the node each runs on",
-		Example: "  swarmexec ps\n" +
-			"  swarmexec ps web\n" +
-			"  swarmexec ps --json web",
+		Example: "  swarmshell ps\n" +
+			"  swarmshell ps web\n" +
+			"  swarmshell ps --json web",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runPs(cmd, g, args, asJSON)

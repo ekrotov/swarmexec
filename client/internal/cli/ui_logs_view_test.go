@@ -14,10 +14,10 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmfake"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmfake"
+	"swarmshell/internal/pb"
 )
 
 // The log views driven end to end: the stream comes from a fake agent over

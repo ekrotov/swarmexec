@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"swarmexec/client/internal/logfmt"
+	"swarmshell/client/internal/logfmt"
 )
 
 func TestBuildLogFilter(t *testing.T) {

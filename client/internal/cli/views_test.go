@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/swarmops"
 
 	"github.com/rivo/tview"
 )

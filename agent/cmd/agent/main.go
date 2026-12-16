@@ -1,7 +1,7 @@
 // Copyright 2026 Cloud Surfers GmbH
 // SPDX-License-Identifier: Apache-2.0
 
-// Command agent is the swarmexec Swarm agent: a long-running gRPC server over
+// Command agent is the swarmshell Swarm agent: a long-running gRPC server over
 // TLS — mutual TLS, or a self-signed certificate plus a shared secret — that
 // proxies exec, logs, container events, port-forward, volume, image, prune and
 // stats requests to the Docker daemon of its own node. With -healthcheck it
@@ -27,14 +27,14 @@ import (
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/keepalive"
 
-	"swarmexec/agent/internal/audit"
-	"swarmexec/agent/internal/auth"
-	"swarmexec/agent/internal/config"
-	"swarmexec/agent/internal/metrics"
-	"swarmexec/agent/internal/server"
-	"swarmexec/agent/internal/tlsconf"
-	"swarmexec/agent/internal/version"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/audit"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/agent/internal/config"
+	"swarmshell/agent/internal/metrics"
+	"swarmshell/agent/internal/server"
+	"swarmshell/agent/internal/tlsconf"
+	"swarmshell/agent/internal/version"
+	"swarmshell/internal/pb"
 )
 
 func main() {
@@ -74,7 +74,7 @@ func run(args []string) error {
 	}
 
 	log := newLogger(cfg)
-	log.Info("starting swarmexec agent",
+	log.Info("starting swarmshell agent",
 		"version", version.Version,
 		"protocol", version.Protocol,
 		"listen", cfg.ListenAddr,
@@ -174,7 +174,7 @@ func buildServer(cfg *config.Config, d deps) (*agent, error) {
 	}
 
 	if config.WeakSecret(secret) {
-		log.Warn("the shared secret is shorter than the recommended minimum; it can be guessed — use a generated one (swarmexec init) of at least 16 characters",
+		log.Warn("the shared secret is shorter than the recommended minimum; it can be guessed — use a generated one (swarmshell init) of at least 16 characters",
 			"length", len(secret), "minimum", config.MinSecretLength)
 	}
 
@@ -295,7 +295,7 @@ func buildServer(cfg *config.Config, d deps) (*agent, error) {
 			// agent nobody is watching costs nothing.
 			srv.StartStatsCache(ctx)
 			// What a prune would free, measured hourly, and the prune schedule
-			// read from this agent's own container labels (swarmexec.prune.*).
+			// read from this agent's own container labels (swarmshell.prune.*).
 			// Invalid labels disable the schedule; they never stop the agent.
 			srv.StartReclaimCache(ctx)
 			srv.StartPruneScheduler(ctx)

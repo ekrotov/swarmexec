@@ -10,12 +10,12 @@ import (
 	"strings"
 	"time"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmapi"
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmapi"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/dockerfmt"
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"

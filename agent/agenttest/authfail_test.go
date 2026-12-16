@@ -11,10 +11,10 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/agent/agenttest"
-	"swarmexec/agent/internal/server"
-	"swarmexec/internal/authmeta"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/agenttest"
+	"swarmshell/agent/internal/server"
+	"swarmshell/internal/authmeta"
+	"swarmshell/internal/pb"
 )
 
 type countMetrics struct {

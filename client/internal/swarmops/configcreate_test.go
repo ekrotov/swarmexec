@@ -11,7 +11,7 @@ import (
 
 	"github.com/moby/moby/client"
 
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/client/internal/swarmfake"
 )
 
 // CreateConfig creates through the manager API, with the labels, and refuses a

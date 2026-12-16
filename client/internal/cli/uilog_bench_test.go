@@ -9,7 +9,7 @@ import (
 
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/logfmt"
+	"swarmshell/client/internal/logfmt"
 )
 
 // rebuild runs on the MAIN event loop — every key that changes format, level or

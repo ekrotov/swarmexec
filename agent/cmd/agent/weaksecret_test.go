@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"swarmexec/agent/internal/config"
+	"swarmshell/agent/internal/config"
 )
 
 // SEC-08: a short hand-set secret is accepted (refusing would take existing

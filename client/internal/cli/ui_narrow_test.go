@@ -11,8 +11,8 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/dockerctx"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/dockerctx"
+	"swarmshell/client/internal/resolve"
 )
 
 // What the tabs show on a small terminal (review T-13, T-17): the columns and
@@ -125,7 +125,7 @@ func TestStatusLineFitsAt80And120Columns(t *testing.T) {
 	}
 
 	wide := line(120)
-	for _, want := range []string{"ctx default ($DOCKER_HOST)", "1 node · 0/1 agents — swarmexec init", "review-e87d42c"} {
+	for _, want := range []string{"ctx default ($DOCKER_HOST)", "1 node · 0/1 agents — swarmshell init", "review-e87d42c"} {
 		if !strings.Contains(wide, want) {
 			t.Errorf("120 columns lack %q: %q", want, wide)
 		}

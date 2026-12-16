@@ -20,15 +20,15 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/moby/moby/api/types/system"
 
-	"swarmexec/client/internal/agentdeploy"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/session"
-	"swarmexec/client/internal/swarmfake"
-	"swarmexec/internal/deploy"
-	"swarmexec/internal/prunesched"
+	"swarmshell/client/internal/agentdeploy"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/session"
+	"swarmshell/client/internal/swarmfake"
+	"swarmshell/internal/deploy"
+	"swarmshell/internal/prunesched"
 )
 
-// These pin `swarmexec init` end to end — flags in, Docker API writes and
+// These pin `swarmshell init` end to end — flags in, Docker API writes and
 // printed text out — against swarmfake, so the command can be restructured
 // without a cluster to check it on. The expected texts are what init printed
 // when they were written; a change to them is a change of behaviour.
@@ -174,7 +174,7 @@ func existingAgent(f *swarmfake.Swarm) {
 	f.Secrets = append(f.Secrets, sec)
 }
 
-const initReady = "\n✓ ready — try:\n  swarmexec ps\n  swarmexec ui\n"
+const initReady = "\n✓ ready — try:\n  swarmshell ps\n  swarmshell ui\n"
 
 // A first init: a generated secret, the agent service as agentServiceSpec
 // builds it from the defaults, and a client config holding that secret.
@@ -189,7 +189,7 @@ func TestInitFreshDeploy(t *testing.T) {
 		"manager: manager-1 (3 nodes)\n"+
 		"[1/3] shared secret … created\n"+
 		"[2/3] agent service on port 9443 … created (\"swarmexec_agent\", global)\n"+
-		"        image: logleio/swarmexec-agent:latest\n"+
+		"        image: swarmshell/agent:latest\n"+
 		"client config: "+r.cfgPath+"\n"+initReady)
 
 	if len(f.Secrets) != 1 || f.Secrets[0].Spec.Labels[agentRoleLabel] != agentRoleValue {
@@ -232,7 +232,7 @@ func TestInitWaitsForTheRollout(t *testing.T) {
 		"manager: manager-1 (3 nodes)\n"+
 		"[1/3] shared secret … created\n"+
 		"[2/3] agent service on port 9443 … created (\"swarmexec_agent\", global)\n"+
-		"        image: logleio/swarmexec-agent:latest\n"+
+		"        image: swarmshell/agent:latest\n"+
 		"[3/3] starting agents … \n"+
 		"      agents: 2/2 running\n"+
 		"client config: "+r.cfgPath+"\n"+initReady)
@@ -291,7 +291,7 @@ func TestInitForceReplacesTheSpec(t *testing.T) {
 		"manager: manager-1 (3 nodes)\n"+
 		"[1/3] shared secret … reusing existing\n"+
 		"[2/3] agent service on port 9443 … (keeping the prune schedule) updated (\"swarmexec_agent\")\n"+
-		"        image: logleio/swarmexec-agent:latest\n"+
+		"        image: swarmshell/agent:latest\n"+
 		"[3/3] starting agents … \n"+
 		"      agents: 1/2 running — port already in use\n"+
 		"      (timeout; check `docker service ps agent1`)\n"+
@@ -330,7 +330,7 @@ func TestInitWarnsWhenSecretIsNotApplied(t *testing.T) {
 		"         It will be written to the client config, so it must equal the existing secret's value or the agent will reject you.\n"+
 		"         To change the cluster secret, remove it first (no service may reference it) and re-run init.\n"+
 		"[2/3] agent service on port 9443 … updated (\"swarmexec_agent\")\n"+
-		"        image: logleio/swarmexec-agent:latest\n"+
+		"        image: swarmshell/agent:latest\n"+
 		"client config: "+r.cfgPath+"\n"+initReady)
 	if string(f.Secrets[0].Spec.Data) != "old" {
 		t.Error("the cluster secret was changed")
@@ -539,8 +539,8 @@ func TestInitFailures(t *testing.T) {
 // one global agent_secret, so the first cluster rejected every call after it.
 func TestInitSecondClusterKeepsTheFirstClustersSecret(t *testing.T) {
 	const seed = "# my config\nagent_secret: global-made-up\ncontexts:\n  prod:\n    agent_secret: prod-made-up\n    insecure: true\n"
-	t.Setenv("SWARMEXEC_CA", "/made/up/ca.pem") // env value: must not reach the file
-	t.Setenv("SWARMEXEC_OPERATOR", "env-operator")
+	t.Setenv("SWARMSHELL_CA", "/made/up/ca.pem") // env value: must not reach the file
+	t.Setenv("SWARMSHELL_OPERATOR", "env-operator")
 	r := runInitSeeded(t, manager(), "", seed, "--wait=false", "--secret", "staging-made-up")
 	if r.err != nil {
 		t.Fatalf("init: %v\n%s", r.err, r.out)

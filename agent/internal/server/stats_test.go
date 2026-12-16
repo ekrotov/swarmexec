@@ -6,7 +6,7 @@ package server
 import (
 	"testing"
 
-	"swarmexec/agent/internal/statsampler"
+	"swarmshell/agent/internal/statsampler"
 )
 
 // The memory limit on the wire is the container's own when it has one, the

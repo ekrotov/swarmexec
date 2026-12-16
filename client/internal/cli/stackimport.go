@@ -9,9 +9,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/agentdeploy"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/stackfile"
+	"swarmshell/client/internal/agentdeploy"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/stackfile"
 )
 
 // `stack deploy` is the write half. What makes it worth having over

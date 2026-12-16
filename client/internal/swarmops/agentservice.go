@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"strings"
 
-	"swarmexec/client/internal/swarmapi"
-	"swarmexec/internal/deploy"
+	"swarmshell/client/internal/swarmapi"
+	"swarmshell/internal/deploy"
 
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/moby/moby/client"
@@ -32,9 +32,9 @@ func ServiceByName(ctx context.Context, dcli swarmapi.Client, name string) (*swa
 	return nil, nil
 }
 
-// AgentDeployed reports whether a swarmexec agent service exists in the swarm —
+// AgentDeployed reports whether a swarmshell agent service exists in the swarm —
 // either tagged with our role label or recognizable by its image. Used to turn
-// "can't reach an agent" into the actionable "run swarmexec init" hint.
+// "can't reach an agent" into the actionable "run swarmshell init" hint.
 // ServiceLister is the slice of the Docker manager API AgentDeployed needs (so
 // it is unit-testable without a real client).
 type ServiceLister interface {
@@ -60,14 +60,17 @@ func AgentDeployed(ctx context.Context, dcli ServiceLister) bool {
 	return false
 }
 
-// IsAgentImage reports whether an image reference looks like the swarmexec
+// IsAgentImage reports whether an image reference looks like the swarmshell
 // agent. Label matching is the primary signal (agentServiceSpec always sets
 // swarmexec.role=agent); this is the fallback for services deployed without
-// that label. It matches both the Docker Hub name (logleio/swarmexec-agent)
-// and the older GitLab-registry name (…/swarm-remote-exec/agent), so a cluster
-// mid-migration is still recognized whichever image it runs.
+// that label. It knows three names, because the image has moved twice: the
+// current Docker Hub name (swarmshell/agent), the previous one
+// (logleio/swarmexec-agent) and the original GitLab-registry name
+// (…/swarm-remote-exec/agent) — so a cluster mid-migration is still
+// recognized whichever image it runs.
 func IsAgentImage(image string) bool {
-	return strings.Contains(image, "swarmexec-agent") ||
+	return strings.Contains(image, "swarmshell/agent") ||
+		strings.Contains(image, "swarmexec-agent") ||
 		strings.Contains(image, "swarm-remote-exec/agent")
 }
 

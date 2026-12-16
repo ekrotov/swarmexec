@@ -23,9 +23,9 @@ import (
 // next one will look innocent too.
 func TestEndpointStaysAtTheBottom(t *testing.T) {
 	allowed := map[string]bool{
-		"swarmexec/client/internal/clientlog": true, // logging, no cluster
-		"swarmexec/client/internal/dockerctx": true, // reads docker's contexts
-		"swarmexec/client/internal/term":      true, // the terminal prompt
+		"swarmshell/client/internal/clientlog": true, // logging, no cluster
+		"swarmshell/client/internal/dockerctx": true, // reads docker's contexts
+		"swarmshell/client/internal/term":      true, // the terminal prompt
 	}
 	files, err := filepath.Glob("*.go")
 	if err != nil {
@@ -44,7 +44,7 @@ func TestEndpointStaysAtTheBottom(t *testing.T) {
 			switch {
 			case strings.Contains(p, "tview"), strings.Contains(p, "tcell"):
 				t.Errorf("%s imports %s; the endpoint layer has no screen", path, p)
-			case strings.HasPrefix(p, "swarmexec/") && !allowed[p]:
+			case strings.HasPrefix(p, "swarmshell/") && !allowed[p]:
 				t.Errorf("%s imports %s; everything reaches a cluster through this package, "+
 					"so it must not reach back up — add it to the allow list only with a reason", path, p)
 			}

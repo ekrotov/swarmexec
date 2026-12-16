@@ -16,10 +16,10 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/agenterr"
-	"swarmexec/client/internal/clientlog"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/agenterr"
+	"swarmshell/client/internal/clientlog"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/swarmops"
 )
 
 // runningUI is overlayUI with its event loop actually running, on a simulated

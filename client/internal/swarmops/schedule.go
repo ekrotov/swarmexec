@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"swarmexec/client/internal/agenterr"
-	"swarmexec/internal/deploy"
-	"swarmexec/internal/dockerfmt"
-	"swarmexec/internal/prunesched"
+	"swarmshell/client/internal/agenterr"
+	"swarmshell/internal/deploy"
+	"swarmshell/internal/dockerfmt"
+	"swarmshell/internal/prunesched"
 
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/moby/moby/client"

@@ -9,7 +9,7 @@ import (
 
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/dockerctx"
+	"swarmshell/client/internal/dockerctx"
 )
 
 func TestStatusRightText(t *testing.T) {

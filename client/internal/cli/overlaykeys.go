@@ -8,7 +8,7 @@ import (
 
 	"github.com/gdamore/tcell/v2"
 
-	"swarmexec/client/internal/clusterread"
+	"swarmshell/client/internal/clusterread"
 )
 
 // runeCase is one rune key of an overlay: what it does, and which

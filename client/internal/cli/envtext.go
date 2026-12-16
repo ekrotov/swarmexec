@@ -8,7 +8,7 @@ import (
 	"regexp"
 	"strings"
 
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/swarmops"
 )
 
 // The env editor edits a service's whole environment as one text, a variable

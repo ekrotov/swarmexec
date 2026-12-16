@@ -10,7 +10,7 @@ import (
 
 // The deployed command line is pinned, byte for byte.
 //
-// Not pedantry: `swarmexec init` compares the spec it would deploy against the
+// Not pedantry: `swarmshell init` compares the spec it would deploy against the
 // one already running, and a re-roll that shows a spurious change teaches
 // operators to ignore the diff. Any edit to AgentArgs has to be a deliberate
 // one, made here first.

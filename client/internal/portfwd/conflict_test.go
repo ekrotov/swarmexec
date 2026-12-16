@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/resolve"
 )
 
 // A forward that never got its listener holds nothing, so it must not block the

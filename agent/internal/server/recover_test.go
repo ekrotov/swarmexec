@@ -16,7 +16,7 @@ import (
 func TestRecoveryUnaryInterceptor(t *testing.T) {
 	buf := &syncBuffer{}
 	ic := RecoveryUnaryInterceptor(slog.New(slog.NewTextHandler(buf, nil)))
-	info := &grpc.UnaryServerInfo{FullMethod: "/swarmexec.Agent/ListVolumes"}
+	info := &grpc.UnaryServerInfo{FullMethod: "/swarmshell.Agent/ListVolumes"}
 
 	resp, err := ic(context.Background(), nil, info, func(context.Context, any) (any, error) {
 		var m map[string]int
@@ -45,7 +45,7 @@ func TestRecoveryUnaryInterceptor(t *testing.T) {
 func TestRecoveryStreamInterceptor(t *testing.T) {
 	buf := &syncBuffer{}
 	ic := RecoveryStreamInterceptor(slog.New(slog.NewTextHandler(buf, nil)))
-	info := &grpc.StreamServerInfo{FullMethod: "/swarmexec.Agent/Logs"}
+	info := &grpc.StreamServerInfo{FullMethod: "/swarmshell.Agent/Logs"}
 
 	err := ic(nil, nil, info, func(any, grpc.ServerStream) error { panic("unexpected nil") })
 	if statusCode(err) != codes.Internal {

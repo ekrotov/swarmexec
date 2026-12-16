@@ -17,8 +17,8 @@ import (
 	"sync"
 	"time"
 
-	"swarmexec/agent/internal/prunecat"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/prunecat"
+	"swarmshell/internal/pb"
 )
 
 const (

@@ -14,17 +14,17 @@ import (
 	"github.com/moby/moby/client"
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/dockerctx"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmlabel"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/dockerctx"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmlabel"
+	"swarmshell/client/internal/swarmops"
 )
 
-// Dynamic shell completion: `swarmexec exec <TAB>` offers the services that
+// Dynamic shell completion: `swarmshell exec <TAB>` offers the services that
 // exist, `logs web.<TAB>` the slots, `--stack <TAB>` the stacks, `--context
 // <TAB>` the docker contexts. Cobra already generates the shell scripts
-// (`swarmexec completion bash|zsh|fish|powershell`); this tells them what the
+// (`swarmshell completion bash|zsh|fish|powershell`); this tells them what the
 // candidates are.
 //
 // Two rules make a completion safe to press. It has a hard deadline, because
@@ -64,26 +64,26 @@ func completionTargets(g *globalFlags) (map[string]completeFunc, map[string]map[
 	firstService := onlyFirstArg(completeServices(g, false))
 	stacks := completeStacks(g)
 	args := map[string]completeFunc{
-		"swarmexec cp":            completeCopyArgs(g),
-		"swarmexec exec":          firstService,
-		"swarmexec port-forward":  firstService,
-		"swarmexec logs":          completeServices(g, true),
-		"swarmexec ps":            onlyFirstArg(services),
-		"swarmexec ui":            onlyFirstArg(services),
-		"swarmexec wait":          services,
-		"swarmexec stack export":  onlyFirstArg(stacks),
-		"swarmexec stack rm":      onlyFirstArg(stacks),
-		"swarmexec stats":         services,
-		"swarmexec node prune":    onlyFirstArg(completeNodes(g)),
-		"swarmexec node update":   onlyFirstArg(completeNodes(g)),
-		"swarmexec context use":   onlyFirstArg(completeContexts),
-		"swarmexec context rm":    completeContexts,
-		"swarmexec secret rotate": onlyFirstArg(completeSecrets(g)),
+		"swarmshell cp":            completeCopyArgs(g),
+		"swarmshell exec":          firstService,
+		"swarmshell port-forward":  firstService,
+		"swarmshell logs":          completeServices(g, true),
+		"swarmshell ps":            onlyFirstArg(services),
+		"swarmshell ui":            onlyFirstArg(services),
+		"swarmshell wait":          services,
+		"swarmshell stack export":  onlyFirstArg(stacks),
+		"swarmshell stack rm":      onlyFirstArg(stacks),
+		"swarmshell stats":         services,
+		"swarmshell node prune":    onlyFirstArg(completeNodes(g)),
+		"swarmshell node update":   onlyFirstArg(completeNodes(g)),
+		"swarmshell context use":   onlyFirstArg(completeContexts),
+		"swarmshell context rm":    completeContexts,
+		"swarmshell secret rotate": onlyFirstArg(completeSecrets(g)),
 	}
 	flags := map[string]map[string]completeFunc{
-		"swarmexec logs":       {"stack": stacks},
-		"swarmexec wait":       {"stack": stacks},
-		"swarmexec stack diff": {"stack": stacks},
+		"swarmshell logs":       {"stack": stacks},
+		"swarmshell wait":       {"stack": stacks},
+		"swarmshell stack diff": {"stack": stacks},
 	}
 	return args, flags
 }

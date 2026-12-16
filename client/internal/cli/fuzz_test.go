@@ -10,7 +10,7 @@ import (
 
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/portfwd"
+	"swarmshell/client/internal/portfwd"
 )
 
 // The env editor's text is typed (or pasted) by the operator. Whatever parses

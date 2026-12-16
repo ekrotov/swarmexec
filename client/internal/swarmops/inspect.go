@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"swarmexec/client/internal/swarmapi"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/swarmapi"
+	"swarmshell/internal/dockerfmt"
 
 	"github.com/moby/moby/api/types/mount"
 	"github.com/moby/moby/api/types/swarm"
@@ -1054,7 +1054,7 @@ func ServicePortLines(svc swarm.Service) []string {
 }
 
 // ServiceModeStr describes a service's mode for the inspect overlay. Jobs are
-// spelled out too: they used to fall through to "-", which read as "swarmexec
+// spelled out too: they used to fall through to "-", which read as "swarmshell
 // does not know what this is" for a perfectly ordinary service.
 func ServiceModeStr(svc swarm.Service) string {
 	m := svc.Spec.Mode

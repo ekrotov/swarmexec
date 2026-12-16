@@ -19,8 +19,8 @@ import (
 	"google.golang.org/grpc/connectivity"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/clientlog"
-	"swarmexec/client/internal/config"
+	"swarmshell/client/internal/clientlog"
+	"swarmshell/client/internal/config"
 )
 
 // Connection reuse (review A-06).
@@ -42,7 +42,7 @@ import (
 // instead — with dial.Dial's fail-fast reason, exactly as before.
 //
 // Channel binding needs nothing here: the bearer credentials compute the
-// x-swarmexec-binding per RPC from the TLS state of the transport carrying
+// x-swarmshell-binding per RPC from the TLS state of the transport carrying
 // THAT RPC (credentials.RequestInfo), so a reused connection — or one gRPC
 // reconnected under us to a restarted agent with a new certificate — binds to
 // the certificate actually on the other end.

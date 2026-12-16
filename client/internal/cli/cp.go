@@ -19,12 +19,12 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/cptar"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/resolve"
-	cterm "swarmexec/client/internal/term"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/cptar"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/resolve"
+	cterm "swarmshell/client/internal/term"
+	"swarmshell/internal/dockerfmt"
 )
 
 type cpFlags struct {
@@ -56,9 +56,9 @@ The destination rules are docker cp's: a path that is an existing directory
 receives the source under its own name, any other path IS the name. A copy
 between two containers never touches this machine's disk, but every byte does
 travel through it: there is no node-to-node path, by design.`,
-		Example: "  swarmexec cp ./patch.sql db:/tmp/\n" +
-			"  swarmexec cp web.1:/var/log/app.log ./app.log\n" +
-			"  swarmexec cp web.1:/etc/nginx.conf db.2:/tmp/",
+		Example: "  swarmshell cp ./patch.sql db:/tmp/\n" +
+			"  swarmshell cp web.1:/var/log/app.log ./app.log\n" +
+			"  swarmshell cp web.1:/etc/nginx.conf db.2:/tmp/",
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runCp(cmd, g, f, args)

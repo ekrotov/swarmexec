@@ -15,8 +15,8 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/updatecheck"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/updatecheck"
 )
 
 // No test in this package asks the real site: every run of the release
@@ -121,18 +121,18 @@ func TestStatusLineShowsNewerReleaseAt80And120Columns(t *testing.T) {
 
 func TestHelpTitleNamesNewerRelease(t *testing.T) {
 	u := &ui{g: &globalFlags{version: Version{Binary: "v1.26.0"}}}
-	if got := u.helpTitle(); got != " keybindings — swarmexec v1.26.0 " {
+	if got := u.helpTitle(); got != " keybindings — swarmshell v1.26.0 " {
 		t.Errorf("no newer release: %q", got)
 	}
 	u.newerRelease = "v1.27.0"
-	if got := u.helpTitle(); got != " keybindings — swarmexec v1.26.0 (v1.27.0 available) " {
+	if got := u.helpTitle(); got != " keybindings — swarmshell v1.26.0 (v1.27.0 available) " {
 		t.Errorf("newer release: %q", got)
 	}
 }
 
 func TestUpdateNoticeFitsTheFooter(t *testing.T) {
 	full := shownText(updateNotice("v1.27.0", 120))
-	if full != "swarmexec v1.27.0 is available — see "+updatecheck.InstallURL {
+	if full != "swarmshell v1.27.0 is available — see "+updatecheck.InstallURL {
 		t.Errorf("120 columns: %q", full)
 	}
 	// One column too narrow for the full line, whatever that line costs:
@@ -170,9 +170,9 @@ func TestNewerReleaseRespectsConfig(t *testing.T) {
 }
 
 func TestConfigDirFollowsConfigPath(t *testing.T) {
-	t.Setenv("SWARMEXEC_CONFIG", "")
+	t.Setenv("SWARMSHELL_CONFIG", "")
 	t.Setenv("XDG_CONFIG_HOME", "/xdg")
-	if got := (&globalFlags{}).configDir(); got != filepath.Join("/xdg", "swarmexec") {
+	if got := (&globalFlags{}).configDir(); got != filepath.Join("/xdg", "swarmshell") {
 		t.Errorf("default: %q", got)
 	}
 	if got := (&globalFlags{configPath: "/etc/se/c.yaml"}).configDir(); got != "/etc/se" {
@@ -211,7 +211,7 @@ func TestReleaseCheckLandsOnRunningUI(t *testing.T) {
 		var right, footer string
 		onLoop(t, u, func() { right, footer = u.statusRight.GetText(true), u.help.GetText(true) })
 		if strings.Contains(right, "v1.26.0 → v1.27.0") {
-			if !strings.Contains(footer, "swarmexec v1.27.0 is available — see "+updatecheck.InstallURL) {
+			if !strings.Contains(footer, "swarmshell v1.27.0 is available — see "+updatecheck.InstallURL) {
 				t.Errorf("footer: %q", footer)
 			}
 			break

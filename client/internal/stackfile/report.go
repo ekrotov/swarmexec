@@ -8,7 +8,7 @@ import (
 	"io"
 	"strings"
 
-	"swarmexec/client/internal/secscan"
+	"swarmshell/client/internal/secscan"
 )
 
 // NameFromPath derives a stack name from a file name the way an operator

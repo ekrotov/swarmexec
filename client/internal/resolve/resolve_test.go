@@ -414,7 +414,7 @@ func TestResolveUnknownNameNoNodeHint(t *testing.T) {
 			t.Fatalf("%s: want error", target)
 		}
 		msg := err.Error()
-		if !strings.Contains(msg, "no such service, task or container") || !strings.Contains(msg, "swarmexec ps") || strings.Contains(msg, "--node") {
+		if !strings.Contains(msg, "no such service, task or container") || !strings.Contains(msg, "swarmshell ps") || strings.Contains(msg, "--node") {
 			t.Errorf("%s: err = %q", target, msg)
 		}
 	}

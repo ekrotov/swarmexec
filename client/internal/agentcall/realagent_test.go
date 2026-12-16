@@ -14,10 +14,10 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/agent/agenttest"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/agenttest"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/pb"
 )
 
 // The fake cluster in fake_test.go answers whatever the test scripts, which is

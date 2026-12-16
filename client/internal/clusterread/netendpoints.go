@@ -15,12 +15,12 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/agenterr"
-	"swarmexec/client/internal/fanout"
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/dockerfmt"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/agenterr"
+	"swarmshell/client/internal/fanout"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/dockerfmt"
+	"swarmshell/internal/pb"
 )
 
 // Endpoint bookkeeping compares two views of an overlay network: the

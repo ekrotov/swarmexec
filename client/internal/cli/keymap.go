@@ -12,7 +12,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"swarmexec/client/internal/config"
+	"swarmshell/client/internal/config"
 )
 
 // keybinds holds the rune for every configurable TUI shortcut. Structural keys —
@@ -185,11 +185,11 @@ func defaultKeybinds() keybinds {
 }
 
 // keysPathFor is keys.yaml next to the config file in use — the --config
-// path when one was given, else the default location — or $SWARMEXEC_KEYS,
+// path when one was given, else the default location — or $SWARMSHELL_KEYS,
 // which wins as every environment variable does. It used to ignore --config,
 // so `--config /etc/team.yaml` read the team config and the personal keys.
 func keysPathFor(configPath string) string {
-	if p := os.Getenv("SWARMEXEC_KEYS"); p != "" {
+	if p := os.Getenv("SWARMSHELL_KEYS"); p != "" {
 		return p
 	}
 	cfg := configPath

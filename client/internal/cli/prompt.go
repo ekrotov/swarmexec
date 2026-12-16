@@ -11,7 +11,7 @@ import (
 	"strings"
 	"sync"
 
-	cterm "swarmexec/client/internal/term"
+	cterm "swarmshell/client/internal/term"
 )
 
 // A single shared reader over os.Stdin. Using one reader avoids the classic bug

@@ -13,10 +13,10 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/agent/agenttest"
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/agent/agenttest"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/resolve"
 )
 
 // waitGoroutines polls until the goroutine count is at most limit. The scheduler

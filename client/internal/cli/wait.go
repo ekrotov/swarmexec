@@ -17,14 +17,14 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/dockerfmt"
 )
 
-// `swarmexec wait` closes the gap `stack deploy` leaves: swarm accepting a
+// `swarmshell wait` closes the gap `stack deploy` leaves: swarm accepting a
 // service is not the service working. It blocks until every named service has
 // converged — and says why when one does not.
 //
@@ -33,7 +33,7 @@ import (
 // yet": a service counts as converged only after the same verdict on two polls
 // a few seconds apart, and the states that look settled but are not — an update
 // that paused half way, a rollback that finished during the wait — are
-// failures, not successes. swarmexec observes and reports; it never rolls back
+// failures, not successes. swarmshell observes and reports; it never rolls back
 // or retries anything itself.
 
 const (
@@ -248,7 +248,7 @@ func (w *waitProgress) step(snaps []waitSnapshot, now time.Time) (bool, error) {
 	for _, s := range snaps {
 		v, why := judge(s, w.since, w.healthy)
 		if v == waitFailed {
-			// The failure is the command's error, with the swarmexec:
+			// The failure is the command's error, with the swarmshell:
 			// prefix every other command's error has (review C-08).
 			if s.missing {
 				return false, &cliError{code: exitNo, err: fmt.Errorf("no such service %q", s.name)}

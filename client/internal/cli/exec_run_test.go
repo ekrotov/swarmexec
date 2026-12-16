@@ -15,11 +15,11 @@ import (
 
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/agent/agenttest"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/session"
-	"swarmexec/client/internal/swarmfake"
-	pb "swarmexec/internal/pb"
+	"swarmshell/agent/agenttest"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/session"
+	"swarmshell/client/internal/swarmfake"
+	pb "swarmshell/internal/pb"
 )
 
 // execAgent is an agent whose Exec records the start message and the stdin it

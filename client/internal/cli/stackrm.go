@@ -9,8 +9,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/swarmops"
 )
 
 // `stack rm` is the cli twin of the TUI's stack removal (review P-02): the

@@ -11,8 +11,8 @@ import (
 	composetypes "github.com/docker/cli/cli/compose/types"
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/swarmfake"
-	"swarmexec/client/internal/swarmlabel"
+	"swarmshell/client/internal/swarmfake"
+	"swarmshell/client/internal/swarmlabel"
 )
 
 // Prune removes the stack's services the file no longer declares — and only

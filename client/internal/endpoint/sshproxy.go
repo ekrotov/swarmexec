@@ -18,7 +18,7 @@ import (
 // endpoint is not ssh.
 //
 // Why: with an ssh:// Docker context the Docker API is tunnelled over ssh, but
-// the agents' gRPC endpoints are not — swarmexec would dial node:9443 directly,
+// the agents' gRPC endpoints are not — swarmshell would dial node:9443 directly,
 // which usually isn't routable from the operator's machine (the nodes live
 // behind the bastion). Tunnelling agent traffic over the same ssh host makes
 // exec/logs/doctor/ui work like the Docker API does.

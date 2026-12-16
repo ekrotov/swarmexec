@@ -62,7 +62,7 @@ type DockerClient interface {
 	// volume create/destroy to refresh reactively.
 	Events(ctx context.Context, options client.EventsListOptions) client.EventsResult
 	// The three below back CopyFrom/CopyTo (copy.go). They are the Engine's own
-	// archive endpoint, which is why `swarmexec cp` needs nothing inside the
+	// archive endpoint, which is why `swarmshell cp` needs nothing inside the
 	// container — not even tar, which distroless and scratch images do not have.
 	// ContainerStatPath is what tells a file from a directory, and names a
 	// symlink's target, before a byte moves.

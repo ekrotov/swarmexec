@@ -16,10 +16,10 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/clientlog"
-	"swarmexec/client/internal/swarmfake"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/clientlog"
+	"swarmshell/client/internal/swarmfake"
+	"swarmshell/internal/pb"
 )
 
 // Shared helpers of the review-Q-01 hotspot tests (tree keys, prune dialog,

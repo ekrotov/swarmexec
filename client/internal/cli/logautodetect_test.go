@@ -9,7 +9,7 @@ import (
 
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/logfmt"
+	"swarmshell/client/internal/logfmt"
 )
 
 func jsonViewer(lines ...string) *logViewer {
@@ -69,7 +69,7 @@ func TestAutoDetectNowStaysArmedWithoutAVerdict(t *testing.T) {
 }
 
 // The notes are ours — reconnect notices, container events. Feeding them to the
-// detector would have it classify swarmexec instead of the container.
+// detector would have it classify swarmshell instead of the container.
 func TestAutoDetectIgnoresOurOwnNotes(t *testing.T) {
 	v := jsonViewer()
 	for i := 0; i < 10; i++ {

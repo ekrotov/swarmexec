@@ -6,7 +6,7 @@ package cli
 import (
 	"testing"
 
-	"swarmexec/client/internal/portfwd"
+	"swarmshell/client/internal/portfwd"
 )
 
 // The default bind address must stay loopback: a forward lifts an internal

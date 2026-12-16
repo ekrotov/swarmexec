@@ -26,10 +26,10 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/authmeta"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/authmeta"
+	"swarmshell/internal/pb"
 )
 
 // fakeAgent answers every RPC agentcall makes, checks the channel binding of

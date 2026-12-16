@@ -35,9 +35,9 @@ func TestAgentdeployStaysBelowTheCLI(t *testing.T) {
 				t.Errorf("%s imports %s; deploying has no screen", path, p)
 			case strings.Contains(p, "spf13/cobra"):
 				t.Errorf("%s imports cobra; the flags belong to the init command", path)
-			case p == "swarmexec/client/internal/cli":
+			case p == "swarmshell/client/internal/cli":
 				t.Errorf("%s imports the cli package; cli deploys, never the reverse", path)
-			case p == "swarmexec/client/internal/swarmfake" && !strings.HasSuffix(path, "_test.go"):
+			case p == "swarmshell/client/internal/swarmfake" && !strings.HasSuffix(path, "_test.go"):
 				t.Errorf("%s imports swarmfake outside a test", path)
 			}
 		}

@@ -32,7 +32,7 @@ import (
 
 // Prefix is common to every schedule label; a label with it belongs to this
 // package, which is how the editor and `init --force` find them all.
-const Prefix = "swarmexec.prune."
+const Prefix = "swarmshell.prune."
 
 // The labels. No label at all means "disabled".
 const (

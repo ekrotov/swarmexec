@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"swarmexec/internal/pb"
+	"swarmshell/internal/pb"
 )
 
 var (

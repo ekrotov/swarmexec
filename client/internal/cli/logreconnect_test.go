@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"swarmexec/client/internal/logfmt"
+	"swarmshell/client/internal/logfmt"
 )
 
 // A note row is shown verbatim (dimmed) regardless of the format, so a reconnect

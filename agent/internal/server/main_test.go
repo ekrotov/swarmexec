@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"swarmexec/internal/leakcheck"
+	"swarmshell/internal/leakcheck"
 )
 
 // The servers the test helpers build. Their sidecar pool outlives the test that

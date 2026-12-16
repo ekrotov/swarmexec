@@ -12,7 +12,7 @@ import (
 )
 
 // A mistyped subcommand under a group used to print help and exit 0, so
-// `swarmexec stack chekc f.yml && deploy` ran the deploy (CLI-01). Every
+// `swarmshell stack chekc f.yml && deploy` ran the deploy (CLI-01). Every
 // command that has subcommands must reject an unknown word with exit 2 and
 // still show help when called bare.
 func TestGroupsRejectUnknownSubcommand(t *testing.T) {

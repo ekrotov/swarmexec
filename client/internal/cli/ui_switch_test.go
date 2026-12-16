@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/swarmops"
 
 	"github.com/rivo/tview"
 )

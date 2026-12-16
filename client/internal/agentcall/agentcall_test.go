@@ -16,9 +16,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/agenterr"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/agenterr"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/pb"
 )
 
 const testTimeout = 3 * time.Second

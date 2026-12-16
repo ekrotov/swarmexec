@@ -12,9 +12,9 @@ import (
 
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/agent/agenttest"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/agent/agenttest"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmfake"
 )
 
 // webSwarm is a one-replica service "web" whose slot-1 task is in the given

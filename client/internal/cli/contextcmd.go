@@ -9,10 +9,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/dockerctx"
+	"swarmshell/client/internal/dockerctx"
 )
 
-// newContextCmd manages Docker CLI contexts — the same ones swarmexec resolves
+// newContextCmd manages Docker CLI contexts — the same ones swarmshell resolves
 // for the manager API (--context / $DOCKER_CONTEXT). It writes docker's own
 // on-disk format, so contexts created here are interchangeable with the docker
 // CLI's. This lets an operator manage contexts without docker installed at all.
@@ -41,7 +41,7 @@ func newContextCreateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create <name>",
 		Short: "Create a Docker context pointing at a manager host",
-		Long: "Create a Docker context in docker's own store, so `swarmexec --context\n" +
+		Long: "Create a Docker context in docker's own store, so `swarmshell --context\n" +
 			"<name>` (and the docker CLI) can use it. The host is a docker daemon\n" +
 			"endpoint — typically an ssh:// bastion to a Swarm manager, or tcp:// / unix://.",
 		Args: cobra.ExactArgs(1),

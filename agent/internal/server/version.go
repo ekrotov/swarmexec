@@ -7,12 +7,12 @@ import (
 	"context"
 	"time"
 
-	"swarmexec/agent/internal/version"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/version"
+	"swarmshell/internal/pb"
 )
 
 // Version reports the agent's build and protocol version. It is a low-privilege
-// probe (transport authentication still applies) used by `swarmexec doctor` and
+// probe (transport authentication still applies) used by `swarmshell doctor` and
 // for client/agent skew detection.
 //
 // It also carries this node's wall clock, which is the only place in the

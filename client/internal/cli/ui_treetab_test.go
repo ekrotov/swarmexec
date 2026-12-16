@@ -17,9 +17,9 @@ import (
 	"github.com/moby/moby/client"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/portfwd"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/client/internal/portfwd"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmfake"
 )
 
 // The Stacks/Services tab end to end: a running UI whose clusters are fake

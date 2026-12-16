@@ -12,11 +12,11 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/clientlog"
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/clientlog"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/dockerfmt"
 )
 
 // inspectView is one open inspect overlay: a table rendered from structured
@@ -396,7 +396,7 @@ func (iv *inspectView) copyLine() {
 	// Never the text itself. In the raw-JSON view every line of the service
 	// inspect is selectable, including "Env": ["POSTGRES_PASSWORD=hunter2" ],
 	// so logging the row verbatim persists a secret in cleartext to
-	// swarmexec.log — where it outlives the session and travels with any log
+	// swarmshell.log — where it outlives the session and travels with any log
 	// collection. The row index and length are enough to trace a copy.
 	clientlog.L().Debug("inspect copy", "row", r, "chars", len([]rune(txt)))
 	iv.setFooter("[green]✓ copied to clipboard[white]")
@@ -581,7 +581,7 @@ func (iv *inspectView) explainNoVersionPicker() {
 		"Setting a version needs two things: an image reference that names a tag " +
 		"(or a digest-pinned :latest), and a registry that will list the repo's " +
 		"tags. One of them is missing here — most often the registry: a private " +
-		"one the client has no credentials for returns nothing, and swarmexec " +
+		"one the client has no credentials for returns nothing, and swarmshell " +
 		"will not guess which versions exist.\n\n" +
 		"The image can still be changed from the CLI:\n" +
 		"  docker service update --image <repo>:<tag> " + iv.editSvc)

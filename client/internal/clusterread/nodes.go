@@ -9,12 +9,12 @@ import (
 	"sort"
 	"strconv"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/swarmapi"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/swarmapi"
 
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/moby/moby/client"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/swarmops"
 )
 
 // Nodes are swarm-scoped (managed by the manager), so their general info and

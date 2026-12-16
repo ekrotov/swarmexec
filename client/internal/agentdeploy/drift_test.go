@@ -10,7 +10,7 @@ import (
 	"github.com/moby/moby/api/types/mount"
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/internal/deploy"
+	"swarmshell/internal/deploy"
 )
 
 func deployed(spec swarm.ServiceSpec) swarm.Service { return swarm.Service{Spec: spec} }

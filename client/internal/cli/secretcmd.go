@@ -13,8 +13,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/swarmops"
 )
 
 func newSecretCmd(g *globalFlags) *cobra.Command {
@@ -62,8 +62,8 @@ func newSecretRotateCmd(g *globalFlags) *cobra.Command {
 			"is read from the terminal; without a terminal, --yes is required.\n\n" +
 			"Exit code 0 means rotated, 1 a failure (the message names the step and, when\n" +
 			"there is something to resume, how), 2 a usage error, 125 an unreachable manager.",
-		Example: "  swarmexec secret rotate db_password --from-file ./db_password.txt\n" +
-			"  printf %s \"$NEW\" | swarmexec secret rotate api_token --from-stdin --yes",
+		Example: "  swarmshell secret rotate db_password --from-file ./db_password.txt\n" +
+			"  printf %s \"$NEW\" | swarmshell secret rotate api_token --from-stdin --yes",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runSecretRotate(cmd, g, f, args[0])
@@ -202,7 +202,7 @@ func runSecretRotate(cmd *cobra.Command, g *globalFlags, f *secretRotateFlags, n
 		Progress: func(e swarmops.RotateEvent) { fmt.Fprintln(stderr, e.String()) },
 	})
 	if err != nil {
-		if hint := swarmops.RotateResumeHint(err, "re-run `swarmexec secret rotate "+name+"`"); hint != "" {
+		if hint := swarmops.RotateResumeHint(err, "re-run `swarmshell secret rotate "+name+"`"); hint != "" {
 			err = fmt.Errorf("%w\n%s", err, hint)
 		}
 		return &cliError{code: exitNo, err: err}

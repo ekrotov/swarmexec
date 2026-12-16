@@ -12,8 +12,8 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/secscan"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/secscan"
 )
 
 // Writing the report from the ui is the same report the cli writes, gathered
@@ -80,9 +80,9 @@ func (u *ui) writeSecurityReport(path string, setHelp func(string), keys string)
 func defaultReportPath(context string) string {
 	stamp := time.Now().Format("20060102-150405")
 	if context == "" {
-		return "swarmexec-security-" + stamp + ".md"
+		return "swarmshell-security-" + stamp + ".md"
 	}
-	return "swarmexec-security-" + safeFileName(context) + "-" + stamp + ".md"
+	return "swarmshell-security-" + safeFileName(context) + "-" + stamp + ".md"
 }
 
 // safeFileName reduces a context name to something that cannot escape the
