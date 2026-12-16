@@ -124,18 +124,18 @@
         the configuration and the agent image now all say the same thing.
       </p>
       <div class="tablewrap"><table>
-        <thead><tr><th>Before v2.0.0</th><th>Now</th><th>If you do nothing</th></tr></thead>
+        <thead><tr><th>What moved</th><th>If you do nothing</th></tr></thead>
         <tbody>
-          <tr><td><code>swarmexec</code></td><td><code>swarmshell</code></td>
+          <tr><td><code>swarmexec</code> → <code>swarmshell</code></td>
               <td>The installer and the Homebrew formula leave a <code>swarmexec</code> symlink beside the binary, so scripts and aliases keep running.</td></tr>
-          <tr><td><code>~/.config/swarmexec/config.yaml</code></td><td><code>~/.config/swarmshell/config.yaml</code></td>
-              <td>Read from the old directory when the new one has no file — the agent secret is not lost. It says so once on start.</td></tr>
-          <tr><td><code>SWARMEXEC_*</code></td><td><code>SWARMSHELL_*</code></td>
-              <td>The old spelling is still read, and names itself in a warning.</td></tr>
-          <tr><td><code>logleio/swarmexec-agent</code></td><td><code>swarmshell/agent</code></td>
+          <tr><td><code>~/.config/swarmexec/</code> → <code>~/.config/swarmshell/</code></td>
+              <td>The old directory is read when the new one holds no file, so the agent secret is not lost. The client says so once on start.</td></tr>
+          <tr><td><code>SWARMEXEC_*</code> → <code>SWARMSHELL_*</code></td>
+              <td>The old spelling is still read, and names itself in a warning that says what to rename.</td></tr>
+          <tr><td><code>logleio/swarmexec-agent</code> → <code>swarmshell/agent</code></td>
               <td>Both repositories get every release, so an agent deployed before v2.0.0 keeps updating. <code>init --force</code> moves a cluster to the new reference.</td></tr>
-          <tr><td><code>brew install ekrotov/swarmexec/swarmexec</code></td><td><code>brew install ekrotov/swarmshell/swarmshell</code></td>
-              <td><code>brew upgrade</code> migrates an installed formula by itself.</td></tr>
+          <tr><td><code>brew install ekrotov/swarmexec/swarmexec</code> → <code>brew install ekrotov/swarmshell/swarmshell</code></td>
+              <td><code>brew upgrade</code> migrates an installed formula by itself — the tap says which name became which.</td></tr>
         </tbody>
       </table></div>
       <p class="note">
