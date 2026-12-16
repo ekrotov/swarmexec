@@ -126,3 +126,26 @@ func TestDefaultFilePathWithNeitherDirectory(t *testing.T) {
 		t.Fatalf("got warning %q for the current path, want none", w)
 	}
 }
+
+// The warning is read by a person, so it agrees with itself: one variable is
+// "that name ... Rename it", several are "those names ... Rename them".
+func TestEnvReaderWarningAgreesInNumber(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		vars  []string
+		wants []string
+	}{
+		{"one", []string{"SWARMEXEC_CA"}, []string{"that name belongs", "Rename it to"}},
+		{"two", []string{"SWARMEXEC_CA", "SWARMEXEC_KEY"}, []string{"those names belong", "Rename them to"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := envReader{legacy: tc.vars}
+			w := r.warning()
+			for _, want := range tc.wants {
+				if !strings.Contains(w, want) {
+					t.Errorf("warning %q lacks %q", w, want)
+				}
+			}
+		})
+	}
+}

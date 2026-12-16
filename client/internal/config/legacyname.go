@@ -69,8 +69,12 @@ func (r *envReader) warning() string {
 	if len(r.legacy) == 0 {
 		return ""
 	}
-	return fmt.Sprintf("read %s from the environment: that name belongs to swarmexec, this client's name before v2.0.0. Rename it to %s — the old spelling is read for now and will stop being read in a later release",
-		strings.Join(r.legacy, ", "), strings.Join(renamed(r.legacy), ", "))
+	noun, verb := "that name belongs", "Rename it to"
+	if len(r.legacy) > 1 {
+		noun, verb = "those names belong", "Rename them to"
+	}
+	return fmt.Sprintf("read %s from the environment: %s to swarmexec, this client's name before v2.0.0. %s %s — the old spelling is read for now and will stop being read in a later release",
+		strings.Join(r.legacy, ", "), noun, verb, strings.Join(renamed(r.legacy), ", "))
 }
 
 // renamed spells a list of pre-v2.0.0 variable names the current way.

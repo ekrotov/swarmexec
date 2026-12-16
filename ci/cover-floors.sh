@@ -45,7 +45,7 @@ fi
 status=0
 while read -r file min _; do
 	case "$file" in ''|'#'*) continue ;; esac
-	line=$(echo "$per_file" | awk -F'\t' -v f="swarmexec/$file" '$1 == f { print $2 "\t" $3 }')
+	line=$(echo "$per_file" | awk -F'\t' -v f="swarmshell/$file" '$1 == f { print $2 "\t" $3 }')
 	if [ -z "$line" ]; then
 		echo "cover-floors: $file is not in the profile (renamed, deleted or untested)" >&2
 		status=1
