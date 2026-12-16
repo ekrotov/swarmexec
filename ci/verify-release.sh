@@ -177,7 +177,7 @@ hub_repo=""
 if [ -n "${DOCKERHUB_IMAGE:-}" ]; then
 	hub_repo="${DOCKERHUB_IMAGE#docker.io/}"
 elif [ -n "${DOCKERHUB_USER:-}" ]; then
-	hub_repo="$DOCKERHUB_USER/swarmexec-agent"
+	hub_repo="swarmshell/agent"
 fi
 hub_ok() { curl -fsS -o /dev/null "https://hub.docker.com/v2/repositories/$hub_repo/tags/$TAG"; }
 if [ -n "$hub_repo" ]; then
