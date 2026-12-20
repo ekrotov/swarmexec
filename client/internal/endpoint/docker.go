@@ -18,7 +18,7 @@ import (
 // Docker CLI contexts (--context / $DOCKER_CONTEXT / the config's current
 // context) including ssh:// endpoints — which the bare SDK's client.FromEnv
 // does not support (REQUIREMENTS §2).
-// It also refuses a daemon older than swarmexec supports; see minAPI.
+// It also refuses a daemon older than swarmshell supports; see minAPI.
 func NewClient(ctx context.Context, contextOverride string) (*client.Client, error) {
 	return Resolve(contextOverride).Connect(ctx)
 }

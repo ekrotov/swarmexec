@@ -1,7 +1,7 @@
 // Copyright 2026 Cloud Surfers GmbH
 // SPDX-License-Identifier: Apache-2.0
 
-// Package cli implements the swarmexec command surface (exec, logs,
+// Package cli implements the swarmshell command surface (exec, logs,
 // port-forward, ps, volume, secret, node, stack, doctor, init, ui, …) on top of
 // cobra and the terminal UI, wires flags/env/config into a resolved
 // configuration, and maps outcomes to process exit codes.
@@ -22,12 +22,12 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/clientlog"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/dockerctx"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/clientlog"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/dockerctx"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/resolve"
 )
 
 // Version info, injected from main via -ldflags.
@@ -64,7 +64,7 @@ const contactEmail = "eugen.krotov@cloud-surfers.de"
 
 // infoText renders the --info block.
 func infoText(v Version) string {
-	return fmt.Sprintf("swarmexec %s\n  protocol: %s\n  license:  %s\n  contact:  %s\n",
+	return fmt.Sprintf("swarmshell %s\n  protocol: %s\n  license:  %s\n  contact:  %s\n",
 		v.Binary, v.Proto, licenseName, contactEmail)
 }
 
@@ -157,12 +157,12 @@ func reportError(w io.Writer, err error, g *globalFlags) int {
 	var ce *cliError
 	if errors.As(err, &ce) {
 		if !ce.silent && ce.err != nil {
-			fmt.Fprintln(w, "swarmexec: "+ce.err.Error()+sshAuthHintFor(ce.err, g))
+			fmt.Fprintln(w, "swarmshell: "+ce.err.Error()+sshAuthHintFor(ce.err, g))
 		}
 		return ce.code
 	}
 	// cobra usage / flag-parse errors.
-	fmt.Fprintln(w, "swarmexec: "+err.Error())
+	fmt.Fprintln(w, "swarmshell: "+err.Error())
 	// A wrong argument count also says what the command expects.
 	var ae *argError
 	if errors.As(err, &ae) {
@@ -190,7 +190,7 @@ func sshAuthHintFor(err error, g *globalFlags) string {
 func newRootCmd(g *globalFlags, v Version) *cobra.Command {
 	var showInfo bool
 	root := &cobra.Command{
-		Use:           "swarmexec",
+		Use:           "swarmshell",
 		Short:         "exec, logs, port-forward and a terminal UI for Docker Swarm — without SSH to the nodes",
 		SilenceErrors: true,
 		SilenceUsage:  true,
@@ -206,11 +206,11 @@ func newRootCmd(g *globalFlags, v Version) *cobra.Command {
 			return cmd.Help()
 		},
 	}
-	root.SetVersionTemplate("swarmexec {{.Version}}\n")
+	root.SetVersionTemplate("swarmshell {{.Version}}\n")
 	root.Flags().BoolVar(&showInfo, "info", false, "show version, license, and contact info")
 
 	pf := root.PersistentFlags()
-	pf.StringVar(&g.configPath, "config", "", "config file path (default ~/.config/swarmexec/config.yaml)")
+	pf.StringVar(&g.configPath, "config", "", "config file path (default ~/.config/swarmshell/config.yaml)")
 	pf.StringVar(&g.ca, "ca", "", "CA certificate to verify the agent (mTLS)")
 	pf.StringVar(&g.cert, "cert", "", "client certificate (mTLS; CN is the operator identity)")
 	pf.StringVar(&g.key, "key", "", "client private key (mTLS)")
@@ -222,8 +222,8 @@ func newRootCmd(g *globalFlags, v Version) *cobra.Command {
 	pf.BoolVar(&g.insecure, "insecure", false, "skip agent server-certificate verification (self-signed agents)")
 	pf.StringVar(&g.operator, "operator", "", "operator identity reported for audit (default: OS username)")
 	pf.StringVar(&g.dockerContext, "context", "", "docker context for the manager API; supports ssh:// (also $DOCKER_CONTEXT)")
-	pf.StringVar(&g.logLevel, "client-log-level", "info", "swarmexec's own log verbosity: debug|info|warn|error|off")
-	pf.StringVar(&g.logFile, "client-log-file", "", "swarmexec's own log file (default swarmexec.log next to config; the TUI also has a live viewer)")
+	pf.StringVar(&g.logLevel, "client-log-level", "info", "swarmshell's own log verbosity: debug|info|warn|error|off")
+	pf.StringVar(&g.logFile, "client-log-file", "", "swarmshell's own log file (default swarmshell.log next to config; the TUI also has a live viewer)")
 	addHiddenFlagAliases(pf, map[string]string{"log-level": "client-log-level", "log-file": "client-log-file"})
 	markConnectionFlags(pf, "ca", "cert", "key", "port", "addr-mode", "server-name",
 		"agent-secret", "agent-secret-file", "insecure", "operator")
@@ -291,7 +291,7 @@ func parseLogLevel(s string) (string, error) {
 
 // renamedAnnotation is clidocs.RenamedAnnotation (cli cannot import clidocs:
 // its tests import cli); a test pins the two equal.
-const renamedAnnotation = "swarmexec/renamed-to"
+const renamedAnnotation = "swarmshell/renamed-to"
 
 // markRenamed records on a hidden flag what replaced it, for the "Renamed
 // names" table of the CLI reference (renamedAnnotation).
@@ -407,10 +407,10 @@ func addrModeOf(cfg config.Config) resolve.AddrMode { return agentcall.AddrMode(
 
 // group makes c a command group: it has subcommands and nothing of its own to
 // run. NoArgs is what turns a mistyped subcommand into `unknown command
-// "chekc" for "swarmexec stack"` and exit 2. Without it cobra treats the word
+// "chekc" for "swarmshell stack"` and exit 2. Without it cobra treats the word
 // as a stray argument and prints help with exit 0, which a pipeline
-// (`swarmexec stack chekc f.yml && deploy`) reads as success. Bare
-// `swarmexec stack` still shows the help.
+// (`swarmshell stack chekc f.yml && deploy`) reads as success. Bare
+// `swarmshell stack` still shows the help.
 func group(c *cobra.Command) *cobra.Command {
 	c.Args = cobra.NoArgs
 	c.RunE = func(cmd *cobra.Command, _ []string) error { return cmd.Help() }

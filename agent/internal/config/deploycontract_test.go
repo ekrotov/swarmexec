@@ -7,10 +7,10 @@ import (
 	"io"
 	"testing"
 
-	"swarmexec/internal/deploy"
+	"swarmshell/internal/deploy"
 )
 
-// This is the test A1 was missing: the command line `swarmexec init` writes,
+// This is the test A1 was missing: the command line `swarmshell init` writes,
 // parsed by the agent that has to run it.
 //
 // The two halves live in packages that cannot import each other — Go's internal

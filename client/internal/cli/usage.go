@@ -17,13 +17,13 @@ import (
 // and cobra printed all of them under every command's help, where they made
 // up most of the text and buried the two or three flags everybody uses. The
 // connection flags carry an annotation; a command's help lists the everyday
-// global flags and then points at `swarmexec help connection`, which (with
+// global flags and then points at `swarmshell help connection`, which (with
 // the root's --help) is the one place they are written out in full.
 
 // flagGroupAnnotation marks a flag's help group; connectionGroup is the value
 // for the connection flags.
 const (
-	flagGroupAnnotation = "swarmexec/flag-group"
+	flagGroupAnnotation = "swarmshell/flag-group"
 	connectionGroup     = "connection"
 )
 
@@ -75,16 +75,16 @@ func connectionFlagsText(root *cobra.Command) string {
 	return strings.TrimRight(conn.FlagUsages(), " \n")
 }
 
-// newConnectionHelpTopic is `swarmexec help connection`: a command without a
+// newConnectionHelpTopic is `swarmshell help connection`: a command without a
 // Run, which cobra lists under "Additional help topics" and prints with
 // `help`. Built after the root's flags are defined, from those flags.
 func newConnectionHelpTopic(root *cobra.Command) *cobra.Command {
 	return &cobra.Command{
 		Use:   connectionHelpTopic,
 		Short: "Flags for reaching the agents: TLS, the agent secret, node addressing",
-		Long: `Connection flags reach the swarmexec agents on the nodes. Every command takes
-them; they override the matching config file keys and SWARMEXEC_* variables
-(see "swarmexec config show"). Most setups set them once in the config file
+		Long: `Connection flags reach the swarmshell agents on the nodes. Every command takes
+them; they override the matching config file keys and SWARMSHELL_* variables
+(see "swarmshell config show"). Most setups set them once in the config file
 and never on the command line.
 
 Connection Flags:
@@ -150,9 +150,9 @@ func writeFlags(w io.Writer, title string, fs *pflag.FlagSet) {
 	fmt.Fprintf(w, "\n\n%s:\n%s", title, strings.TrimRight(fs.FlagUsages(), " \n"))
 }
 
-// newHelpCommand is `swarmexec help [command]`: cobra's help command, with
+// newHelpCommand is `swarmshell help [command]`: cobra's help command, with
 // one correction (P2). Cobra parses a command's own flags before it runs it,
-// and the help command's own --help wins over its argument, so `swarmexec
+// and the help command's own --help wins over its argument, so `swarmshell
 // help connection --help` printed the help of `help` — the one page the
 // reader demonstrably did not ask for. Here flag parsing is off: -h/--help
 // among the arguments is dropped, because next to a topic it only repeats

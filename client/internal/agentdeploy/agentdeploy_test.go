@@ -15,9 +15,9 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/moby/moby/client"
 
-	"swarmexec/client/internal/swarmfake"
-	"swarmexec/internal/deploy"
-	"swarmexec/internal/prunesched"
+	"swarmshell/client/internal/swarmfake"
+	"swarmshell/internal/deploy"
+	"swarmshell/internal/prunesched"
 )
 
 // fakeServiceLister answers ServiceList from a fixed set, so the port check

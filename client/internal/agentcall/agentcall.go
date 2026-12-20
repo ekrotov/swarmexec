@@ -20,12 +20,12 @@ import (
 
 	"google.golang.org/grpc"
 
-	"swarmexec/client/internal/agenterr"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/dial"
-	"swarmexec/client/internal/fanout"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/agenterr"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/dial"
+	"swarmshell/client/internal/fanout"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/pb"
 )
 
 // Client talks to the agents of ONE cluster: its configuration carries that

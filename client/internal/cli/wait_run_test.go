@@ -15,7 +15,7 @@ import (
 
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/client/internal/swarmfake"
 )
 
 // reported is what reportError prints for err.
@@ -59,22 +59,22 @@ func TestWaitRun(t *testing.T) {
 		return ce.code
 	}
 
-	// A failure is the command's error, printed with the swarmexec: prefix
+	// A failure is the command's error, printed with the swarmshell: prefix
 	// like any other, not a progress line of its own.
 	out, err := run("nope")
-	if exit(err) != 1 || out != "" || reported(err) != "swarmexec: no such service \"nope\"\n" {
+	if exit(err) != 1 || out != "" || reported(err) != "swarmshell: no such service \"nope\"\n" {
 		t.Errorf("missing: %q, %v", out, err)
 	}
 
 	out, err = run("shop_api")
-	if exit(err) != 1 || out != "" || reported(err) != "swarmexec: shop_api: its update paused (task failed) — it runs a mix of old and new tasks; `docker service update shop_api` resumes it\n" {
+	if exit(err) != 1 || out != "" || reported(err) != "swarmshell: shop_api: its update paused (task failed) — it runs a mix of old and new tasks; `docker service update shop_api` resumes it\n" {
 		t.Errorf("paused: %q, %v", out, err)
 	}
 
 	// shop_web converged but has not held it for the settle time: the wait is
 	// still waiting for it too, and says so.
 	out, err = run("--timeout", "1ms", "shop_db", "shop_web")
-	if exit(err) != 1 || reported(err) != "swarmexec: timed out after 1ms waiting for 2 service(s)\n" ||
+	if exit(err) != 1 || reported(err) != "swarmshell: timed out after 1ms waiting for 2 service(s)\n" ||
 		out != "  shop_db: 0/1 running — no suitable node\n  shop_web: 1/1 running\n"+
 			"✗ shop_db: 0/1 running — no suitable node\n✗ shop_web: converged, settling (1/1 running)\n" {
 		t.Errorf("timeout: %q, %v", out, err)

@@ -12,10 +12,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/dockerctx"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/dockerctx"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/internal/dockerfmt"
 )
 
 func newConfigCmd(g *globalFlags) *cobra.Command {
@@ -56,9 +56,9 @@ type configView struct {
 	ConfirmSwitch bool `json:"confirm_switch"`
 	// SyncDockerContext is ui.sync_docker_context.
 	SyncDockerContext bool `json:"sync_docker_context"`
-	// CheckUpdates is ui.check_updates after SWARMEXEC_NO_UPDATE_CHECK.
+	// CheckUpdates is ui.check_updates after SWARMSHELL_NO_UPDATE_CHECK.
 	CheckUpdates bool `json:"check_updates"`
-	// CheckRegistry is ui.check_registry after SWARMEXEC_NO_REGISTRY_CHECK.
+	// CheckRegistry is ui.check_registry after SWARMSHELL_NO_REGISTRY_CHECK.
 	CheckRegistry bool `json:"check_registry"`
 }
 

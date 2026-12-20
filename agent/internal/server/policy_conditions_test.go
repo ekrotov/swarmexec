@@ -14,9 +14,9 @@ import (
 	"github.com/moby/moby/api/types/container"
 	"google.golang.org/grpc/codes"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/internal/pb"
-	"swarmexec/internal/policy"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/internal/pb"
+	"swarmshell/internal/policy"
 )
 
 // The example policy of site/docs/authentication.html, loaded into a real

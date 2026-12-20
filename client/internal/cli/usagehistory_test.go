@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/resolve"
 )
 
 func TestSparklineScalesFixedAndDrawsGapsBlank(t *testing.T) {

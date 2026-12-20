@@ -1,7 +1,7 @@
 // Copyright 2026 Cloud Surfers GmbH
 // SPDX-License-Identifier: Apache-2.0
 
-// Package config resolves swarmexec client configuration from (in increasing
+// Package config resolves swarmshell client configuration from (in increasing
 // precedence) built-in defaults, an optional YAML config file, environment
 // variables, and finally command-line flags. The cli package binds flags and
 // applies them last; this package handles defaults + file + env.
@@ -20,7 +20,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"swarmexec/internal/deploy"
+	"swarmshell/internal/deploy"
 )
 
 // DefaultPort is the agent's gRPC/TLS port (CONTRACT.md §2). Defined in
@@ -253,10 +253,10 @@ type UIConfig struct {
 }
 
 // EnvNoUpdateCheck switches the release check off whatever the file says.
-const EnvNoUpdateCheck = "SWARMEXEC_NO_UPDATE_CHECK"
+const EnvNoUpdateCheck = "SWARMSHELL_NO_UPDATE_CHECK"
 
 // UpdateChecks reports whether the client may look for a newer release:
-// on unless ui.check_updates is false or SWARMEXEC_NO_UPDATE_CHECK is set
+// on unless ui.check_updates is false or SWARMSHELL_NO_UPDATE_CHECK is set
 // (overlayEnv folds the variable into CheckUpdates).
 func (u UIConfig) UpdateChecks() bool {
 	return u.CheckUpdates == nil || *u.CheckUpdates
@@ -264,10 +264,10 @@ func (u UIConfig) UpdateChecks() bool {
 
 // EnvNoRegistryCheck switches the registry version check off whatever the
 // file says.
-const EnvNoRegistryCheck = "SWARMEXEC_NO_REGISTRY_CHECK"
+const EnvNoRegistryCheck = "SWARMSHELL_NO_REGISTRY_CHECK"
 
 // RegistryChecks reports whether the TUI may query image registries for
-// versions: on unless ui.check_registry is false or SWARMEXEC_NO_REGISTRY_CHECK
+// versions: on unless ui.check_registry is false or SWARMSHELL_NO_REGISTRY_CHECK
 // is set (overlayEnv folds the variable into CheckRegistry).
 func (u UIConfig) RegistryChecks() bool {
 	return u.CheckRegistry == nil || *u.CheckRegistry
@@ -283,9 +283,15 @@ func Default() Config {
 }
 
 // DefaultFilePath returns the default config file location, honoring
-// SWARMEXEC_CONFIG and XDG_CONFIG_HOME.
+// SWARMSHELL_CONFIG and XDG_CONFIG_HOME.
+//
+// When no file exists at the current location but one does in the directory
+// swarmexec used before v2.0.0, that path is returned instead — read and write
+// both, so an upgrade keeps one configuration file rather than silently
+// starting a second empty one beside it. Load says so once (legacyConfigWarning).
 func DefaultFilePath() string {
-	if p := os.Getenv("SWARMEXEC_CONFIG"); p != "" {
+	var r envReader
+	if p := r.get("SWARMSHELL_CONFIG"); p != "" {
 		return p
 	}
 	base := os.Getenv("XDG_CONFIG_HOME")
@@ -296,7 +302,15 @@ func DefaultFilePath() string {
 		}
 		base = filepath.Join(home, ".config")
 	}
-	return filepath.Join(base, "swarmexec", "config.yaml")
+	p := filepath.Join(base, dirName, "config.yaml")
+	if _, err := os.Stat(p); err == nil {
+		return p
+	}
+	legacy := filepath.Join(base, legacyDirName, "config.yaml")
+	if _, err := os.Stat(legacy); err == nil {
+		return legacy
+	}
+	return p
 }
 
 // Load builds a Config from defaults, then overlays the YAML file at path (if it
@@ -315,6 +329,9 @@ func Load(path string) (Config, error) {
 	}
 	if err := overlayEnv(&cfg); err != nil {
 		return cfg, err
+	}
+	if w := legacyConfigWarning(path); w != "" {
+		cfg.Warnings = append(cfg.Warnings, w)
 	}
 	cfg.src = loadSources(path)
 	// Default the audited operator identity to the local OS username.
@@ -415,77 +432,81 @@ func overlayFile(cfg *Config, path string) error {
 // overlayEnvTyped applies the variables that are not plain strings, each of
 // which can fail to parse. Split out of overlayEnv to keep that function under
 // the complexity gate.
-func overlayEnvTyped(cfg *Config) error {
-	if v := os.Getenv("SWARMEXEC_PORT"); v != "" {
+func overlayEnvTyped(cfg *Config, r *envReader) error {
+	if v := r.get("SWARMSHELL_PORT"); v != "" {
 		n, err := strconv.Atoi(strings.TrimSpace(v))
 		if err != nil || n < 1 || n > 65535 {
-			return fmt.Errorf("SWARMEXEC_PORT=%q is not a port number (1-65535)", v)
+			return fmt.Errorf("SWARMSHELL_PORT=%q is not a port number (1-65535)", v)
 		}
 		cfg.Port = n
 	}
-	if v := os.Getenv("SWARMEXEC_INSECURE"); v != "" {
+	if v := r.get("SWARMSHELL_INSECURE"); v != "" {
 		switch strings.ToLower(strings.TrimSpace(v)) {
 		case "1", "true", "yes", "on":
 			cfg.Insecure = true
 		case "0", "false", "no", "off":
 			cfg.Insecure = false
 		default:
-			return fmt.Errorf("SWARMEXEC_INSECURE=%q is not a boolean (use true or false)", v)
+			return fmt.Errorf("SWARMSHELL_INSECURE=%q is not a boolean (use true or false)", v)
 		}
 	}
 	return nil
 }
 
-// overlayEnv applies the SWARMEXEC_* variables. A value that does not parse is
+// overlayEnv applies the SWARMSHELL_* variables. A value that does not parse is
 // an error naming the variable: it used to fall back to the default silently,
-// so SWARMEXEC_PORT=80a0 dialed the default port and nobody found out why.
+// so SWARMSHELL_PORT=80a0 dialed the default port and nobody found out why.
 func overlayEnv(cfg *Config) error {
+	var r envReader
 	for _, ev := range []struct {
 		name string
 		dst  *string
 	}{
-		{"SWARMEXEC_CA", &cfg.CA},
-		{"SWARMEXEC_CERT", &cfg.Cert},
-		{"SWARMEXEC_KEY", &cfg.Key},
-		{"SWARMEXEC_ADDR_MODE", &cfg.AddrMode},
-		{"SWARMEXEC_SERVER_NAME", &cfg.ServerName},
-		{"SWARMEXEC_AGENT_SECRET", &cfg.AgentSecret},
-		{"SWARMEXEC_AGENT_SECRET_FILE", &cfg.AgentSecretFile},
-		{"SWARMEXEC_OPERATOR", &cfg.Operator},
+		{"SWARMSHELL_CA", &cfg.CA},
+		{"SWARMSHELL_CERT", &cfg.Cert},
+		{"SWARMSHELL_KEY", &cfg.Key},
+		{"SWARMSHELL_ADDR_MODE", &cfg.AddrMode},
+		{"SWARMSHELL_SERVER_NAME", &cfg.ServerName},
+		{"SWARMSHELL_AGENT_SECRET", &cfg.AgentSecret},
+		{"SWARMSHELL_AGENT_SECRET_FILE", &cfg.AgentSecretFile},
+		{"SWARMSHELL_OPERATOR", &cfg.Operator},
 	} {
-		if v := os.Getenv(ev.name); v != "" {
+		if v := r.get(ev.name); v != "" {
 			*ev.dst = v
 		}
 	}
 	// The secret is one setting spelled two ways, and AgentSecretValue prefers
-	// the file. An exported SWARMEXEC_AGENT_SECRET must therefore replace an
+	// the file. An exported SWARMSHELL_AGENT_SECRET must therefore replace an
 	// agent_secret_file from the config file, or the file would beat the
 	// environment (the documented order is flag, env, file).
-	if os.Getenv("SWARMEXEC_AGENT_SECRET") != "" && os.Getenv("SWARMEXEC_AGENT_SECRET_FILE") == "" {
+	if r.get("SWARMSHELL_AGENT_SECRET") != "" && r.get("SWARMSHELL_AGENT_SECRET_FILE") == "" {
 		cfg.AgentSecretFile = ""
 	}
-	if err := overlayEnvTyped(cfg); err != nil {
+	if err := overlayEnvTyped(cfg, &r); err != nil {
 		return err
 	}
-	if noUpdateCheck(os.Getenv(EnvNoUpdateCheck)) {
+	if noUpdateCheck(r.get(EnvNoUpdateCheck)) {
 		off := false
 		cfg.UI.CheckUpdates = &off
 	}
-	if noUpdateCheck(os.Getenv(EnvNoRegistryCheck)) {
+	if noUpdateCheck(r.get(EnvNoRegistryCheck)) {
 		off := false
 		cfg.UI.CheckRegistry = &off
 	}
-	if v := os.Getenv("SWARMEXEC_UI_DIM"); v != "" {
+	if v := r.get("SWARMSHELL_UI_DIM"); v != "" {
 		f, err := strconv.ParseFloat(strings.TrimSpace(v), 64)
 		if err != nil {
-			return fmt.Errorf("SWARMEXEC_UI_DIM=%q is not a number (0 to 1)", v)
+			return fmt.Errorf("SWARMSHELL_UI_DIM=%q is not a number (0 to 1)", v)
 		}
 		cfg.UI.Dim = f
+	}
+	if w := r.warning(); w != "" {
+		cfg.Warnings = append(cfg.Warnings, w)
 	}
 	return nil
 }
 
-// noUpdateCheck reads SWARMEXEC_NO_UPDATE_CHECK: any value but empty or an
+// noUpdateCheck reads SWARMSHELL_NO_UPDATE_CHECK: any value but empty or an
 // explicit no ("0", "false", "no", "off") switches the check off.
 func noUpdateCheck(v string) bool {
 	switch strings.ToLower(strings.TrimSpace(v)) {

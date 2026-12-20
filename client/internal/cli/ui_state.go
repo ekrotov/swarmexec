@@ -12,8 +12,8 @@ import (
 	"github.com/rivo/tview"
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/dockerctx"
-	"swarmexec/client/internal/portfwd"
+	"swarmshell/client/internal/dockerctx"
+	"swarmshell/client/internal/portfwd"
 )
 
 // uiTabList drives the tab bar, the digit keys and Tab cycling: one list entry
@@ -163,7 +163,7 @@ type ui struct {
 	// status line takes: the status line fits its parts into what is left.
 	screenWidth      int
 	statusRightWidth int
-	// newerRelease is a swarmexec release newer than this client, once the
+	// newerRelease is a swarmshell release newer than this client, once the
 	// background check (updatenotice.go) found one; "" until then or never.
 	newerRelease string
 

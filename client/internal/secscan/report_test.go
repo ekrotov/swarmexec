@@ -13,7 +13,7 @@ func fixedMeta() ReportMeta {
 	return ReportMeta{
 		Context:   "prod",
 		Generated: time.Date(2026, 9, 15, 10, 0, 0, 0, time.UTC),
-		Tool:      "swarmexec v1.16.2",
+		Tool:      "swarmshell v1.16.2",
 	}
 }
 
@@ -22,7 +22,7 @@ func fixedMeta() ReportMeta {
 // unattributable list of weaknesses.
 func TestMarkdownCarriesItsProvenance(t *testing.T) {
 	md := BuildReport(fixedMeta(), nil, Cluster{Swarm: &SwarmInfo{AutoLockManagers: true}}).Markdown()
-	for _, want := range []string{"# Security report — prod", "2026-09-15T10:00:00Z", "swarmexec v1.16.2"} {
+	for _, want := range []string{"# Security report — prod", "2026-09-15T10:00:00Z", "swarmshell v1.16.2"} {
 		if !strings.Contains(md, want) {
 			t.Errorf("report does not state %q:\n%s", want, md)
 		}

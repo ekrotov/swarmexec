@@ -15,12 +15,12 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/agent/internal/audit"
-	"swarmexec/agent/internal/auth"
-	"swarmexec/agent/internal/prunecat"
-	"swarmexec/internal/dockerfmt"
-	"swarmexec/internal/pb"
-	"swarmexec/internal/prunesched"
+	"swarmshell/agent/internal/audit"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/agent/internal/prunecat"
+	"swarmshell/internal/dockerfmt"
+	"swarmshell/internal/pb"
+	"swarmshell/internal/prunesched"
 )
 
 // The Prune RPC generalizes PruneImages to every kind of object that collects

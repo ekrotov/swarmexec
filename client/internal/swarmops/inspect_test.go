@@ -12,7 +12,7 @@ import (
 	"github.com/moby/moby/api/types/network"
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/internal/dockerfmt"
 )
 
 func joinInspLines(lines []InspectLine) string {

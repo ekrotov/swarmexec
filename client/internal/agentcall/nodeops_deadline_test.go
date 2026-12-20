@@ -7,7 +7,7 @@ import (
 	"context"
 	"testing"
 
-	"swarmexec/internal/pb"
+	"swarmshell/internal/pb"
 )
 
 // A context that only bounded the dial left the RPC itself unbounded: an agent

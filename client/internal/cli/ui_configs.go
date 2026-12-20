@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"strings"
 
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/dockerfmt"
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"

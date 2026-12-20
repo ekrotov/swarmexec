@@ -18,7 +18,7 @@ import (
 	"google.golang.org/grpc/peer"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/internal/authmeta"
+	"swarmshell/internal/authmeta"
 )
 
 // firstMD returns the first metadata value for key, or "".

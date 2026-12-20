@@ -92,7 +92,7 @@ func (autolockAnalyzer) AnalyzeCluster(c Cluster) []SubjectFinding {
 	}}
 }
 
-// agentVersionAnalyzer reports nodes whose swarmexec agent does not match the
+// agentVersionAnalyzer reports nodes whose swarmshell agent does not match the
 // client, and nodes that did not answer at all.
 //
 // It matters for a security report because the agent is what enforces
@@ -119,7 +119,7 @@ func (agentVersionAnalyzer) AnalyzeCluster(c Cluster) []SubjectFinding {
 		switch {
 		case n.AgentTooOld:
 			add(n, "agent-too-old", "agent predates this client",
-				"the agent is older than the version RPC, so it cannot be asked what it is; it certainly does not implement the newest authorization rules. Redeploy with swarmexec init --force",
+				"the agent is older than the version RPC, so it cannot be asked what it is; it certainly does not implement the newest authorization rules. Redeploy with swarmshell init --force",
 				SevMedium)
 		case n.AgentError != "":
 			add(n, "agent-unreachable", "agent did not answer",
@@ -130,15 +130,15 @@ func (agentVersionAnalyzer) AnalyzeCluster(c Cluster) []SubjectFinding {
 		// implements it.
 		case c.ClientProto != "" && n.AgentProto != "" && n.AgentProto != c.ClientProto:
 			add(n, "agent-proto-mismatch", "agent speaks a different protocol",
-				fmt.Sprintf("the agent reports protocol %s against this client's %s; the two disagree about the contract they are enforcing. Redeploy with swarmexec init --force",
+				fmt.Sprintf("the agent reports protocol %s against this client's %s; the two disagree about the contract they are enforcing. Redeploy with swarmshell init --force",
 					n.AgentProto, c.ClientProto),
 				SevHigh)
 		// Skipped for an unreleased client, which differs from every released
-		// agent by construction — the same exemption `swarmexec doctor` makes,
+		// agent by construction — the same exemption `swarmshell doctor` makes,
 		// and for the same reason.
 		case releasedVersion(c.ClientVersion) && n.AgentVersion != "" && n.AgentVersion != c.ClientVersion:
 			add(n, "agent-version-skew", "agent is not the client's version",
-				fmt.Sprintf("the agent reports %s while this client is %s; an agent older than the client may not enforce a rule the client assumes. Redeploy with swarmexec init --force",
+				fmt.Sprintf("the agent reports %s while this client is %s; an agent older than the client may not enforce a rule the client assumes. Redeploy with swarmshell init --force",
 					n.AgentVersion, c.ClientVersion),
 				SevMedium)
 		}

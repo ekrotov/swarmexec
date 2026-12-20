@@ -14,8 +14,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/internal/pb"
 )
 
 // fakeEventStream captures what the agent sends.

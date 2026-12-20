@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/session"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/session"
+	"swarmshell/internal/pb"
 )
 
 // Calls about one container, on the node it runs on.

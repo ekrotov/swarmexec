@@ -1,8 +1,8 @@
-# Developing and releasing swarmexec
+# Developing and releasing swarmshell
 
 <!-- Moved out of the top-level README, unchanged; the README now keeps the essentials and points to https://swarmshell.dev for the rest. -->
 
-Building from source, the documentation site and the release pipeline. For using swarmexec, see the [documentation](https://swarmshell.dev/docs).
+Building from source, the documentation site and the release pipeline. For using swarmshell, see the [documentation](https://swarmshell.dev/docs).
 
 ## Prerequisites
 
@@ -19,10 +19,10 @@ Building from source, the documentation site and the release pipeline. For using
 All `make` targets run from the **repository root**.
 
 ```sh
-make build-all       # both binaries -> ./bin/swarmexec (cli) and ./bin/agent
-make build           # cli only      -> ./bin/swarmexec
+make build-all       # both binaries -> ./bin/swarmshell (cli) and ./bin/agent
+make build           # cli only      -> ./bin/swarmshell
 make agent           # agent only    -> ./bin/agent
-make agent-image     # agent container image (swarmexec-agent:<version>)
+make agent-image     # agent container image (swarmshell-agent:<version>)
 make test            # unit tests for the whole module
 make cover           # race + shuffled tests + coverage; fails below COVER_MIN or a per-file floor (CI job `test`)
 make fuzz            # every fuzz target for FUZZTIME (default 15s) each; not in CI — `make cover` replays their seeds and saved corpus
@@ -135,7 +135,7 @@ run `make cli-docs` and commit the page. CI's `test` job runs
 
 ### TUI keys
 
-Before adding a key, a tab or an overlay to `swarmexec ui`, read
+Before adding a key, a tab or an overlay to `swarmshell ui`, read
 [`KEYMAP.md`](KEYMAP.md): the global keys, the detail verb, the `Ctrl-S`
 commit idiom, red and uppercase danger keys, Esc-first footers, and the
 tables in `keymap.go` whose tests keep tabs and overlays conflict-free.
@@ -184,7 +184,7 @@ How the pipeline stays fast (details in the comments of `.gitlab-ci.yml`):
   `.release-gate` explicitly: test, lint, generate-check and vulncheck (and
   `verify-tag-on-main` on a tag) must pass first.
 - **Runner.** Every job carries the tag `no-docker` and runs on the project
-  runner `swarmexec-no-docker`: unprivileged, without the host's
+  runner `swarmshell-no-docker`: unprivileged, without the host's
   `docker.sock`. No job needs either (Kaniko builds the images). The shared
   instance runner mounts `docker.sock` privileged, which makes any of its
   jobs root on the host.
@@ -210,7 +210,7 @@ Cut a release:
 
 ```sh
 git checkout main && git pull
-git tag -a v1.2.3 -m "swarmexec v1.2.3"
+git tag -a v1.2.3 -m "swarmshell v1.2.3"
 git push origin v1.2.3
 ```
 

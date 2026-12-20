@@ -1,7 +1,7 @@
 // Copyright 2026 Cloud Surfers GmbH
 // SPDX-License-Identifier: Apache-2.0
 
-// Package imageref answers the questions swarmexec asks about an image
+// Package imageref answers the questions swarmshell asks about an image
 // reference: what to show, what tag it carries, what it is pinned to, which
 // registry it comes from, and how to shorten it for a fixed-width column.
 //
@@ -107,7 +107,7 @@ func Domain(ref string) string {
 }
 
 // Ellipsis marks a reference that Elide shortened. It is one column wide in
-// every terminal swarmexec targets, which is what lets a fixed-width column
+// every terminal swarmshell targets, which is what lets a fixed-width column
 // budget for it.
 const Ellipsis = "…"
 

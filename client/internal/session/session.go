@@ -14,8 +14,8 @@ import (
 	"os"
 	"sync"
 
-	"swarmexec/client/internal/agenterr"
-	pb "swarmexec/internal/pb"
+	"swarmshell/client/internal/agenterr"
+	pb "swarmshell/internal/pb"
 )
 
 // TransportFailure is the exit code reserved for client/transport/agent errors,

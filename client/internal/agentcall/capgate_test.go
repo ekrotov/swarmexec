@@ -13,9 +13,9 @@ import (
 	"google.golang.org/grpc/connectivity"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/agenterr"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/agenterr"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/pb"
 )
 
 // An agent that predates an RPC is asked once; after that the answer is

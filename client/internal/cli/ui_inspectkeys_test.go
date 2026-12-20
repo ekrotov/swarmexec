@@ -10,7 +10,7 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/swarmops"
 )
 
 // The inspect overlay's keys on a running UI (review Q-01 pinned them before

@@ -15,11 +15,11 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/moby/moby/api/types/system"
 
-	"swarmexec/client/internal/agentdeploy"
-	"swarmexec/client/internal/session"
-	"swarmexec/client/internal/swarmfake"
-	"swarmexec/internal/deploy"
-	pb "swarmexec/internal/pb"
+	"swarmshell/client/internal/agentdeploy"
+	"swarmshell/client/internal/session"
+	"swarmshell/client/internal/swarmfake"
+	"swarmshell/internal/deploy"
+	pb "swarmshell/internal/pb"
 )
 
 // versionAgent answers Version like an agent of the given build.
@@ -124,7 +124,7 @@ func TestDoctorOutput(t *testing.T) {
 		{"not deployed, node down", false, true, []string{"--connect-timeout", "2s"},
 			"client:  1.2.3 (proto 7)\n" +
 				"manager: manager-1 (2 nodes)\n" +
-				"agent:   NOT DEPLOYED — run `swarmexec init`\n\n" +
+				"agent:   NOT DEPLOYED — run `swarmshell init`\n\n" +
 				"NODE       AGENT        VERSION  PROTO  ERROR\n" +
 				"127.0.0.1  ok           1.2.3    7      -\n" +
 				"127.0.0.2  unreachable  -        -      cannot reach agent on 127.0.0.2:PORT (mTLS/connection error: connection error: desc = \"transport: Error while dialing: dial tcp 127.0.0.2:PORT: connect: connection refused\")\n\n" +
@@ -214,7 +214,7 @@ func TestDoctorOutput(t *testing.T) {
 // check is not even asked.
 func TestDoctorReportsNewerRelease(t *testing.T) {
 	calls := stubUpdate(t, "v1.27.0")
-	t.Setenv("SWARMEXEC_NO_UPDATE_CHECK", "")
+	t.Setenv("SWARMSHELL_NO_UPDATE_CHECK", "")
 	g := doctorCluster(t, true, false)
 	out, _, err := runCmd(t, newDoctorCmd(g))
 	if err != nil {
@@ -239,7 +239,7 @@ func TestDoctorReportsNewerRelease(t *testing.T) {
 		t.Errorf("unreachable manager:\n%s", out)
 	}
 
-	t.Setenv("SWARMEXEC_NO_UPDATE_CHECK", "1")
+	t.Setenv("SWARMSHELL_NO_UPDATE_CHECK", "1")
 	n := len(calls.list())
 	out, _, _ = runCmd(t, newDoctorCmd(g))
 	if strings.Contains(out, "update:") || len(calls.list()) != n {

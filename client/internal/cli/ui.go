@@ -16,19 +16,19 @@ import (
 	"github.com/rivo/tview"
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/clientlog"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/dockerctx"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/imageref"
-	"swarmexec/client/internal/portfwd"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/secscan"
-	"swarmexec/client/internal/swarmapi"
-	"swarmexec/client/internal/swarmops"
-	cterm "swarmexec/client/internal/term"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/clientlog"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/dockerctx"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/imageref"
+	"swarmshell/client/internal/portfwd"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/secscan"
+	"swarmshell/client/internal/swarmapi"
+	"swarmshell/client/internal/swarmops"
+	cterm "swarmshell/client/internal/term"
+	"swarmshell/internal/dockerfmt"
 )
 
 type uiFlags struct {
@@ -48,9 +48,9 @@ terminal; ? inside lists every key.
 
 With a service argument the UI opens with the Stacks/Services tree already
 filtered to it, as if you had typed it into the / search.`,
-		Example: "  swarmexec ui\n" +
-			"  swarmexec ui web\n" +
-			"  swarmexec --context prod ui",
+		Example: "  swarmshell ui\n" +
+			"  swarmshell ui web\n" +
+			"  swarmshell --context prod ui",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runUI(cmd, g, f, args)
@@ -402,7 +402,7 @@ func (u *ui) buildChrome() {
 	for i, t := range uiTabList {
 		u.content.AddPage(t.key, u.tab(t.key).widget(), true, i == 0)
 	}
-	// `swarmexec ui web` opens pre-narrowed. The first cluster only: the
+	// `swarmshell ui web` opens pre-narrowed. The first cluster only: the
 	// argument named a service there, not on whatever cluster comes next.
 	u.treeTab().st().filter = u.service
 
@@ -1561,7 +1561,7 @@ func (u *ui) updateStatusRight() {
 	u.statusRow.ResizeItem(u.statusRight, u.statusRightWidth, 0)
 }
 
-// binaryVersion is this client's release as `swarmexec --version` reports it.
+// binaryVersion is this client's release as `swarmshell --version` reports it.
 func (u *ui) binaryVersion() string {
 	if u.g == nil || u.g.version.Binary == "" {
 		return "dev"
@@ -1974,7 +1974,7 @@ func clusterSummary(nodes, agents int) string {
 	color, hint := "aqua", ""
 	switch {
 	case agents == 0 && nodes > 0:
-		color, hint = "red", " [red]— swarmexec init[white]"
+		color, hint = "red", " [red]— swarmshell init[white]"
 	case agents < nodes:
 		color = "yellow"
 	}

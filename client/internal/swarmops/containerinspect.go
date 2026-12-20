@@ -11,7 +11,7 @@ import (
 
 	"github.com/moby/moby/api/types/container"
 
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/internal/dockerfmt"
 )
 
 // ContainerInspectViews turns the node-local `docker container inspect`

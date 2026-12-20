@@ -15,12 +15,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"swarmexec/agent/internal/safego"
+	"swarmshell/agent/internal/safego"
 	"sync"
 	"sync/atomic"
 	"time"
 
-	"swarmexec/internal/forwardmux"
+	"swarmshell/internal/forwardmux"
 )
 
 // Until now every forwarded TCP connection cost its own container: create,

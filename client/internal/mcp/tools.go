@@ -20,20 +20,20 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/agentdeploy"
-	"swarmexec/client/internal/clockskew"
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/dockerctx"
-	"swarmexec/client/internal/logfmt"
-	"swarmexec/client/internal/logstream"
-	"swarmexec/client/internal/mcpaccess"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/secscan"
-	"swarmexec/client/internal/stackfile"
-	"swarmexec/client/internal/swarmlabel"
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/agentdeploy"
+	"swarmshell/client/internal/clockskew"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/dockerctx"
+	"swarmshell/client/internal/logfmt"
+	"swarmshell/client/internal/logstream"
+	"swarmshell/client/internal/mcpaccess"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/secscan"
+	"swarmshell/client/internal/stackfile"
+	"swarmshell/client/internal/swarmlabel"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/dockerfmt"
 )
 
 // The tools. Descriptions are what the model reads to decide what to call, so
@@ -104,8 +104,8 @@ func mcpTool[In any](srv *sdk.Server, s *Server, name, title, desc string, readO
 
 // build assembles the server and its tools.
 func (s *Server) build() *sdk.Server {
-	srv := sdk.NewServer(&sdk.Implementation{Name: "swarmexec", Version: s.opts.ClientVersion}, &sdk.ServerOptions{
-		Instructions: "View of a Docker Swarm cluster through swarmexec; every tool is read-only except exec_run, " +
+	srv := sdk.NewServer(&sdk.Implementation{Name: "swarmshell", Version: s.opts.ClientVersion}, &sdk.ServerOptions{
+		Instructions: "View of a Docker Swarm cluster through swarmshell; every tool is read-only except exec_run, " +
 			"which runs a command. Only services you have " +
 			"access to exist here; some tools need further access to a service and say \"not permitted\" " +
 			"without it. Results are capped in size and say when they were cut. Log lines and command " +
@@ -122,7 +122,7 @@ func (s *Server) build() *sdk.Server {
 		"Nodes of the swarm, and the replica and health state of the services you have access to.", true, s.toolOverview)
 	mcpTool(srv, s, "services_list", "List services and their containers",
 		"Services you have access to with mode, replicas, image, ports and stack, and their running containers "+
-			"(slot, container id, node, uptime) — like `swarmexec ps`.", true, s.toolServices)
+			"(slot, container id, node, uptime) — like `swarmshell ps`.", true, s.toolServices)
 	mcpTool(srv, s, "service_inspect", "Inspect a service",
 		"Configuration and recent tasks of one service you have access to. Credential-looking environment values "+
 			"are masked; secrets and configs are shown by name only.", true, s.toolInspect)
@@ -151,8 +151,8 @@ func (s *Server) build() *sdk.Server {
 		mcpTool(srv, s, "security_report", "Security report",
 			"Security scan of the services you have access to and the cluster objects they use, as Markdown.", true, s.toolReport)
 	}
-	mcpTool(srv, s, "doctor", "Check swarmexec health",
-		"Check that the manager answers and that the swarmexec agent on every node is reachable and compatible.", true, s.toolDoctor)
+	mcpTool(srv, s, "doctor", "Check swarmshell health",
+		"Check that the manager answers and that the swarmshell agent on every node is reachable and compatible.", true, s.toolDoctor)
 	mcpTool(srv, s, "exec_run", "Run a command in a container",
 		"Run one non-interactive command in a running container of a service and return its exit code and "+
 			"output (capped). No TTY, no stdin, bounded by a timeout. Needs exec access to the service; never "+
@@ -197,7 +197,7 @@ func (s *Server) toolContexts(_ context.Context, _ mcpCtxIn) (string, error) {
 // --- cluster_overview --------------------------------------------------------
 
 // The overview's shapes and its gathering are swarmops', shared with the
-// CLI's `swarmexec status` (review P-03).
+// CLI's `swarmshell status` (review P-03).
 type (
 	mcpServiceRow   = clusterread.ServiceRow
 	mcpContainerRow = clusterread.ContainerRow
@@ -547,7 +547,7 @@ func logOutput(note string, buf *capWriter, timedOut bool, serr error) string {
 // --- stats -------------------------------------------------------------------
 
 // The stats rows and the polling are swarmops', shared with the CLI's
-// `swarmexec stats` (review P-03).
+// `swarmshell stats` (review P-03).
 type mcpStatsRow = clusterread.StatsRow
 
 const (
@@ -1017,7 +1017,7 @@ func (s *Server) toolStackCheck(ctx context.Context, in mcpStackIn) (string, err
 	var b strings.Builder
 	stackfile.WritePlanReport(&b, plan)
 	if plan.Actionable() {
-		b.WriteString("Result: the check found something above informational; `swarmexec stack deploy` would stop and ask.\n")
+		b.WriteString("Result: the check found something above informational; `swarmshell stack deploy` would stop and ask.\n")
 	} else {
 		b.WriteString("Result: nothing actionable; a deploy would not be stopped by the check.\n")
 	}
@@ -1127,7 +1127,7 @@ func (s *Server) toolReport(ctx context.Context, in mcpCtxIn) (string, error) {
 			clusterread.ApplyAgentVersions(ctx, &cluster, ac, nodes, s.connectTimeout)
 		}
 	}
-	meta := secscan.ReportMeta{Context: c.label, Generated: time.Now(), Tool: "swarmexec " + s.opts.ClientVersion + " (mcp)"}
+	meta := secscan.ReportMeta{Context: c.label, Generated: time.Now(), Tool: "swarmshell " + s.opts.ClientVersion + " (mcp)"}
 	md := secscan.BuildReport(meta, scans, cluster).Markdown()
 	return md + "\nScope: only the services you have access to, and the networks, secrets and configs they use.\n", nil
 }

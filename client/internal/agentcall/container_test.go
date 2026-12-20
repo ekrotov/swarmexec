@@ -12,8 +12,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/agenterr"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/agenterr"
+	"swarmshell/client/internal/resolve"
 )
 
 func TestKillAndInspectContainer(t *testing.T) {

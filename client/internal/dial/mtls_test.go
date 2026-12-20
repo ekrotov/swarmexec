@@ -12,9 +12,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/agent/agenttest"
-	"swarmexec/client/internal/config"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/agenttest"
+	"swarmshell/client/internal/config"
+	"swarmshell/internal/pb"
 )
 
 // These tests put the real client dial and the real agent — real TLS config,

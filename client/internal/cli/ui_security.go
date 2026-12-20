@@ -10,8 +10,8 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/secscan"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/secscan"
 )
 
 // showSecurityRisks opens a modal listing every service the security scan

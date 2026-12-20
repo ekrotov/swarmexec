@@ -15,7 +15,7 @@ import (
 	"github.com/moby/moby/api/types/network"
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/swarmlabel"
+	"swarmshell/client/internal/swarmlabel"
 )
 
 // SwarmReader is the slice of the docker client this needs. An interface, so

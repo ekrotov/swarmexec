@@ -7,10 +7,10 @@ import (
 	"context"
 	"time"
 
-	"swarmexec/client/internal/clockskew"
-	"swarmexec/client/internal/fanout"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/clockskew"
+	"swarmshell/client/internal/fanout"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/pb"
 )
 
 // Node-local housekeeping: agent version, image footprint, disk reclaim. Like

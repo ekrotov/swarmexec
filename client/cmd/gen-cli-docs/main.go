@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Command gen-cli-docs writes the site's CLI reference (site/docs/cli.html)
-// from the swarmexec command tree. Run it from the repository root, via
+// from the swarmshell command tree. Run it from the repository root, via
 // `make cli-docs`; `make cli-docs-check` regenerates and fails on a diff.
 package main
 
@@ -12,8 +12,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"swarmexec/client/internal/cli"
-	"swarmexec/client/internal/clidocs"
+	"swarmshell/client/internal/cli"
+	"swarmshell/client/internal/clidocs"
 )
 
 func main() {

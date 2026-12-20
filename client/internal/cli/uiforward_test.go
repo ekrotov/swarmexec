@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"swarmexec/client/internal/portfwd"
+	"swarmshell/client/internal/portfwd"
 )
 
 // The message has to name the cluster. Since forwards survive a cluster switch,

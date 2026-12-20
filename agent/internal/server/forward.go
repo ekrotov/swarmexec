@@ -13,7 +13,7 @@ import (
 	"net"
 	"os"
 	"strings"
-	"swarmexec/agent/internal/safego"
+	"swarmshell/agent/internal/safego"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -25,11 +25,11 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/agent/internal/muxpool"
-	"swarmexec/internal/deploy"
-	"swarmexec/internal/forwardmux"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/agent/internal/muxpool"
+	"swarmshell/internal/deploy"
+	"swarmshell/internal/forwardmux"
+	"swarmshell/internal/pb"
 )
 
 const (
@@ -359,8 +359,8 @@ func (s *Server) openSidecarChannel(ctx context.Context, containerID string, por
 		Labels: map[string]string{
 			forwardLabel: forwardValue,
 			// Recorded for operators reading `docker ps` on the node.
-			"swarmexec.target": containerID,
-			"swarmexec.port":   fmt.Sprintf("%d", port),
+			"swarmshell.target": containerID,
+			"swarmshell.port":   fmt.Sprintf("%d", port),
 		},
 	}
 	hostCfg := &container.HostConfig{

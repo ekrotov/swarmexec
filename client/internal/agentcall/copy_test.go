@@ -14,9 +14,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/agent/agenttest"
-	"swarmexec/client/internal/cptar"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/agent/agenttest"
+	"swarmshell/client/internal/cptar"
+	"swarmshell/client/internal/resolve"
 )
 
 // The copy calls against the real agent over real gRPC and real TLS: the wire

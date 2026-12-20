@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"os"
 
-	"swarmexec/internal/policy"
+	"swarmshell/internal/policy"
 )
 
 // Policy authorizes requests by a rule file (see internal/policy, and the

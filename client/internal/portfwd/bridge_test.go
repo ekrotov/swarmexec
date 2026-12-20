@@ -15,7 +15,7 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/test/bufconn"
 
-	pb "swarmexec/internal/pb"
+	pb "swarmshell/internal/pb"
 )
 
 // forwardAgent answers PortForward by target port: 80 echoes upper-cased

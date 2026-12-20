@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/swarmops"
 
 	"github.com/moby/moby/client"
 

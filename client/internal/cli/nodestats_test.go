@@ -12,9 +12,9 @@ import (
 
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/swarmfake"
-	pb "swarmexec/internal/pb"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/swarmfake"
+	pb "swarmshell/internal/pb"
 )
 
 // opsAgent is a node agent for the node/stats/status commands: warm stats for
@@ -348,7 +348,7 @@ func TestNodeGroupAndAliases(t *testing.T) {
 		t.Errorf("top-level prune-schedule: %v %v", old, err)
 	}
 	set, _, err := root.Find([]string{"node", "prune-schedule", "set"})
-	if err != nil || !strings.Contains(set.Example, "swarmexec node prune-schedule set --disable") {
+	if err != nil || !strings.Contains(set.Example, "swarmshell node prune-schedule set --disable") {
 		t.Errorf("node prune-schedule set: %v", err)
 	}
 	if c, _, err := root.Find([]string{"nodes", "ls"}); err != nil || c.Name() != "ls" {

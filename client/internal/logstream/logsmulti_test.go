@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/resolve"
 )
 
 // Two sources writing in chunks that end mid-line, concurrently, must still

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"swarmexec/client/internal/clusterread"
+	"swarmshell/client/internal/clusterread"
 )
 
 // Characterization of the stats tool beyond the warm-up tests: the

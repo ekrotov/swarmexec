@@ -7,9 +7,9 @@ import (
 	"context"
 	"testing"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/agent/internal/version"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/agent/internal/version"
+	"swarmshell/internal/pb"
 )
 
 func TestVersion(t *testing.T) {

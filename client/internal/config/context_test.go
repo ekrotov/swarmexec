@@ -83,13 +83,13 @@ func TestForContextWithoutGlobalFallback(t *testing.T) {
 
 func TestForContextPrecedenceEnvOverContextOverGlobal(t *testing.T) {
 	p := writeCfg(t, twoClusters, 0o600)
-	t.Setenv("SWARMEXEC_AGENT_SECRET", "env-made-up")
-	t.Setenv("SWARMEXEC_PORT", "7777")
+	t.Setenv("SWARMSHELL_AGENT_SECRET", "env-made-up")
+	t.Setenv("SWARMSHELL_PORT", "7777")
 	prod := loadCfg(t, p).ForContext("prod")
 	if prod.AgentSecret != "env-made-up" || prod.Port != 7777 {
 		t.Errorf("env must beat the context block: %+v", prod)
 	}
-	if got := prod.Source(KeyAgentSecret); got != "env SWARMEXEC_AGENT_SECRET" {
+	if got := prod.Source(KeyAgentSecret); got != "env SWARMSHELL_AGENT_SECRET" {
 		t.Errorf("source = %q", got)
 	}
 	if prod.AddrMode != "ip" { // no env for it: the context block applies
@@ -175,10 +175,10 @@ func TestSetContextKeysDropsShadowingSecretFile(t *testing.T) {
 
 func TestSetContextKeysDoesNotPersistTheEnvironment(t *testing.T) {
 	p := writeCfg(t, "agent_secret: global-made-up\n", 0o600)
-	t.Setenv("SWARMEXEC_CA", "/made/up/env-ca.pem")
-	t.Setenv("SWARMEXEC_AGENT_SECRET_FILE", "/made/up/env-secret")
-	t.Setenv("SWARMEXEC_OPERATOR", "env-operator")
-	t.Setenv("SWARMEXEC_NO_UPDATE_CHECK", "1")
+	t.Setenv("SWARMSHELL_CA", "/made/up/env-ca.pem")
+	t.Setenv("SWARMSHELL_AGENT_SECRET_FILE", "/made/up/env-secret")
+	t.Setenv("SWARMSHELL_OPERATOR", "env-operator")
+	t.Setenv("SWARMSHELL_NO_UPDATE_CHECK", "1")
 	if _, err := SetContextKeys(p, "x", ContextKeys{AgentSecret: "x-made-up", Insecure: true}); err != nil {
 		t.Fatal(err)
 	}

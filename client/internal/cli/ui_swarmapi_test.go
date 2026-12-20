@@ -23,12 +23,12 @@ import (
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmapi"
-	"swarmexec/client/internal/swarmfake"
-	pb "swarmexec/internal/pb"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmapi"
+	"swarmshell/client/internal/swarmfake"
+	pb "swarmshell/internal/pb"
 )
 
 // TUI tests against a fake swarmapi.Client — the seam review Q-06 asked for.

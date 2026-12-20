@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"swarmexec/internal/forwardmux"
+	"swarmshell/internal/forwardmux"
 )
 
 // liveSidecars reports how many sidecars the pool holds. Test-only (Q-03).

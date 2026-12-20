@@ -9,9 +9,9 @@ import (
 	"net"
 	"strconv"
 	"strings"
-	"swarmexec/client/internal/portfwd"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/portfwd"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/dockerfmt"
 	"sync"
 	"time"
 

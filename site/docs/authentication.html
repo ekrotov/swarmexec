@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec authentication and authorization policy — mTLS or shared secret</title>
-  <meta name="description" content="How the swarmexec client authenticates to the agents — mutual TLS or a connection-bound shared secret — and the policy file that denies actions per service.">
+  <title>swarmshell authentication and authorization policy — mTLS or shared secret</title>
+  <meta name="description" content="How the swarmshell client authenticates to the agents — mutual TLS or a connection-bound shared secret — and the policy file that denies actions per service.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/authentication">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec authentication and authorization policy — mTLS or shared secret">
-  <meta property="og:description" content="How the swarmexec client authenticates to the agents — mutual TLS or a connection-bound shared secret — and the policy file that denies actions per service.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell authentication and authorization policy — mTLS or shared secret">
+  <meta property="og:description" content="How the swarmshell client authenticates to the agents — mutual TLS or a connection-bound shared secret — and the policy file that denies actions per service.">
   <meta property="og:url" content="https://swarmshell.dev/docs/authentication">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec authentication and authorization policy — mTLS or shared secret">
-  <meta name="twitter:description" content="How the swarmexec client authenticates to the agents — mutual TLS or a connection-bound shared secret — and the policy file that denies actions per service.">
+  <meta name="twitter:title" content="swarmshell authentication and authorization policy — mTLS or shared secret">
+  <meta name="twitter:description" content="How the swarmshell client authenticates to the agents — mutual TLS or a connection-bound shared secret — and the policy file that denies actions per service.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -30,8 +30,8 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec authentication and authorization policy — mTLS or shared secret",
-        "description": "How the swarmexec client authenticates to the agents — mutual TLS or a connection-bound shared secret — and the policy file that denies actions per service.",
+        "headline": "swarmshell authentication and authorization policy — mTLS or shared secret",
+        "description": "How the swarmshell client authenticates to the agents — mutual TLS or a connection-bound shared secret — and the policy file that denies actions per service.",
         "url": "https://swarmshell.dev/docs/authentication",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,7 +102,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › Authentication &amp; policy</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › Authentication &amp; policy</p>
       <h1>Authentication &amp; policy<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">Who may talk to the agents, and what they may do.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
@@ -126,7 +126,7 @@
         certificate; the agent authorises and audits you by the certificate's
         <strong>CN</strong>. This is the default and the recommended posture.
       </p>
-      <div class="prompt"><span class="c">$</span> swarmexec --ca ca.crt --cert me.crt --key me.key ps</div>
+      <div class="prompt"><span class="c">$</span> swarmshell --ca ca.crt --cert me.crt --key me.key ps</div>
 
       <h3>Mode B — self-signed agent + shared secret</h3>
       <p>
@@ -137,7 +137,7 @@
         <code>key</code> must be set together or both empty). Your audit identity is the
         <code>operator</code> value (default: your OS username).
       </p>
-      <div class="prompt"><span class="c">$</span> swarmexec --agent-secret "$SECRET" --insecure ps</div>
+      <div class="prompt"><span class="c">$</span> swarmshell --agent-secret "$SECRET" --insecure ps</div>
       <div class="warn">
         <strong>insecure</strong> skips the agent's server-certificate check. It does
         <em>not</em> put the secret at risk: the client never sends it, only a proof
@@ -155,11 +155,11 @@
         only the connection-bound proof, and agents before v1.17.3 do not recognise that
         form — they answer <code>invalid or missing agent secret</code> even though your
         secret is correct. Update them first:
-        <div class="prompt"><span class="c">$</span> swarmexec init --force</div>
+        <div class="prompt"><span class="c">$</span> swarmshell init --force</div>
         While a fleet is mixed, <code>legacy_secret: true</code> in the client config
         also sends the raw secret, with the exposure described above. Remove it once the
         agents are current, then re-run
-        <code>swarmexec init --force --allow-legacy-secret=false</code> so no client can
+        <code>swarmshell init --force --allow-legacy-secret=false</code> so no client can
         put the credential on the wire by accident.
       </div>
 
@@ -202,7 +202,7 @@ rules:
     reason: production volumes stay
   - deny: [copy.to]
     reason: files may be read out, never written in</div>
-      <div class="cmd">swarmexec init --force --policy-file policy.yaml</div>
+      <div class="cmd">swarmshell init --force --policy-file policy.yaml</div>
       <p>
         A refusal reaches the client as <em>permission denied</em> with the rule and its
         reason, and the same text lands in the audit log, in an <code>auth_decision</code>
@@ -274,7 +274,7 @@ rules:
       <div class="note">
         <strong>What this is not.</strong> A policy prevents <em>accidents</em> and records
         intent — no sweeping prune on production, no forward onto the database. It is not
-        access control: everything swarmexec changes on services, secrets, networks and
+        access control: everything swarmshell changes on services, secrets, networks and
         stacks goes to the swarm <em>manager</em> with your own Docker credentials and never
         passes an agent, and whoever holds those can deploy a service that is root on every
         node. Restrict the Docker credentials for that.
@@ -319,7 +319,7 @@ rules:
         <code>session_start</code> records the <strong>complete command line</strong> as
         <code>cmd</code>, and <code>copy_start</code> the <strong>path</strong>. The log never
         contains stdin or stdout, but a password or token passed as an argument
-        (<code>swarmexec exec web -- mysql -pSECRET</code>) is in it, in clear text, and so is
+        (<code>swarmshell exec web -- mysql -pSECRET</code>) is in it, in clear text, and so is
         every file name someone copied. Treat the audit destination like the secrets it can
         contain: restrict who reads it, and keep secrets out of arguments (an environment
         variable the command reads, or a file, does not show up in <code>cmd</code>).
@@ -405,7 +405,7 @@ rules:
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

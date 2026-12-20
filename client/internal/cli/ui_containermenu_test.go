@@ -12,8 +12,8 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/pb"
 )
 
 // killAgent serves the two container RPCs of the container menu (P-03) and

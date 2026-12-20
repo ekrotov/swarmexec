@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/resolve"
 )
 
 // State is where a forward is in its life.

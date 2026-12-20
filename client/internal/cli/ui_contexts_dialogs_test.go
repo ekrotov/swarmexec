@@ -13,8 +13,8 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/dockerctx"
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/client/internal/dockerctx"
+	"swarmshell/client/internal/swarmfake"
 )
 
 // The context sidebar and its dialogs against a Docker config directory of

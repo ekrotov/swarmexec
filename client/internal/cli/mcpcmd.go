@@ -10,9 +10,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/mcp"
-	"swarmexec/client/internal/mcpaccess"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/mcp"
+	"swarmshell/client/internal/mcpaccess"
 )
 
 type mcpFlags struct {
@@ -29,7 +29,7 @@ func newMCPCmd(g *globalFlags) *cobra.Command {
 		Short: "Serve the swarm to an AI assistant over MCP (stdio)",
 		Long: "Run a Model Context Protocol server on stdin/stdout, so an AI assistant can\n" +
 			"inspect the swarm: services, tasks, logs, stats, stack diffs. Register it with\n\n" +
-			"  claude mcp add swarmexec -- swarmexec mcp\n\n" +
+			"  claude mcp add swarmshell -- swarmshell mcp\n\n" +
 			"A service is visible only with the service label swarmexec.mcp.enable=true\n" +
 			"(compose: deploy.labels). swarmexec.mcp.logs=true allows its logs,\n" +
 			"swarmexec.mcp.exec=true a non-interactive command in its containers. An\n" +

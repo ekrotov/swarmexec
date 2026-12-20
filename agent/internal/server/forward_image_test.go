@@ -10,7 +10,7 @@ import (
 
 	"github.com/moby/moby/api/types/container"
 
-	"swarmexec/agent/internal/auth"
+	"swarmshell/agent/internal/auth"
 )
 
 // One failed self-inspect must not be remembered: the daemon was unwell for

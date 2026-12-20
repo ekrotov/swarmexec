@@ -14,9 +14,9 @@ import (
 	"github.com/moby/moby/api/types/container"
 	"google.golang.org/grpc/codes"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/agent/internal/limits"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/agent/internal/limits"
+	"swarmshell/internal/pb"
 )
 
 // caller — must come out capped rather than uncapped.

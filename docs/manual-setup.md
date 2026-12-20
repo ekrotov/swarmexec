@@ -2,22 +2,22 @@
 
 <!-- Moved out of the top-level README, unchanged; the README now keeps the essentials and points to https://swarmshell.dev for the rest. -->
 
-`swarmexec init` sets the agents up in one command — see [Quick start](https://swarmshell.dev/docs/install#quickstart). This page is the long way round: deploying the agent stack by hand with your own CA (mTLS), the agent and client flags, troubleshooting, production notes and tear-down.
+`swarmshell init` sets the agents up in one command — see [Quick start](https://swarmshell.dev/docs/install#quickstart). This page is the long way round: deploying the agent stack by hand with your own CA (mTLS), the agent and client flags, troubleshooting, production notes and tear-down.
 
 ## 3. Set up the agent (server side)
 
-### Quick start — `swarmexec init` (recommended)
+### Quick start — `swarmshell init` (recommended)
 
 If your Docker CLI already targets the swarm (e.g. `docker context use prod`,
 including an `ssh://` context), one command provisions everything via the
 manager API — no certificate handling, no stack file:
 
 ```sh
-swarmexec init                 # deploys the agent on every node + writes your client config
-swarmexec init --image <reg>/agent:v1.0.7   # pin a specific image
-swarmexec init --port 8443     # use a custom port everywhere (default 9443)
-swarmexec init --force         # update an already-deployed agent
-swarmexec init --force --allow-legacy-secret=false   # …and stop accepting the raw secret
+swarmshell init                 # deploys the agent on every node + writes your client config
+swarmshell init --image <reg>/agent:v1.0.7   # pin a specific image
+swarmshell init --port 8443     # use a custom port everywhere (default 9443)
+swarmshell init --force         # update an already-deployed agent
+swarmshell init --force --allow-legacy-secret=false   # …and stop accepting the raw secret
 ```
 
 `init` first shows **which Docker context** it will deploy into. If you have
@@ -27,16 +27,16 @@ selects non-interactively. It then creates a shared-secret Docker secret,
 deploys the agent as a **global** service in self-signed mode (host port 9443 on
 every node), passes your local registry credentials so nodes can pull a private
 image, waits for the agents to come up (showing `agents: X/Y running`), and
-writes `~/.config/swarmexec/config.yaml` (secret + `insecure: true` +
-`addr_mode: ip`). After it finishes, `swarmexec ps` / `ui` / `exec` / `volume`
+writes `~/.config/swarmshell/config.yaml` (secret + `insecure: true` +
+`addr_mode: ip`). After it finishes, `swarmshell ps` / `ui` / `exec` / `volume`
 just work.
 
-> If a command later reports **“no swarmexec agent found in this swarm — run
-> `swarmexec init`”**, the agent isn't deployed (or isn't reachable) — run
+> If a command later reports **“no swarmshell agent found in this swarm — run
+> `swarmshell init`”**, the agent isn't deployed (or isn't reachable) — run
 > `init` to provision it. To diagnose the whole swarm (manager reachable, agent
-> deployed, each node's agent reachability + version), run **`swarmexec doctor`**
+> deployed, each node's agent reachability + version), run **`swarmshell doctor`**
 > — it flags nodes whose agent is unreachable or too old (run
-> `swarmexec init --force` to update those). It also compares the deployed
+> `swarmshell init --force` to update those). It also compares the deployed
 > agent service against the spec `init` writes and reports what is missing, and
 > shows each node's clock against your own — a node more than two seconds out
 > is marked, because that is where certificate lifetimes and log timestamps
@@ -80,7 +80,7 @@ image from a registry they can all reach.
 default-branch commit and tag to:
 
 ```
-$CI_REGISTRY_IMAGE/agent:<version>      # e.g. registry.gitlab.example.com/your-group/swarmexec/agent:latest
+$CI_REGISTRY_IMAGE/agent:<version>      # e.g. registry.gitlab.example.com/your-group/swarmshell/agent:latest
 ```
 
 Nothing to build by hand — just note that image path for step 3.4.
@@ -89,12 +89,12 @@ Nothing to build by hand — just note that image path for step 3.4.
 
 ```sh
 make agent-image VERSION=v1.0.0
-docker tag swarmexec-agent:v1.0.0 registry.example.com/swarmexec/agent:v1.0.0
-docker push registry.example.com/swarmexec/agent:v1.0.0
+docker tag swarmshell-agent:v1.0.0 registry.example.com/swarmshell/agent:v1.0.0
+docker push registry.example.com/swarmshell/agent:v1.0.0
 ```
 
 **Single-node swarm** can skip the registry and just build locally
-(`make agent-image VERSION=v1.0.0` → `swarmexec-agent:v1.0.0`).
+(`make agent-image VERSION=v1.0.0` → `swarmshell-agent:v1.0.0`).
 
 ### Step 3.3 — Create the Docker secrets
 
@@ -112,12 +112,12 @@ manager, so this works even over an `ssh://` Docker context.)
 ### Step 3.4 — Deploy the stack
 
 The stack file is [`agent/deploy/agent-stack.yml`](../agent/deploy/agent-stack.yml).
-Its `image:` defaults to `${SWARMEXEC_AGENT_IMAGE:-...}`, so point that variable
+Its `image:` defaults to `${SWARMSHELL_AGENT_IMAGE:-...}`, so point that variable
 at the image from step 3.2 (or edit the file). From a manager:
 
 ```sh
 # 1. tell the stack which image to use
-export SWARMEXEC_AGENT_IMAGE=registry.gitlab.example.com/your-group/swarmexec/agent:latest
+export SWARMSHELL_AGENT_IMAGE=registry.gitlab.example.com/your-group/swarmshell/agent:latest
 
 # 2. log in to the registry so the manager can authenticate
 docker login registry.gitlab.example.com
@@ -126,7 +126,7 @@ docker login registry.gitlab.example.com
 
 # 3. deploy — --with-registry-auth forwards the login to every node so the
 #    GLOBAL service can pull from the private registry on all of them
-docker stack deploy --with-registry-auth -c agent/deploy/agent-stack.yml swarmexec
+docker stack deploy --with-registry-auth -c agent/deploy/agent-stack.yml swarmshell
 ```
 
 > **`--with-registry-auth` is required** for a private registry: without it the
@@ -162,10 +162,10 @@ openssl rand -base64 32 | docker secret create swarmexec_agent_secret -
 
 # 2. deploy the self-signed stack (no server cert/key secrets needed)
 #    the default agent image is public on Docker Hub, so no registry login:
-docker stack deploy -c agent/deploy/agent-stack-selfsigned.yml swarmexec
+docker stack deploy -c agent/deploy/agent-stack-selfsigned.yml swarmshell
 ```
 
-Client side — put the same secret in `~/.config/swarmexec/config.yaml`:
+Client side — put the same secret in `~/.config/swarmshell/config.yaml`:
 
 ```yaml
 agent_secret: <the value created above>
@@ -194,7 +194,7 @@ so it cannot authenticate to an older agent, which does not know that form.
 Update the agents first:
 
 ```sh
-swarmexec init --force
+swarmshell init --force
 ```
 
 If you need the client working against not-yet-updated agents in the meantime,
@@ -203,7 +203,7 @@ secret, with the exposure described above. Remove it once the agents are
 current, then close the door behind you:
 
 ```sh
-swarmexec init --force --allow-legacy-secret=false
+swarmshell init --force --allow-legacy-secret=false
 ```
 
 After that the agents refuse the raw secret outright, so no client can put the
@@ -237,71 +237,71 @@ sudo ([read it first](../site/install.sh)):
 
 ```sh
 curl -fsSL https://swarmshell.dev/install.sh | sh
-curl -fsSL https://swarmshell.dev/install.sh | SWARMEXEC_VERSION=v1.19.2 sh   # a specific release
+curl -fsSL https://swarmshell.dev/install.sh | SWARMSHELL_VERSION=v1.19.2 sh   # a specific release
 ```
 
 Or with a package manager, so `brew upgrade` / `scoop update` keep the client in
 step with the agents:
 
 ```sh
-brew install ekrotov/swarmexec/swarmexec                                   # macOS, Linux
-scoop bucket add swarmexec https://github.com/ekrotov/scoop-swarmexec && scoop install swarmexec   # Windows
+brew install ekrotov/swarmexec/swarmshell                                   # macOS, Linux
+scoop bucket add swarmshell https://github.com/ekrotov/scoop-swarmshell && scoop install swarmshell   # Windows
 ```
 
-Or put a build from `./bin/swarmexec` on your `PATH`. For mTLS, have your
+Or put a build from `./bin/swarmshell` on your `PATH`. For mTLS, have your
 `ca.crt`, `operator.crt`, `operator.key` available locally.
 
 Shell completion (completes service names, slots, stacks and contexts — it asks
 only the manager, gives up after two seconds, and never prompts over ssh):
 
 ```sh
-swarmexec completion bash > ~/.local/share/bash-completion/completions/swarmexec
-swarmexec completion zsh  > "${fpath[1]}/_swarmexec"
+swarmshell completion bash > ~/.local/share/bash-completion/completions/swarmshell
+swarmshell completion zsh  > "${fpath[1]}/_swarmshell"
 ```
 
 ### Step 4.2 — Point the cli at a Swarm manager
 
 The cli queries the **manager API** to resolve a target to a node. It uses your
 **Docker CLI context** the same way `docker` does — including `ssh://` endpoints
-— so if `docker ps` already works against your swarm, so does swarmexec.
+— so if `docker ps` already works against your swarm, so does swarmshell.
 Resolution order (highest first):
 
 ```sh
-swarmexec --context pk ps          # explicit context (a)
+swarmshell --context pk ps          # explicit context (a)
 export DOCKER_CONTEXT=pk           # or via env                       (b)
 export DOCKER_HOST=tcp://mgr:2376  # or a raw host (TLS via DOCKER_TLS_VERIFY/_CERT_PATH)  (c)
-swarmexec ps                       # else the active context from ~/.docker/config.json (d)
+swarmshell ps                       # else the active context from ~/.docker/config.json (d)
 ```
 
 So with an `ssh://root@manager` context (e.g. `docker context use pk`),
-`swarmexec ps` simply works from your workstation — no need to run on a manager
+`swarmshell ps` simply works from your workstation — no need to run on a manager
 or expose the API over TLS.
 
 Over an `ssh://` context the manager API and the node agents each get their own
 ssh connection, and there is one per exec, log stream, port-forward and refresh.
 They **share one transport** via OpenSSH's `ControlMaster`, so only the first
 pays for the handshake and the authentication — measured on a three-node cluster
-behind a jump host, `swarmexec doctor` went from 8 authentications and 3.6 s to
-2 and 1.0 s. The sockets live in `$XDG_RUNTIME_DIR/swarmexec/ssh/` (mode 0700)
+behind a jump host, `swarmshell doctor` went from 8 authentications and 3.6 s to
+2 and 1.0 s. The sockets live in `$XDG_RUNTIME_DIR/swarmshell/ssh/` (mode 0700)
 and the shared connection exits 60 s after the last command. Set
-`SWARMEXEC_SSH_MULTIPLEX=0` to turn it off; it is unavailable on Windows, whose
+`SWARMSHELL_SSH_MULTIPLEX=0` to turn it off; it is unavailable on Windows, whose
 OpenSSH does not implement connection sharing.
 
 A key with a passphrase works without `ssh-add`: with OpenSSH 8.4 or newer,
-swarmexec answers ssh's `SSH_ASKPASS` and asks you — in the TUI as a dialog,
+swarmshell answers ssh's `SSH_ASKPASS` and asks you — in the TUI as a dialog,
 otherwise on the terminal — for the passphrase, a password or an unknown host
 key. With older OpenSSH or on Windows the TUI offers to run `ssh-add` for you and
-the CLI prints the exact command. `SWARMEXEC_SSH_ASKPASS=0` switches asking off.
+the CLI prints the exact command. `SWARMSHELL_SSH_ASKPASS=0` switches asking off.
 See [ssh passphrases and questions](https://swarmshell.dev/docs/contexts#sshprompt).
 
 ### Step 4.3 — Provide the mTLS material
 
 Via flags, env vars, or a config file (precedence: defaults → file → env →
-flags). Config file lives at `~/.config/swarmexec/config.yaml` (override with
-`$SWARMEXEC_CONFIG`):
+flags). Config file lives at `~/.config/swarmshell/config.yaml` (override with
+`$SWARMSHELL_CONFIG`):
 
 ```yaml
-# ~/.config/swarmexec/config.yaml
+# ~/.config/swarmshell/config.yaml
 ca:   /home/me/certs/ca.crt
 cert: /home/me/certs/operator.crt
 key:  /home/me/certs/operator.key
@@ -313,46 +313,46 @@ addr_mode: hostname  # or "ip"
 #   check_updates: false  # never ask the site for a newer release (default on)
 ```
 
-Env equivalents: `SWARMEXEC_CA`, `SWARMEXEC_CERT`, `SWARMEXEC_KEY`,
-`SWARMEXEC_PORT`, `SWARMEXEC_ADDR_MODE`, `SWARMEXEC_SERVER_NAME`,
-`SWARMEXEC_UI_DIM`; `SWARMEXEC_NO_UPDATE_CHECK=1` switches the daily release
+Env equivalents: `SWARMSHELL_CA`, `SWARMSHELL_CERT`, `SWARMSHELL_KEY`,
+`SWARMSHELL_PORT`, `SWARMSHELL_ADDR_MODE`, `SWARMSHELL_SERVER_NAME`,
+`SWARMSHELL_UI_DIM`; `SWARMSHELL_NO_UPDATE_CHECK=1` switches the daily release
 check off.
 
 ### Step 4.4 — List what you can exec into
 
 ```sh
-swarmexec ps                 # all running tasks across the swarm
-swarmexec ps <service>       # filter to one service
+swarmshell ps                 # all running tasks across the swarm
+swarmshell ps <service>       # filter to one service
 ```
 
 Wait until a deploy has actually converged — for CI (exit 0, or 1 with the reason):
 
 ```sh
-swarmexec stack deploy shop.yml --yes && swarmexec wait --stack shop --timeout 3m
-swarmexec wait api worker --healthy   # also require healthy containers
+swarmshell stack deploy shop.yml --yes && swarmshell wait --stack shop --timeout 3m
+swarmshell wait api worker --healthy   # also require healthy containers
 ```
 
 Stream logs — of one container, several, every replica of a service, or a
 whole stack:
 
 ```sh
-swarmexec logs web                 # all logs (every replica, prefixed, if web has several)
-swarmexec logs web -f --tail 100   # follow, starting from the last 100 lines
-swarmexec logs web -t --since 10m  # with timestamps, last 10 minutes
-swarmexec logs -f api worker db    # several services at once, one prefixed stream
-swarmexec logs -f --stack shop     # every service of a stack
+swarmshell logs web                 # all logs (every replica, prefixed, if web has several)
+swarmshell logs web -f --tail 100   # follow, starting from the last 100 lines
+swarmshell logs web -t --since 10m  # with timestamps, last 10 minutes
+swarmshell logs -f api worker db    # several services at once, one prefixed stream
+swarmshell logs -f --stack shop     # every service of a stack
 ```
 
 ### Volumes (swarm-wide)
 
 Swarm volumes are node-local, so deleting one means visiting every node.
-swarmexec aggregates them: it queries each node's agent and shows which nodes
+swarmshell aggregates them: it queries each node's agent and shows which nodes
 hold each volume, and can delete on all nodes at once or on selected ones.
 
 ```sh
-swarmexec volume ls                    # VOLUME  DRIVER  NODES (which nodes hold it)
-swarmexec volume rm data --all         # remove on every node that has it
-swarmexec volume rm data --node docker1 --node docker2   # only these nodes
+swarmshell volume ls                    # VOLUME  DRIVER  NODES (which nodes hold it)
+swarmshell volume rm data --all         # remove on every node that has it
+swarmshell volume rm data --node docker1 --node docker2   # only these nodes
 ```
 
 ### Interactive ui
@@ -363,8 +363,8 @@ Browse interactively — a seven-tab view: **Stacks/Services** (1), **Volumes**
 sidebar (**c**), and **?** lists every key of the tab you are on:
 
 ```sh
-swarmexec ui                 # j/k move, Tab/1-7 switch tab, Enter, r refresh, ? keys, q quit
-swarmexec ui <service>       # open with the tree filtered to one service
+swarmshell ui                 # j/k move, Tab/1-7 switch tab, Enter, r refresh, ? keys, q quit
+swarmshell ui <service>       # open with the tree filtered to one service
 ```
 
 - **Stacks/Services** tab: a tree of stacks, services and their containers.
@@ -380,25 +380,25 @@ swarmexec ui <service>       # open with the tree filtered to one service
 
 ```sh
 # interactive shell into the (single) task of a service
-swarmexec exec web
+swarmshell exec web
 
 # a specific replica
-swarmexec exec web.3
+swarmshell exec web.3
 
 # by task id or container id (container id needs a node hint)
-swarmexec exec <task-id>
-swarmexec exec <container-id> --node node2
+swarmshell exec <task-id>
+swarmshell exec <container-id> --node node2
 
 # one-off command (non-interactive: stdout/stderr/exit code are preserved)
-swarmexec exec web -- ls -la /app
-swarmexec exec api -- sh -c 'echo $HOSTNAME'
+swarmshell exec web -- ls -la /app
+swarmshell exec api -- sh -c 'echo $HOSTNAME'
 ```
 
 If TLS material is on the config file/env, the full command is just
-`swarmexec exec web`. With explicit flags:
+`swarmshell exec web`. With explicit flags:
 
 ```sh
-swarmexec exec \
+swarmshell exec \
   --ca ca.crt --cert operator.crt --key operator.key \
   --addr-mode hostname \
   web -- echo hello
@@ -425,7 +425,7 @@ On the site: <https://swarmshell.dev/docs/agents#flags>.
 Global: `--ca`, `--cert`, `--key`, `--port` (9443), `--addr-mode hostname|ip`,
 `--server-name`, `--config`, `--context` (Docker context for the manager API,
 also `$DOCKER_CONTEXT`), `--agent-secret`(`-file`), `--insecure`, `--operator`.
-All but `--config` and `--context` are connection flags: `swarmexec help
+All but `--config` and `--context` are connection flags: `swarmshell help
 connection` lists them (a subcommand's `--help` only points there).
 
 `exec`: `-i/--stdin` (default on), `-t/--tty` (auto: on iff stdin is a terminal
@@ -451,7 +451,7 @@ and no command), `-u/--user`, `-w/--workdir`, `-e/--env KEY=VALUE` (repeatable),
 
 - **Authentication is mTLS or a shared secret.** With a CA-signed client cert
   (this guide) anyone holding such a cert can use the agent; protect operator
-  keys and scope the CA. A self-signed agent (`swarmexec init` default) instead
+  keys and scope the CA. A self-signed agent (`swarmshell init` default) instead
   authenticates a connection-bound proof of the shared secret, optionally
   combined with a client CA. Whoever authenticates can use the whole agent
   API: exec and logs, but also port-forward, volume create/remove, image and
@@ -477,19 +477,19 @@ and no command), `-u/--user`, `-w/--workdir`, `-e/--env KEY=VALUE` (repeatable),
 
 ## 8. Tear down
 
-If you provisioned with `swarmexec init`, the inverse removes the global agent
+If you provisioned with `swarmshell init`, the inverse removes the global agent
 service and its shared secret (with a confirmation):
 
 ```sh
-swarmexec down                 # remove the agent service + secret
-swarmexec down --keep-secret   # keep the secret (e.g. to re-init with it)
-swarmexec down -y              # no confirmation prompt
+swarmshell down                 # remove the agent service + secret
+swarmshell down --keep-secret   # keep the secret (e.g. to re-init with it)
+swarmshell down -y              # no confirmation prompt
 ```
 
 For a manually-deployed stack:
 
 ```sh
-docker stack rm swarmexec
+docker stack rm swarmshell
 docker secret rm swarmexec_ca swarmexec_cert swarmexec_key
 # if you created a throwaway registry:
 docker service rm registry

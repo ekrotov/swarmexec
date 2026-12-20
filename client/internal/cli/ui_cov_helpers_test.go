@@ -16,8 +16,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/portfwd"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/portfwd"
+	"swarmshell/internal/pb"
 )
 
 // Shared helpers of the TUI tests that drive whole dialogs: a running UI with

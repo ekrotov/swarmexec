@@ -1,7 +1,7 @@
 // Copyright 2026 Cloud Surfers GmbH
 // SPDX-License-Identifier: Apache-2.0
 
-// Package swarmops is the client's manager-side logic: what swarmexec reads
+// Package swarmops is the client's manager-side logic: what swarmshell reads
 // from and changes on the Swarm manager through the Docker API, without a
 // screen attached (review A-01 step 2).
 //

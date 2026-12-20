@@ -11,11 +11,11 @@ import (
 	"testing"
 	"time"
 
-	"swarmexec/agent/agenttest"
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/session"
-	pb "swarmexec/internal/pb"
+	"swarmshell/agent/agenttest"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/session"
+	pb "swarmshell/internal/pb"
 )
 
 // An external test package: agentcall (which agent connections go through)

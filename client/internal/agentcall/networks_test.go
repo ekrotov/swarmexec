@@ -8,8 +8,8 @@ import (
 	"errors"
 	"testing"
 
-	"swarmexec/client/internal/agenterr"
-	"swarmexec/client/internal/fanout"
+	"swarmshell/client/internal/agenterr"
+	"swarmshell/client/internal/fanout"
 )
 
 // Every node answers for itself, in node order; an agent that predates the RPC

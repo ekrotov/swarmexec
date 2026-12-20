@@ -9,7 +9,7 @@ import (
 	"io"
 	"testing"
 
-	pb "swarmexec/internal/pb"
+	pb "swarmshell/internal/pb"
 )
 
 // Without stdin the stream is half-closed right after StartExec, so a command

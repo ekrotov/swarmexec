@@ -21,7 +21,7 @@ import (
 type ReportMeta struct {
 	Context   string    // docker context / cluster the scan ran against
 	Generated time.Time // zero means "do not state a time"
-	Tool      string    // swarmexec build that produced it
+	Tool      string    // swarmshell build that produced it
 }
 
 // ServiceScan is one service and what the service analyzers found on it. The

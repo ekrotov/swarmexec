@@ -10,8 +10,8 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/imageref"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/imageref"
+	"swarmshell/client/internal/resolve"
 )
 
 // tview.List reads runes as item shortcuts, so without this mapping j/k are

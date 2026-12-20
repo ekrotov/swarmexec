@@ -7,8 +7,8 @@ import (
 	"slices"
 	"testing"
 
-	"swarmexec/internal/pb"
-	"swarmexec/internal/prunesched"
+	"swarmshell/internal/pb"
+	"swarmshell/internal/prunesched"
 )
 
 // The table must hold every wire category and every schedule-label name, each

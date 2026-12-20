@@ -3,8 +3,8 @@ package cli
 import (
 	"testing"
 
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/secscan"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/secscan"
 )
 
 func svcIn(stack, name string, running, desired int) resolve.Service {

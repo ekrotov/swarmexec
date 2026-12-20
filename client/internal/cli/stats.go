@@ -10,9 +10,9 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/resolve"
 )
 
 // Live resource usage is node-local: the manager API knows what the scheduler

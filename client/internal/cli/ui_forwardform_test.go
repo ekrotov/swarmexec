@@ -14,10 +14,10 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/portfwd"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmfake"
-	pb "swarmexec/internal/pb"
+	"swarmshell/client/internal/portfwd"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmfake"
+	pb "swarmshell/internal/pb"
 )
 
 // Both sources are merged into one list: ascending, each port once, and a zero

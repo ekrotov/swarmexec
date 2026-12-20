@@ -6,7 +6,7 @@ package stackfile
 import (
 	"testing"
 
-	"swarmexec/client/internal/secscan"
+	"swarmshell/client/internal/secscan"
 )
 
 func planWith(findings ...[]secscan.Finding) *Plan {

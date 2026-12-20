@@ -1,7 +1,7 @@
 # Design — Port Forwarding
 
-**Status:** implemented (the `PortForward` RPC, `swarmexec port-forward` and the TUI forwards view exist); this is the original design proposal and the shipped behaviour may differ — see `CONTRACT.md` and the site docs.
-**Scope:** a new `PortForward` RPC, a `swarmexec port-forward` command, and TUI
+**Status:** implemented (the `PortForward` RPC, `swarmshell port-forward` and the TUI forwards view exist); this is the original design proposal and the shipped behaviour may differ — see `CONTRACT.md` and the site docs.
+**Scope:** a new `PortForward` RPC, a `swarmshell port-forward` command, and TUI
 integration modelled on `k9s`. Touches [`CONTRACT.md`](CONTRACT.md) §3 — the
 wire protocol is versioned with both binaries, so agent and cli ship together.
 
@@ -20,7 +20,7 @@ route to a target container's overlay address.
 
 The agent is deployed either with no networks at all
 (`agentServiceSpec`, [`client/internal/cli/init.go:398`](client/internal/cli/init.go)) or attached
-only to its own `swarmexec` overlay, declared `attachable: false`
+only to its own `swarmshell` overlay, declared `attachable: false`
 ([`agent/deploy/agent-stack-selfsigned.yml:47`](agent/deploy/agent-stack-selfsigned.yml)).
 Target containers live on their own stacks' overlays. Overlay network namespaces
 are isolated from each other and from the node's host namespace, so neither the
@@ -175,7 +175,7 @@ sweep orphans. `DockerClient` (docker.go:568) gains `ContainerCreate`,
 
 ## 6. Client implementation
 
-### `swarmexec port-forward <target> [local:]remote`
+### `swarmshell port-forward <target> [local:]remote`
 
 A `newPortForwardCmd(g)` following the existing cobra pattern
 ([`client/internal/cli/root.go:90`](client/internal/cli/root.go)). Resolve the

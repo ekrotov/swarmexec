@@ -8,8 +8,8 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/secscan"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/secscan"
 )
 
 func TestSecurityBadge(t *testing.T) {

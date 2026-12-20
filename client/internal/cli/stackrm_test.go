@@ -13,7 +13,7 @@ import (
 	"github.com/moby/moby/api/types/network"
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/client/internal/swarmfake"
 )
 
 // shopStackSwarm: stack "shop" owns two services, a secret and a network; an

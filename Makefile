@@ -1,17 +1,17 @@
-# swarmexec — build & codegen
+# swarmshell — build & codegen
 #
-# Single Go module (module swarmexec) shared by the cli and the agent. The
+# Single Go module (module swarmshell) shared by the cli and the agent. The
 # generated proto code lives in internal/pb and is the contract surface both
 # components compile against (proto/swarmexec.proto; semantics in CONTRACT.md).
 
 GOBIN      := $(shell go env GOPATH)/bin
 VERSION    ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
-PKG        := swarmexec/client/cmd/swarmexec
+PKG        := swarmshell/client/cmd/swarmshell
 LDFLAGS    := -s -w -X main.version=$(VERSION)
 
 # The agent keeps its version in a package (not main), so it has its own ldflags.
-AGENT_LDFLAGS := -s -w -X swarmexec/agent/internal/version.Version=$(VERSION)
-AGENT_IMAGE   ?= swarmexec-agent:$(VERSION)
+AGENT_LDFLAGS := -s -w -X swarmshell/agent/internal/version.Version=$(VERSION)
+AGENT_IMAGE   ?= swarmshell-agent:$(VERSION)
 
 # Release platforms of the cli — the one list (REQUIREMENTS-client §2 asks
 # for at least linux/amd64, linux/arm64, darwin/arm64). CI's build-cli runs
@@ -26,7 +26,7 @@ include tools.mk
 # what is in $(GOBIN), so a second `make tools` / `make lint` does not rebuild
 # it, while a version bump in tools.mk or a new Go toolchain does.
 GOVERSION  := $(shell go env GOVERSION)
-TOOLSTAMPS := $(GOBIN)/.swarmexec-tools
+TOOLSTAMPS := $(GOBIN)/.swarmshell-tools
 
 # $(call install-tool,binary,package,version)
 define install-tool
@@ -94,7 +94,7 @@ proto-check:
 
 ## build: build the cli for the host platform into ./bin
 build:
-	CGO_ENABLED=0 go build -trimpath -ldflags '$(LDFLAGS)' -o bin/swarmexec ./client/cmd/swarmexec
+	CGO_ENABLED=0 go build -trimpath -ldflags '$(LDFLAGS)' -o bin/swarmshell ./client/cmd/swarmshell
 
 ## agent: build the agent for the host platform into ./bin
 agent:
@@ -110,12 +110,12 @@ release:
 	@for p in $(PLATFORMS); do \
 		os=$${p%/*}; arch=$${p#*/}; ext=""; \
 		[ "$$os" = "windows" ] && ext=".exe"; \
-		echo "  -> dist/swarmexec-$$os-$$arch$$ext"; \
+		echo "  -> dist/swarmshell-$$os-$$arch$$ext"; \
 		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch \
 			go build -trimpath -ldflags '$(LDFLAGS)' \
-			-o dist/swarmexec-$$os-$$arch$$ext ./client/cmd/swarmexec || exit 1; \
+			-o dist/swarmshell-$$os-$$arch$$ext ./client/cmd/swarmshell || exit 1; \
 	done
-	cd dist && sha256sum swarmexec-* > SHA256SUMS
+	cd dist && sha256sum swarmshell-* > SHA256SUMS
 	@ls -la dist
 
 ## cli-docs: regenerate the site's CLI reference (site/docs/cli.html) from the command tree
@@ -141,7 +141,7 @@ vet:
 # gate that reports "(cached)" results did not test this commit.
 cover:
 	go test -race -shuffle=on -count=1 -covermode=atomic -coverprofile=coverage.raw ./...
-	grep -v '^swarmexec/internal/pb/' coverage.raw > coverage.out
+	grep -v '^swarmshell/internal/pb/' coverage.raw > coverage.out
 	@go tool cover -func=coverage.out | awk -v min=$(COVER_MIN) '/^total:/ { \
 		sub("%", "", $$3); printf "total coverage %s%% (minimum %s%%)\n", $$3, min; \
 		if ($$3 + 0 < min + 0) { print "coverage is below the minimum"; exit 1 } }'

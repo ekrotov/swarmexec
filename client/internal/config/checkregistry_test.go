@@ -11,7 +11,7 @@ import (
 )
 
 // ui.check_registry: on by default (today's behaviour), off from the file or
-// from SWARMEXEC_NO_REGISTRY_CHECK, and a saved config neither writes the
+// from SWARMSHELL_NO_REGISTRY_CHECK, and a saved config neither writes the
 // default nor loses a written false (PRF-03).
 func TestCheckRegistryFileEnvAndSave(t *testing.T) {
 	t.Setenv(EnvNoRegistryCheck, "")

@@ -10,7 +10,7 @@ import (
 
 	"google.golang.org/grpc/metadata"
 
-	"swarmexec/internal/pb"
+	"swarmshell/internal/pb"
 )
 
 // recvItem is one queued client->server event for the fake stream.

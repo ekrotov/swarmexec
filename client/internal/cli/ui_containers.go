@@ -10,12 +10,12 @@ import (
 	"strings"
 	"time"
 
-	"swarmexec/client/internal/clientlog"
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/clientlog"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/dockerfmt"
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
@@ -1040,7 +1040,7 @@ func (u *ui) openTerminal(c resolve.Candidate, command []string, tty bool, user 
 				// shell ran and the user ended it (exit / Ctrl-D), possibly with
 				// a non-zero last-command status — so close the pane, don't make
 				// the user dismiss it a second time.
-				tv.showEnded(fmt.Sprintf("[swarmexec] %v exited with code %d — press any key to close", command, code))
+				tv.showEnded(fmt.Sprintf("[swarmshell] %v exited with code %d — press any key to close", command, code))
 			default:
 				closeTerm() // shell exited (user typed exit / Ctrl-D) — close
 			}
@@ -1092,7 +1092,7 @@ func (u *ui) containerMenu(c resolve.Candidate) {
 			})
 		})
 		list.AddItem("port forward", "", 0, func() { closeMenu(); u.portPrompt(c) })
-		// The two halves of `swarmexec cp`, on the container the tree is
+		// The two halves of `swarmshell cp`, on the container the tree is
 		// pointing at. Container-to-container stays on the command line: it
 		// needs a second container picked, which this UI has nowhere else.
 		list.AddItem("copy file out of container…", "", 0, func() { closeMenu(); u.copyFilePrompt(c, ep, copyFromContainer) })

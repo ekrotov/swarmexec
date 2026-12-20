@@ -5,7 +5,7 @@ import (
 
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/resolve"
 )
 
 func TestAnyStackedAndStackNameOf(t *testing.T) {

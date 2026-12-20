@@ -14,9 +14,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/agenterr"
-	"swarmexec/client/internal/clientlog"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/agenterr"
+	"swarmshell/client/internal/clientlog"
+	"swarmshell/client/internal/swarmops"
 )
 
 // Background work and the UI loop meet in exactly one shape: do something slow

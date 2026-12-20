@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"swarmexec/client/internal/clusterread"
+	"swarmshell/client/internal/clusterread"
 )
 
 // The endpoint view names a node by hostname only, an endpoint only when its

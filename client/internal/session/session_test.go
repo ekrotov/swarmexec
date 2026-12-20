@@ -15,7 +15,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	pb "swarmexec/internal/pb"
+	pb "swarmshell/internal/pb"
 )
 
 type fakeStream struct {

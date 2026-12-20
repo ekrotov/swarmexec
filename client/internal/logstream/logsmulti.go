@@ -12,8 +12,8 @@ import (
 	"strings"
 	"sync"
 
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/dockerfmt"
 )
 
 // One `logs` invocation can follow several sources at once: several targets,

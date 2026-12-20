@@ -130,7 +130,7 @@ func TestUIDimFileEnvAndDefault(t *testing.T) {
 	} else if c.UI.Dim != 0.3 {
 		t.Errorf("file ui.dim = %v, want 0.3", c.UI.Dim)
 	}
-	t.Setenv("SWARMEXEC_UI_DIM", "0")
+	t.Setenv("SWARMSHELL_UI_DIM", "0")
 	if c, err := Load(withUI); err != nil {
 		t.Fatal(err)
 	} else if c.UI.Dim != 0 {
@@ -144,7 +144,7 @@ func TestLoadFileThenEnv(t *testing.T) {
 	if err := os.WriteFile(path, []byte("ca: /file/ca.pem\nport: 7000\naddr_mode: ip\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("SWARMEXEC_PORT", "8001") // env overrides file
+	t.Setenv("SWARMSHELL_PORT", "8001") // env overrides file
 
 	c, err := Load(path)
 	if err != nil {
@@ -195,21 +195,21 @@ func TestValidateBadAddrMode(t *testing.T) {
 	}
 }
 
-// Every SWARMEXEC_* variable lands on its field; unparsable numbers and
+// Every SWARMSHELL_* variable lands on its field; unparsable numbers and
 // booleans leave the value from before.
 func TestOverlayEnvEveryVariable(t *testing.T) {
 	for k, v := range map[string]string{
-		"SWARMEXEC_CA":                "/e/ca",
-		"SWARMEXEC_CERT":              "/e/cert",
-		"SWARMEXEC_KEY":               "/e/key",
-		"SWARMEXEC_PORT":              "9001",
-		"SWARMEXEC_ADDR_MODE":         "ip",
-		"SWARMEXEC_SERVER_NAME":       "agent.example",
-		"SWARMEXEC_AGENT_SECRET":      "s3",
-		"SWARMEXEC_AGENT_SECRET_FILE": "/e/secret",
-		"SWARMEXEC_OPERATOR":          "alice",
-		"SWARMEXEC_INSECURE":          " Yes ",
-		"SWARMEXEC_UI_DIM":            "0.5",
+		"SWARMSHELL_CA":                "/e/ca",
+		"SWARMSHELL_CERT":              "/e/cert",
+		"SWARMSHELL_KEY":               "/e/key",
+		"SWARMSHELL_PORT":              "9001",
+		"SWARMSHELL_ADDR_MODE":         "ip",
+		"SWARMSHELL_SERVER_NAME":       "agent.example",
+		"SWARMSHELL_AGENT_SECRET":      "s3",
+		"SWARMSHELL_AGENT_SECRET_FILE": "/e/secret",
+		"SWARMSHELL_OPERATOR":          "alice",
+		"SWARMSHELL_INSECURE":          " Yes ",
+		"SWARMSHELL_UI_DIM":            "0.5",
 	} {
 		t.Setenv(k, v)
 	}
@@ -226,7 +226,7 @@ func TestOverlayEnvEveryVariable(t *testing.T) {
 		t.Errorf("port/insecure/dim = %d/%v/%v, want 9001/true/0.5", c.Port, c.Insecure, c.UI.Dim)
 	}
 
-	t.Setenv("SWARMEXEC_INSECURE", "off")
+	t.Setenv("SWARMSHELL_INSECURE", "off")
 	if err := overlayEnv(&c); err != nil || c.Insecure {
 		t.Errorf("off: err %v insecure %v", err, c.Insecure)
 	}

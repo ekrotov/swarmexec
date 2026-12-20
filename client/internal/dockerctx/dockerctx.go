@@ -17,7 +17,7 @@ import (
 
 	"github.com/moby/moby/client"
 
-	"swarmexec/client/internal/clientlog"
+	"swarmshell/client/internal/clientlog"
 )
 
 // ResolveName returns the name of the context a run with this override is

@@ -14,8 +14,8 @@ import (
 
 	"github.com/moby/moby/client"
 
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/swarmfake"
 )
 
 // fakeManager is a reachable manager for Dial to hand back.

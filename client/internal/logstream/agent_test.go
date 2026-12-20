@@ -15,11 +15,11 @@ import (
 
 	"github.com/moby/moby/client"
 
-	"swarmexec/agent/agenttest"
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/agent/agenttest"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmfake"
 )
 
 // testRun starts a real agent (agenttest: the production handlers, interceptor

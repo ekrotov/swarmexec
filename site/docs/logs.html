@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec logs — follow Docker Swarm service and stack logs</title>
+  <title>swarmshell logs — follow Docker Swarm service and stack logs</title>
   <meta name="description" content="Stream the logs of a service, several services or a whole Docker Swarm stack: follow across container replacement, parse the format, filter by level and text.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/logs">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec logs — follow Docker Swarm service and stack logs">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell logs — follow Docker Swarm service and stack logs">
   <meta property="og:description" content="Stream the logs of a service, several services or a whole Docker Swarm stack: follow across container replacement, parse the format, filter by level and text.">
   <meta property="og:url" content="https://swarmshell.dev/docs/logs">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec logs — follow Docker Swarm service and stack logs">
+  <meta name="twitter:title" content="swarmshell logs — follow Docker Swarm service and stack logs">
   <meta name="twitter:description" content="Stream the logs of a service, several services or a whole Docker Swarm stack: follow across container replacement, parse the format, filter by level and text.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
@@ -30,7 +30,7 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec logs — follow Docker Swarm service and stack logs",
+        "headline": "swarmshell logs — follow Docker Swarm service and stack logs",
         "description": "Stream the logs of a service, several services or a whole Docker Swarm stack: follow across container replacement, parse the format, filter by level and text.",
         "url": "https://swarmshell.dev/docs/logs",
         "inLanguage": "en",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,14 +102,14 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › Logs of services and stacks</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › Logs of services and stacks</p>
       <h1>Logs of services and stacks<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">Every replica, several services or a whole stack, in one stream.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
 
       <h2 id="logs"><code>logs</code> — stream logs</h2>
       <p>Stream a container's logs from anywhere in the swarm.</p>
-      <div class="cmd">swarmexec logs [flags] <span class="k">&lt;target&gt;…</span></div>
+      <div class="cmd">swarmshell logs [flags] <span class="k">&lt;target&gt;…</span></div>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
@@ -118,7 +118,7 @@
           <tr><td><code>-t</code>, <code>--timestamps</code></td><td><code>false</code></td><td>prefix each line with a timestamp</td></tr>
           <tr><td><code>--since</code></td><td><code>0s</code> (no limit)</td><td>only logs newer than this (e.g. <code>10m</code>, <code>1h</code>)</td></tr>
           <tr><td><code>--log-format</code></td><td>from config, else <code>classic</code></td><td>parse lines as <code>auto</code> | <code>classic</code> | <code>json</code> | <code>logfmt</code> | <code>gelf</code> | <code>raw</code> — <code>auto</code> decides from the lines themselves (default from config, else <code>classic</code>)</td></tr>
-          <tr><td><code>--min-level</code></td><td>—</td><td>only show this level and above: <code>trace</code> | <code>debug</code> | <code>info</code> | <code>warn</code> | <code>error</code> | <code>fatal</code>. It filters the streamed output; swarmexec's own logging is the global <a href="/docs/configuration#global"><code>--client-log-level</code></a></td></tr>
+          <tr><td><code>--min-level</code></td><td>—</td><td>only show this level and above: <code>trace</code> | <code>debug</code> | <code>info</code> | <code>warn</code> | <code>error</code> | <code>fatal</code>. It filters the streamed output; swarmshell's own logging is the global <a href="/docs/configuration#global"><code>--client-log-level</code></a></td></tr>
           <tr><td><code>--grep</code></td><td>—</td><td>only show lines whose (parsed) message matches this Go regexp</td></tr>
           <tr><td><code>--stack</code></td><td>—</td><td>follow every service of this stack (in addition to any targets)</td></tr>
           <tr><td><code>--node</code></td><td>—</td><td>node hint/override for container-id targets</td></tr>
@@ -203,13 +203,13 @@
         out-of-memory kill, the exit code, a restart, a healthcheck turning failing — see
         <a href="/docs/tui#tui-shell-logs">Embedded shell &amp; logs</a>.
       </div>
-      <div class="prompt"><span class="c">$</span> swarmexec logs -f --tail 100 web
-<span class="c">$</span> swarmexec logs --since 15m -t web
-<span class="c">$</span> swarmexec logs --log-format json --min-level warn web
-<span class="c">$</span> swarmexec logs --log-format auto --min-level warn web   <span class="o"># let the lines decide</span>
-<span class="c">$</span> swarmexec logs --grep 'timeout|refused' -f web
-<span class="c">$</span> swarmexec logs -f api worker db
-<span class="c">$</span> swarmexec logs -f --tail 20 --stack shop</div>
+      <div class="prompt"><span class="c">$</span> swarmshell logs -f --tail 100 web
+<span class="c">$</span> swarmshell logs --since 15m -t web
+<span class="c">$</span> swarmshell logs --log-format json --min-level warn web
+<span class="c">$</span> swarmshell logs --log-format auto --min-level warn web   <span class="o"># let the lines decide</span>
+<span class="c">$</span> swarmshell logs --grep 'timeout|refused' -f web
+<span class="c">$</span> swarmshell logs -f api worker db
+<span class="c">$</span> swarmshell logs -f --tail 20 --stack shop</div>
       <div class="note">
         <strong>Detecting the format.</strong> <code>--log-format auto</code> — and
         <kbd>a</kbd> in the TUI log view — scores the lines themselves against every
@@ -305,7 +305,7 @@
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

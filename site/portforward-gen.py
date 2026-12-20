@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generate site/portforward.gif — the swarmexec port-forward demo.
+"""Generate site/portforward.gif — the swarmshell port-forward demo.
 
 Sibling of demo-gen.py: same scripted-terminal mechanism, palette, theme and
 save pipeline. It does NOT need a live cluster — every line is scripted. The
-scene shows `swarmexec port-forward` bringing up a forward to a task on a
+scene shows `swarmshell port-forward` bringing up a forward to a task on a
 remote node, then a plain `curl localhost:<port>` succeeding against it — no
 SSH, no published port, no ingress.
 
@@ -138,7 +138,7 @@ LOCAL = [("you@laptop", GREEN, False), (":~", MUTED, False), ("$ ", AQUA, True)]
 
 # ============================ SCENE: port-forward ===========================
 # Frame 0: the payoff command, fully legible right away.
-show_cmd(LOCAL, "swarmexec port-forward web 9090:8080")
+show_cmd(LOCAL, "swarmshell port-forward web 9090:8080")
 snap(1200)
 
 # The forward comes up (mirrors runForwarder's stdout line).

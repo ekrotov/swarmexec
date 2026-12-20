@@ -17,8 +17,8 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/stackfile"
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/client/internal/stackfile"
+	"swarmshell/client/internal/swarmfake"
 )
 
 // The stack-file dialogs of the Stacks tab — export, compare, check-and-deploy

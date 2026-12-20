@@ -9,8 +9,8 @@ import (
 
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/resolve"
 )
 
 // The pieces the tree render is made of, one at a time. The render tests in

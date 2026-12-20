@@ -11,7 +11,7 @@ import (
 
 // Every command's positional-argument contract, written down.
 //
-// `swarmexec logs api worker` used to be ACCEPTED and to follow only `api`.
+// `swarmshell logs api worker` used to be ACCEPTED and to follow only `api`.
 // Nothing said `worker` had been dropped, so the operator watched one service
 // while believing they were watching two — and that silence reads as a bug in
 // their own setup rather than in ours.
@@ -23,46 +23,46 @@ import (
 // table fails the test, so a new one cannot quietly skip the question.
 var argContract = map[string][]int{
 	// Groups: runnable only to print help; a stray word is an unknown command (CLI-01).
-	"swarmexec config": {0}, "swarmexec context": {0}, "swarmexec node": {0}, "swarmexec secret": {0},
-	"swarmexec security": {0}, "swarmexec stack": {0}, "swarmexec volume": {0},
-	"swarmexec config show":              {0},
-	"swarmexec context create":           {1},
-	"swarmexec context ls":               {0},
-	"swarmexec context rm":               {1, 2, 3}, // removes every name given
-	"swarmexec context use":              {1},
-	"swarmexec cp":                       {2}, // src and dst, one of them a container
-	"swarmexec doctor":                   {0},
-	"swarmexec down":                     {0},
-	"swarmexec prune-schedule":           {0},
-	"swarmexec prune-schedule set":       {0},
-	"swarmexec prune-schedule show":      {0},
-	"swarmexec exec":                     {1, 2, 3}, // target, then the command as args[1:]
-	"swarmexec init":                     {0},
-	"swarmexec logs":                     {1, 2, 3}, // every target is followed; 0 only with --stack
-	"swarmexec mcp":                      {0},
-	"swarmexec node ls":                  {0},
-	"swarmexec node prune":               {1},
-	"swarmexec node update":              {1},
-	"swarmexec node prune-schedule":      {0},
-	"swarmexec node prune-schedule set":  {0},
-	"swarmexec node prune-schedule show": {0},
-	"swarmexec security check":           {1, 2}, // = stack check
-	"swarmexec stack check":              {1, 2},
-	"swarmexec stack rm":                 {1},
-	"swarmexec stats":                    {0, 1, 2, 3}, // every service named is read; none = all
-	"swarmexec status":                   {0},
-	"swarmexec port-forward":             {2}, // target and port spec
-	"swarmexec ps":                       {0, 1},
-	"swarmexec security report":          {0},
-	"swarmexec stack deploy":             {1, 2}, // file, optional stack name
-	"swarmexec stack diff":               {1, 2},
-	"swarmexec stack export":             {1},
-	"swarmexec stack ls":                 {0},
-	"swarmexec ui":                       {0, 1},
-	"swarmexec volume ls":                {0, 1},
-	"swarmexec volume rm":                {1},
-	"swarmexec wait":                     {1, 2, 3}, // every service is waited for; 0 only with --stack
-	"swarmexec secret rotate":            {1},
+	"swarmshell config": {0}, "swarmshell context": {0}, "swarmshell node": {0}, "swarmshell secret": {0},
+	"swarmshell security": {0}, "swarmshell stack": {0}, "swarmshell volume": {0},
+	"swarmshell config show":              {0},
+	"swarmshell context create":           {1},
+	"swarmshell context ls":               {0},
+	"swarmshell context rm":               {1, 2, 3}, // removes every name given
+	"swarmshell context use":              {1},
+	"swarmshell cp":                       {2}, // src and dst, one of them a container
+	"swarmshell doctor":                   {0},
+	"swarmshell down":                     {0},
+	"swarmshell prune-schedule":           {0},
+	"swarmshell prune-schedule set":       {0},
+	"swarmshell prune-schedule show":      {0},
+	"swarmshell exec":                     {1, 2, 3}, // target, then the command as args[1:]
+	"swarmshell init":                     {0},
+	"swarmshell logs":                     {1, 2, 3}, // every target is followed; 0 only with --stack
+	"swarmshell mcp":                      {0},
+	"swarmshell node ls":                  {0},
+	"swarmshell node prune":               {1},
+	"swarmshell node update":              {1},
+	"swarmshell node prune-schedule":      {0},
+	"swarmshell node prune-schedule set":  {0},
+	"swarmshell node prune-schedule show": {0},
+	"swarmshell security check":           {1, 2}, // = stack check
+	"swarmshell stack check":              {1, 2},
+	"swarmshell stack rm":                 {1},
+	"swarmshell stats":                    {0, 1, 2, 3}, // every service named is read; none = all
+	"swarmshell status":                   {0},
+	"swarmshell port-forward":             {2}, // target and port spec
+	"swarmshell ps":                       {0, 1},
+	"swarmshell security report":          {0},
+	"swarmshell stack deploy":             {1, 2}, // file, optional stack name
+	"swarmshell stack diff":               {1, 2},
+	"swarmshell stack export":             {1},
+	"swarmshell stack ls":                 {0},
+	"swarmshell ui":                       {0, 1},
+	"swarmshell volume ls":                {0, 1},
+	"swarmshell volume rm":                {1},
+	"swarmshell wait":                     {1, 2, 3}, // every service is waited for; 0 only with --stack
+	"swarmshell secret rotate":            {1},
 }
 
 func TestEveryCommandTakesTheArgumentsItUses(t *testing.T) {

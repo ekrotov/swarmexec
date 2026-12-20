@@ -11,8 +11,8 @@ import (
 	"github.com/moby/moby/api/types/network"
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/swarmapi"
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/client/internal/swarmapi"
+	"swarmshell/client/internal/swarmfake"
 )
 
 // stackService is a service as `docker stack deploy` writes it, at version 5.

@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec documentation — docker exec, logs and port-forward for Docker Swarm</title>
-  <meta name="description" content="The swarmexec client, one page per topic: install, exec, logs, port-forward, stacks, the security scan, secrets, contexts and the Docker Swarm TUI.">
+  <title>swarmshell documentation — docker exec, logs and port-forward for Docker Swarm</title>
+  <meta name="description" content="The swarmshell client, one page per topic: install, exec, logs, port-forward, stacks, the security scan, secrets, contexts and the Docker Swarm TUI.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec documentation — docker exec, logs and port-forward for Docker Swarm">
-  <meta property="og:description" content="The swarmexec client, one page per topic: install, exec, logs, port-forward, stacks, the security scan, secrets, contexts and the Docker Swarm TUI.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell documentation — docker exec, logs and port-forward for Docker Swarm">
+  <meta property="og:description" content="The swarmshell client, one page per topic: install, exec, logs, port-forward, stacks, the security scan, secrets, contexts and the Docker Swarm TUI.">
   <meta property="og:url" content="https://swarmshell.dev/docs">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec documentation — docker exec, logs and port-forward for Docker Swarm">
-  <meta name="twitter:description" content="The swarmexec client, one page per topic: install, exec, logs, port-forward, stacks, the security scan, secrets, contexts and the Docker Swarm TUI.">
+  <meta name="twitter:title" content="swarmshell documentation — docker exec, logs and port-forward for Docker Swarm">
+  <meta name="twitter:description" content="The swarmshell client, one page per topic: install, exec, logs, port-forward, stacks, the security scan, secrets, contexts and the Docker Swarm TUI.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -30,8 +30,8 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec documentation — docker exec, logs and port-forward for Docker Swarm",
-        "description": "The swarmexec client, one page per topic: install, exec, logs, port-forward, stacks, the security scan, secrets, contexts and the Docker Swarm TUI.",
+        "headline": "swarmshell documentation — docker exec, logs and port-forward for Docker Swarm",
+        "description": "The swarmshell client, one page per topic: install, exec, logs, port-forward, stacks, the security scan, secrets, contexts and the Docker Swarm TUI.",
         "url": "https://swarmshell.dev/docs",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -88,12 +88,12 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="page">Docs</a>
@@ -106,11 +106,11 @@
 </header>
   <main id="main">
     <div class="card">
-      <h1>swarmexec<span class="cursor" aria-hidden="true">_</span> docs</h1>
+      <h1>swarmshell<span class="cursor" aria-hidden="true">_</span> docs</h1>
       <p class="tagline">Operating the client — commands, flags, config &amp; the TUI.</p>
 
       <p class="lead">
-        swarmexec gives you <code>docker exec -it</code>, logs, port-forwarding and
+        swarmshell gives you <code>docker exec -it</code>, logs, port-forwarding and
         volume management against <strong>any</strong> container in a Docker Swarm,
         from one terminal. How the two halves fit together is right below; after
         that, one page per topic. For whole workflows — debugging a crash, rotating
@@ -133,7 +133,7 @@
         <li><strong>agent</strong> — runs as a <code>global</code> Swarm service (one
           task per node), mounts that node's Docker socket, and exposes a narrow gRPC
           API that proxies exec / logs / port-forward into containers <em>on its own
-          node</em>. You deploy it once with <code>swarmexec init</code>.</li>
+          node</em>. You deploy it once with <code>swarmshell init</code>.</li>
         <li><strong>client</strong> (this CLI) — runs on your workstation. It talks to
           the Swarm <strong>manager API</strong> to resolve which node runs your target
           and the container id, then dials that node's agent directly on port
@@ -176,7 +176,7 @@
 
       <h2 id="tui-pages">The TUI</h2>
       <ul class="doclist">
-        <li><a href="/docs/tui">The TUI</a> — <code>swarmexec ui</code>: the tabs, the global keys, the context sidebar, the embedded shell and the log viewer.</li>
+        <li><a href="/docs/tui">The TUI</a> — <code>swarmshell ui</code>: the tabs, the global keys, the context sidebar, the embedded shell and the log viewer.</li>
         <li><a href="/docs/tui-services">TUI: the Stacks/Services tab</a> — Its keys and the container action menu, and where each of the sub-topics below is documented.</li>
         <li><a href="/docs/tui-services-tree">TUI: the service tree — health, usage, stacks</a> — How the tree shows replica counts, healthcheck colour, live CPU and memory, stacks and the <code>:latest</code> check.</li>
         <li><a href="/docs/tui-services-security">TUI: the security-risks overlay</a> — The eight static checks behind the 🛡 marker, and the overlay that lists them.</li>
@@ -194,7 +194,7 @@
       <h2 id="concepts">Concepts</h2>
       <ul class="doclist">
         <li><a href="/docs/parity">CLI · TUI · MCP: who does what</a> — One table of every capability with its CLI command, TUI key and MCP tool, and the reason for each one the TUI alone offers.</li>
-        <li><a href="/docs/next-to-docker">Next to docker: what each is for</a> — Which question swarmexec answers, and which one the Docker CLI still answers underneath it.</li>
+        <li><a href="/docs/next-to-docker">Next to docker: what each is for</a> — Which question swarmshell answers, and which one the Docker CLI still answers underneath it.</li>
       </ul>
 
     </div>
@@ -203,7 +203,7 @@
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/client/internal/swarmfake"
 
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/moby/moby/client"

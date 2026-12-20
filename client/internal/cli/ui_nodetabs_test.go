@@ -14,9 +14,9 @@ import (
 	"github.com/moby/moby/client"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/resolve"
 )
 
 // nodeManager is a listManager that also answers the task list the Nodes tab

@@ -14,9 +14,9 @@ import (
 
 	"google.golang.org/grpc/codes"
 
-	"swarmexec/agent/internal/audit"
-	"swarmexec/agent/internal/auth"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/audit"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/internal/pb"
 )
 
 // sessionServer is newTestServer with the audit stream captured, for the

@@ -13,7 +13,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/endpoint"
+	"swarmshell/client/internal/endpoint"
 )
 
 // resolveWith builds the real command tree, parses args on `ps` and resolves
@@ -37,17 +37,17 @@ func clearSwarmexecEnv(t *testing.T) {
 	t.Helper()
 	isolatedDockerConfig(t)
 	t.Setenv("DOCKER_HOST", "tcp://127.0.0.1:1")
-	for _, n := range []string{"SWARMEXEC_CA", "SWARMEXEC_CERT", "SWARMEXEC_KEY", "SWARMEXEC_PORT",
-		"SWARMEXEC_ADDR_MODE", "SWARMEXEC_SERVER_NAME", "SWARMEXEC_AGENT_SECRET",
-		"SWARMEXEC_AGENT_SECRET_FILE", "SWARMEXEC_INSECURE", "SWARMEXEC_OPERATOR", "SWARMEXEC_UI_DIM",
-		"SWARMEXEC_KEYS", "SWARMEXEC_CONFIG"} {
+	for _, n := range []string{"SWARMSHELL_CA", "SWARMSHELL_CERT", "SWARMSHELL_KEY", "SWARMSHELL_PORT",
+		"SWARMSHELL_ADDR_MODE", "SWARMSHELL_SERVER_NAME", "SWARMSHELL_AGENT_SECRET",
+		"SWARMSHELL_AGENT_SECRET_FILE", "SWARMSHELL_INSECURE", "SWARMSHELL_OPERATOR", "SWARMSHELL_UI_DIM",
+		"SWARMSHELL_KEYS", "SWARMSHELL_CONFIG"} {
 		t.Setenv(n, "")
 	}
 }
 
 // Precedence, end to end: flag > env > contexts.<name>.<key> > global file >
 // default, for the secret that is spelled two ways. An agent_secret_file from
-// the config used to beat both --agent-secret and SWARMEXEC_AGENT_SECRET.
+// the config used to beat both --agent-secret and SWARMSHELL_AGENT_SECRET.
 func TestSecretPrecedenceFlagEnvContextFile(t *testing.T) {
 	clearSwarmexecEnv(t)
 	dir := t.TempDir()
@@ -86,14 +86,14 @@ func TestSecretPrecedenceFlagEnvContextFile(t *testing.T) {
 	if v, src := secret(cfgPath); v != "ctx-file" || !strings.HasPrefix(src, "contexts.default.") {
 		t.Errorf("context over global: %q (%s)", v, src)
 	}
-	t.Setenv("SWARMEXEC_AGENT_SECRET", "env-secret")
-	if v, src := secret(cfgPath); v != "env-secret" || src != "env SWARMEXEC_AGENT_SECRET" {
+	t.Setenv("SWARMSHELL_AGENT_SECRET", "env-secret")
+	if v, src := secret(cfgPath); v != "env-secret" || src != "env SWARMSHELL_AGENT_SECRET" {
 		t.Errorf("env over a file secret: %q (%s)", v, src)
 	}
 	if v, src := secret(globalOnly, "--agent-secret", "flag-secret"); v != "flag-secret" || src != "flag --agent-secret" {
 		t.Errorf("flag over env and file: %q (%s)", v, src)
 	}
-	t.Setenv("SWARMEXEC_AGENT_SECRET", "")
+	t.Setenv("SWARMSHELL_AGENT_SECRET", "")
 	if v, _ := secret(globalOnly, "--agent-secret", "flag-secret"); v != "flag-secret" {
 		t.Errorf("flag over an agent_secret_file from the config: %q", v)
 	}
@@ -153,15 +153,15 @@ func TestInvalidLogLevelIsAUsageError(t *testing.T) {
 }
 
 // keys.yaml sits next to the config file in use, so --config moves it too;
-// SWARMEXEC_KEYS still wins.
+// SWARMSHELL_KEYS still wins.
 func TestKeysFileFollowsConfigFlag(t *testing.T) {
 	clearSwarmexecEnv(t)
 	dir := t.TempDir()
 	if got, want := keysPathFor(filepath.Join(dir, "team.yaml")), filepath.Join(dir, "keys.yaml"); got != want {
 		t.Errorf("keysPathFor(--config) = %q, want %q", got, want)
 	}
-	t.Setenv("SWARMEXEC_KEYS", "/elsewhere/k.yaml")
+	t.Setenv("SWARMSHELL_KEYS", "/elsewhere/k.yaml")
 	if got := keysPathFor(filepath.Join(dir, "team.yaml")); got != "/elsewhere/k.yaml" {
-		t.Errorf("SWARMEXEC_KEYS = %q", got)
+		t.Errorf("SWARMSHELL_KEYS = %q", got)
 	}
 }

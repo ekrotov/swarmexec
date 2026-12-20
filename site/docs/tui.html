@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec ui — a k9s-style terminal UI for Docker Swarm</title>
-  <meta name="description" content="swarmexec ui: the tabs and global keys, the context sidebar for several clusters, the embedded shell and logs, the log viewer and remapping keys.">
+  <title>swarmshell ui — a k9s-style terminal UI for Docker Swarm</title>
+  <meta name="description" content="swarmshell ui: the tabs and global keys, the context sidebar for several clusters, the embedded shell and logs, the log viewer and remapping keys.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/tui">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec ui — a k9s-style terminal UI for Docker Swarm">
-  <meta property="og:description" content="swarmexec ui: the tabs and global keys, the context sidebar for several clusters, the embedded shell and logs, the log viewer and remapping keys.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell ui — a k9s-style terminal UI for Docker Swarm">
+  <meta property="og:description" content="swarmshell ui: the tabs and global keys, the context sidebar for several clusters, the embedded shell and logs, the log viewer and remapping keys.">
   <meta property="og:url" content="https://swarmshell.dev/docs/tui">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec ui — a k9s-style terminal UI for Docker Swarm">
-  <meta name="twitter:description" content="swarmexec ui: the tabs and global keys, the context sidebar for several clusters, the embedded shell and logs, the log viewer and remapping keys.">
+  <meta name="twitter:title" content="swarmshell ui — a k9s-style terminal UI for Docker Swarm">
+  <meta name="twitter:description" content="swarmshell ui: the tabs and global keys, the context sidebar for several clusters, the embedded shell and logs, the log viewer and remapping keys.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -30,8 +30,8 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec ui — a k9s-style terminal UI for Docker Swarm",
-        "description": "swarmexec ui: the tabs and global keys, the context sidebar for several clusters, the embedded shell and logs, the log viewer and remapping keys.",
+        "headline": "swarmshell ui — a k9s-style terminal UI for Docker Swarm",
+        "description": "swarmshell ui: the tabs and global keys, the context sidebar for several clusters, the embedded shell and logs, the log viewer and remapping keys.",
         "url": "https://swarmshell.dev/docs/tui",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,7 +102,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › The TUI</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › The TUI</p>
       <h1>The TUI<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">The whole cluster — or several — as one screen.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
@@ -128,11 +128,11 @@
         the context sidebar. Needs an interactive terminal. See
         <a href="#tui">The TUI</a> for keys.
       </p>
-      <div class="cmd">swarmexec ui [service]</div>
+      <div class="cmd">swarmshell ui [service]</div>
       <p>
         With a <code>service</code> argument the UI opens with the Stacks/Services tree
         already filtered to it, as if you had typed it into the <kbd>/</kbd> search
-        (<code>swarmexec ui web</code>).
+        (<code>swarmshell ui web</code>).
       </p>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
@@ -143,7 +143,7 @@
 
       <h2 id="tui">The TUI</h2>
       <p>
-        <code>swarmexec ui</code> has seven tabs — <strong>Stacks/Services&nbsp;(1)</strong>,
+        <code>swarmshell ui</code> has seven tabs — <strong>Stacks/Services&nbsp;(1)</strong>,
         <strong>Volumes&nbsp;(2)</strong>, <strong>Forwards&nbsp;(3)</strong>,
         <strong>Networks&nbsp;(4)</strong>, <strong>Secrets&nbsp;(5)</strong>,
         <strong>Nodes&nbsp;(6)</strong>, <strong>Configs&nbsp;(7)</strong> — a
@@ -152,7 +152,7 @@
         context (<code>ctx&nbsp;&lt;name&gt;</code>, so it's always clear which cluster
         you're on), a live cluster summary (<code>3 nodes · 3/3 agents</code> — the agent
         count turns yellow when some nodes have no answering agent, and red with a
-        <code>— swarmexec init</code> hint when none does), the forward count and — on the Volumes tab —
+        <code>— swarmshell init</code> hint when none does), the forward count and — on the Volumes tab —
         how many volumes you have selected; at its far right it shows the client's own version
         — in yellow with the newer one beside it (<code>v1.26.0 → v1.27.0</code>) when a newer
         release is out, which a footer line also announces once at startup
@@ -255,7 +255,7 @@
           <tr><td><kbd>c</kbd></td><td>focus the sidebar from any tab; <kbd>c</kbd> again or <kbd>Esc</kbd> gives the keyboard back</td></tr>
           <tr><td><kbd>i</kbd></td><td>context details — endpoint and jump hosts, which the column itself has no room for</td></tr>
           <tr><td><kbd>u</kbd> / <kbd>Enter</kbd></td><td>activate the selected context — switches the UI to that cluster, keeping your position, your filters and your port-forwards. The switch is the TUI's only: docker's stored current context, and with it <code>docker</code> in your other terminals, stays where it was (the flash says <em>TUI only</em>). Set <code>ui.sync_docker_context: true</code> in the <a href="/docs/configuration">config</a> to have the shell follow (the flash then says <em>docker context is now X (shell too)</em>), and <code>contexts.&lt;name&gt;.confirm_switch: true</code> to be asked before switching to that context</td></tr>
-          <tr><td><kbd>n</kbd></td><td>create a context — a <strong>guided</strong> form. A checkbox <strong>“Connect to Docker over SSH”</strong> decides the endpoint: when on, you fill in SSH <strong>user / host / port</strong> and a second checkbox <strong>“Use a jump host”</strong> reveals a <strong>jump host(s)</strong> field (comma-separated, multi-hop <code>ProxyJump</code>) — swarmexec stores them on the context and injects <code>-J</code> into <em>both</em> the Docker-API and the agent-tunnel ssh connections, so bastions work without editing <code>~/.ssh/config</code>. When off, you enter a plain <code>tcp://</code> / <code>unix://</code> host. The form assembles the docker host for you, and <strong>Test</strong> pings the assembled endpoint before you save. Also on the CLI: <code>swarmexec context create &lt;name&gt; --docker-host ssh://ops@mgr --ssh-jump bastion1,bastion2</code></td></tr>
+          <tr><td><kbd>n</kbd></td><td>create a context — a <strong>guided</strong> form. A checkbox <strong>“Connect to Docker over SSH”</strong> decides the endpoint: when on, you fill in SSH <strong>user / host / port</strong> and a second checkbox <strong>“Use a jump host”</strong> reveals a <strong>jump host(s)</strong> field (comma-separated, multi-hop <code>ProxyJump</code>) — swarmshell stores them on the context and injects <code>-J</code> into <em>both</em> the Docker-API and the agent-tunnel ssh connections, so bastions work without editing <code>~/.ssh/config</code>. When off, you enter a plain <code>tcp://</code> / <code>unix://</code> host. The form assembles the docker host for you, and <strong>Test</strong> pings the assembled endpoint before you save. Also on the CLI: <code>swarmshell context create &lt;name&gt; --docker-host ssh://ops@mgr --ssh-jump bastion1,bastion2</code></td></tr>
           <tr><td><kbd>X</kbd></td><td>remove the selected context (behind a confirm); removing the current one resets the selection to <code>default</code></td></tr>
         </tbody>
       </table></div>
@@ -299,7 +299,7 @@
         <code>✖ exited with code N</code> (<code>✖ exited (code 0)</code> for a clean exit),
         <code>✖ killed</code>, <code>▶ started</code>, <code>↻ restarted</code>,
         <code>■ stopped</code>, <code>Paused</code> and <code>Unpaused</code>. Only those:
-        what swarmexec itself causes (opening a shell, resizing it) is left out. The
+        what swarmshell itself causes (opening a shell, resizing it) is left out. The
         service view and a stack's view do not have the lines, since each already holds one
         stream per replica. They come over a second stream to the container's node, the
         agent's <code>container.events</code> <a href="/docs/authentication">policy action</a>
@@ -373,16 +373,16 @@
 
       <h2 id="tui-keys">Custom keys</h2>
       <p>
-        The shortcut keys are remappable in <code>~/.config/swarmexec/keys.yaml</code>
+        The shortcut keys are remappable in <code>~/.config/swarmshell/keys.yaml</code>
         (next to <code>config.yaml</code>; override the path with
-        <code>$SWARMEXEC_KEYS</code>). Each value is a single key, or the word
+        <code>$SWARMSHELL_KEYS</code>). Each value is a single key, or the word
         <code>space</code>. The structural keys — <kbd>Enter</kbd>, <kbd>Esc</kbd>,
         <kbd>Tab</kbd>, the arrows, the tab-number keys <kbd>1</kbd>–<kbd>9</kbd> and the
         vim aliases <kbd>j</kbd>/<kbd>k</kbd>/<kbd>g</kbd>/<kbd>G</kbd> — are fixed. The
         footer always shows your actual keys, and the <kbd>?</kbd> overlay lists all of
         them.
       </p>
-      <div class="prompt"><span class="o"># ~/.config/swarmexec/keys.yaml — omit any line to keep its default</span>
+      <div class="prompt"><span class="o"># ~/.config/swarmshell/keys.yaml — omit any line to keep its default</span>
 quit: q          refresh: r        copy: y            toggle_mouse: m
 activity: e
 search: /        fold: h           unfold: l          forward: p
@@ -498,7 +498,7 @@ forward_stop: X  forward_copy_url: o</div>
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

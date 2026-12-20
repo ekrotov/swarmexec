@@ -11,8 +11,8 @@ import (
 	"github.com/moby/moby/api/types/mount"
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/agentdeploy"
-	"swarmexec/internal/deploy"
+	"swarmshell/client/internal/agentdeploy"
+	"swarmshell/internal/deploy"
 )
 
 // A7: the MCP `doctor` tool reports spec drift, not only reachability.

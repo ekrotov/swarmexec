@@ -35,11 +35,11 @@ func TestMCPStaysBelowTheCLI(t *testing.T) {
 			switch {
 			case strings.Contains(p, "tview"), strings.Contains(p, "tcell"):
 				t.Errorf("%s imports %s; the MCP server has no screen", path, p)
-			case p == "swarmexec/client/internal/cli":
+			case p == "swarmshell/client/internal/cli":
 				t.Errorf("%s imports the cli package; cli wires mcp, never the reverse", path)
-			case p == "swarmexec/client/internal/dial":
+			case p == "swarmshell/client/internal/dial":
 				t.Errorf("%s imports dial; agent connections belong to agentcall", path)
-			case p == "swarmexec/client/internal/swarmfake" && !strings.HasSuffix(path, "_test.go"):
+			case p == "swarmshell/client/internal/swarmfake" && !strings.HasSuffix(path, "_test.go"):
 				t.Errorf("%s imports swarmfake outside a test", path)
 			}
 		}

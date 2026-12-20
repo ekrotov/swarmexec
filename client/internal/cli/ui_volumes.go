@@ -11,11 +11,11 @@ import (
 	"sync"
 	"time"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/clientlog"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/clientlog"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/dockerfmt"
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/moby/moby/api/types/mount"

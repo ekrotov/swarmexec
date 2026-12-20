@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"swarmexec/client/internal/logfmt"
-	pb "swarmexec/internal/pb"
+	"swarmshell/client/internal/logfmt"
+	pb "swarmshell/internal/pb"
 )
 
 // Notes are rendered escaped, so a colour tag in an event line shows up

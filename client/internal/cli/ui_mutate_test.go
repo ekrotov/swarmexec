@@ -12,7 +12,7 @@ import (
 
 	"github.com/gdamore/tcell/v2"
 
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/swarmops"
 )
 
 // mutationProbe is a write that blocks until released, reporting the context

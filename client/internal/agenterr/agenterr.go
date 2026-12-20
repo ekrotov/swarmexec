@@ -78,10 +78,10 @@ type Options struct {
 // The explanations. Callers may test for them with errors.Is.
 var (
 	// ErrNoAgent is shown when an agent-needing command finds no agent deployed.
-	ErrNoAgent = errors.New("no swarmexec agent found in this swarm — run `swarmexec init` to provision it")
+	ErrNoAgent = errors.New("no swarmshell agent found in this swarm — run `swarmshell init` to provision it")
 
 	// ErrAgentTooOld is shown when an agent rejects an RPC with Unimplemented.
-	ErrAgentTooOld = errors.New("agent is older than this client (missing RPC) — update it with `swarmexec init --force`")
+	ErrAgentTooOld = errors.New("agent is older than this client (missing RPC) — update it with `swarmshell init --force`")
 
 	// ErrSecretRejected explains Unauthenticated to a shared-secret client. It
 	// has a far more likely cause than a wrong secret since v1.17.3: this
@@ -93,7 +93,7 @@ var (
 	//lint:ignore ST1005 shown verbatim to the operator; the layout is the message
 	ErrSecretRejected = errors.New("agent rejected the shared secret.\n" +
 		"  Most likely the agents predate connection-bound authentication (v1.17.3):\n" +
-		"  update them with `swarmexec init --force`, or set `legacy_secret: true` in\n" +
+		"  update them with `swarmshell init --force`, or set `legacy_secret: true` in\n" +
 		"  the client config to send the raw secret meanwhile.\n" +
 		"  Otherwise the configured secret does not match the one the agents hold.")
 
@@ -104,7 +104,7 @@ var (
 	//
 	//lint:ignore ST1005 shown verbatim to the operator; the layout is the message
 	ErrSecretMissing = errors.New("agent requires a shared secret, and this client has none configured.\n" +
-		"  The agents run in shared-secret mode (`swarmexec init`); set `agent_secret_file`\n" +
+		"  The agents run in shared-secret mode (`swarmshell init`); set `agent_secret_file`\n" +
 		"  (or `agent_secret`) in the client config, or pass --agent-secret-file.")
 
 	// ErrCertRejected explains Unauthenticated to an mTLS client: the TLS

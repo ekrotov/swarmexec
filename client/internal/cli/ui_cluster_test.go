@@ -12,8 +12,8 @@ import (
 	"github.com/moby/moby/client"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/portfwd"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/portfwd"
+	"swarmshell/client/internal/resolve"
 )
 
 // treeUI is the smallest ui that can render a container tree: a forward

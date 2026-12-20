@@ -13,10 +13,10 @@ import (
 	"github.com/moby/moby/client"
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/agentdeploy"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/swarmapi"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/agentdeploy"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/swarmapi"
+	"swarmshell/client/internal/swarmops"
 )
 
 type downFlags struct {

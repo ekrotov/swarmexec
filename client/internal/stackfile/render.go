@@ -119,7 +119,7 @@ func (s *Stack) Document() (string, error) {
 	}
 	var h strings.Builder
 	fmt.Fprintf(&h, "# stack: %s\n", s.Name)
-	fmt.Fprintf(&h, "# exported by swarmexec from the deployed services\n")
+	fmt.Fprintf(&h, "# exported by swarmshell from the deployed services\n")
 	for _, n := range s.Notes {
 		for _, line := range wrapComment(n, 76) {
 			fmt.Fprintf(&h, "# %s\n", line)

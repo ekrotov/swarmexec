@@ -19,12 +19,12 @@ func writeConfig(t *testing.T, body string) string {
 	return p
 }
 
-// clearEnv keeps the developer's SWARMEXEC_* variables out of a Load test.
+// clearEnv keeps the developer's SWARMSHELL_* variables out of a Load test.
 func clearEnv(t *testing.T) {
 	t.Helper()
-	for _, n := range []string{"SWARMEXEC_CA", "SWARMEXEC_CERT", "SWARMEXEC_KEY", "SWARMEXEC_PORT",
-		"SWARMEXEC_ADDR_MODE", "SWARMEXEC_SERVER_NAME", "SWARMEXEC_AGENT_SECRET",
-		"SWARMEXEC_AGENT_SECRET_FILE", "SWARMEXEC_INSECURE", "SWARMEXEC_OPERATOR", "SWARMEXEC_UI_DIM"} {
+	for _, n := range []string{"SWARMSHELL_CA", "SWARMSHELL_CERT", "SWARMSHELL_KEY", "SWARMSHELL_PORT",
+		"SWARMSHELL_ADDR_MODE", "SWARMSHELL_SERVER_NAME", "SWARMSHELL_AGENT_SECRET",
+		"SWARMSHELL_AGENT_SECRET_FILE", "SWARMSHELL_INSECURE", "SWARMSHELL_OPERATOR", "SWARMSHELL_UI_DIM"} {
 		t.Setenv(n, "")
 	}
 }
@@ -78,10 +78,10 @@ func TestLoadAcceptsEveryKnownKey(t *testing.T) {
 // Invalid environment values are reported, not defaulted.
 func TestLoadReportsInvalidEnvValues(t *testing.T) {
 	for _, c := range []struct{ name, val string }{
-		{"SWARMEXEC_PORT", "80a0"},
-		{"SWARMEXEC_PORT", "70000"},
-		{"SWARMEXEC_INSECURE", "maybe"},
-		{"SWARMEXEC_UI_DIM", "dim"},
+		{"SWARMSHELL_PORT", "80a0"},
+		{"SWARMSHELL_PORT", "70000"},
+		{"SWARMSHELL_INSECURE", "maybe"},
+		{"SWARMSHELL_UI_DIM", "dim"},
 	} {
 		clearEnv(t)
 		t.Setenv(c.name, c.val)
@@ -93,7 +93,7 @@ func TestLoadReportsInvalidEnvValues(t *testing.T) {
 }
 
 // The documented order is flag, env, context, global file, default. An
-// agent_secret_file in the file used to beat an exported SWARMEXEC_AGENT_SECRET
+// agent_secret_file in the file used to beat an exported SWARMSHELL_AGENT_SECRET
 // because AgentSecretValue prefers the file.
 func TestEnvSecretBeatsFileSecretFile(t *testing.T) {
 	clearEnv(t)
@@ -110,7 +110,7 @@ func TestEnvSecretBeatsFileSecretFile(t *testing.T) {
 	if v, _ := cfg.AgentSecretValue(); v != "from-file" {
 		t.Fatalf("file alone: %q", v)
 	}
-	t.Setenv("SWARMEXEC_AGENT_SECRET", "from-env")
+	t.Setenv("SWARMSHELL_AGENT_SECRET", "from-env")
 	cfg, err = Load(path)
 	if err != nil {
 		t.Fatal(err)

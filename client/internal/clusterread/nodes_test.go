@@ -8,8 +8,8 @@ import (
 
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/resolve"
 )
 
 func mkNode(id, host, role, avail, state string, leader bool, labels map[string]string) swarm.Node {

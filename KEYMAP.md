@@ -1,6 +1,6 @@
 # TUI keymap charter
 
-How keys are chosen in `swarmexec ui`, so a new tab or overlay fits the ones
+How keys are chosen in `swarmshell ui`, so a new tab or overlay fits the ones
 that exist instead of drifting away from them. This is the developer-facing
 rulebook; the operator-facing reference is the `?` overlay (generated from the
 live keymap) and [site/docs/tui.html](site/docs/tui.html#tui-keys).

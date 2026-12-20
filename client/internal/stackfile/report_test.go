@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"swarmexec/client/internal/secscan"
+	"swarmshell/client/internal/secscan"
 )
 
 func TestNameFromPath(t *testing.T) {

@@ -15,8 +15,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/internal/pb"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/internal/pb"
 )
 
 // The per-node prune dialog driven through its table (review Q-01 pinned it

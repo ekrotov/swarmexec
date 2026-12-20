@@ -14,7 +14,7 @@ import (
 	"github.com/moby/moby/api/types/network"
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/swarmlabel"
+	"swarmshell/client/internal/swarmlabel"
 )
 
 // ServiceFromSpec reduces a swarm service spec to the compose shape. It is the

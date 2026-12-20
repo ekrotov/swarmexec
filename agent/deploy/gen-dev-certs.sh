@@ -15,11 +15,11 @@ cd "$OUT"
 # CA
 openssl genrsa -out ca.key 4096
 openssl req -x509 -new -nodes -key ca.key -sha256 -days 3650 \
-  -subj "/CN=swarmexec-dev-ca" -out ca.crt
+  -subj "/CN=swarmshell-dev-ca" -out ca.crt
 
 # Server cert (agent), with SANs so the CLI can verify the node address.
 openssl genrsa -out agent.key 4096
-openssl req -new -key agent.key -subj "/CN=swarmexec-agent" -out agent.csr
+openssl req -new -key agent.key -subj "/CN=swarmshell-agent" -out agent.csr
 openssl x509 -req -in agent.csr -CA ca.crt -CAkey ca.key -CAcreateserial \
   -days 825 -sha256 -extfile <(printf "subjectAltName=%s\nextendedKeyUsage=serverAuth" "$SAN") \
   -out agent.crt

@@ -10,8 +10,8 @@ import (
 
 	"google.golang.org/grpc/codes"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/internal/forwardmux"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/internal/forwardmux"
 )
 
 // startForward runs one PortForward and hands back the sidecar side plus a way

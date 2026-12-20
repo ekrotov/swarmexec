@@ -10,10 +10,10 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/portfwd"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/portfwd"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmops"
 )
 
 // tabsUI is a bare session with every shared widget the tabs read, on

@@ -21,11 +21,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"swarmexec/client/internal/clientlog"
-	cterm "swarmexec/client/internal/term"
+	"swarmshell/client/internal/clientlog"
+	cterm "swarmshell/client/internal/term"
 )
 
-// Every ssh swarmexec starts runs without a terminal: commandconn puts it in a
+// Every ssh swarmshell starts runs without a terminal: commandconn puts it in a
 // session of its own (setsid), so it has no /dev/tty to ask on. A key with a
 // passphrase therefore failed with "Permission denied (publickey)", and the
 // only way through was to leave, run ssh-add and come back.
@@ -35,7 +35,7 @@ import (
 // right?" — and reads the answer from its stdout. SSH_ASKPASS_REQUIRE=force
 // (OpenSSH 8.4) makes it use that program even without a display. We point it
 // at ourselves: a small script that execs this binary as the helper, which
-// carries the question over a private socket back to the swarmexec process
+// carries the question over a private socket back to the swarmshell process
 // that started the ssh. There the question is asked where the operator is
 // looking — in the TUI as a dialog, otherwise on the terminal.
 //
@@ -48,13 +48,13 @@ import (
 // inside ssh, and must not set up logging, read the config or print help.
 const HelperArg = "__askpass"
 
-// askpassSockEnv carries the socket path from the swarmexec process, through
+// askpassSockEnv carries the socket path from the swarmshell process, through
 // ssh, to the helper.
-const askpassSockEnv = "SWARMEXEC_ASKPASS_SOCK"
+const askpassSockEnv = "SWARMSHELL_ASKPASS_SOCK"
 
 // EnvAskpass switches the whole mechanism off (0/off/false/no), for an
 // operator who wants ssh's own behaviour — or their own SSH_ASKPASS.
-const EnvAskpass = "SWARMEXEC_SSH_ASKPASS"
+const EnvAskpass = "SWARMSHELL_SSH_ASKPASS"
 
 // Request is one question from ssh. Kind is ssh's SSH_ASKPASS_PROMPT:
 // "" wants a typed answer, "confirm" a yes/no (the exit status), "none" is a
@@ -100,7 +100,7 @@ func RunHelper(args []string, out io.Writer) int {
 	return 0
 }
 
-// server answers the helpers of one swarmexec process.
+// server answers the helpers of one swarmshell process.
 type server struct {
 	ln  net.Listener
 	dir string
@@ -233,7 +233,7 @@ func currentPrompter() PromptFunc {
 	return terminalPrompt
 }
 
-// Active reports whether ssh asks through swarmexec in this process.
+// Active reports whether ssh asks through swarmshell in this process.
 func Active() bool { return srv.Load() != nil }
 
 // pending reports whether a question is waiting for the operator.
@@ -470,7 +470,7 @@ func sshVersionString() string {
 
 // SuspendAskpass turns askpass off for the caller and restores it afterwards.
 // It exists for tests in other packages that need to see "ssh cannot ask
-// through swarmexec here": the server is process-wide and an earlier test of
+// through swarmshell here": the server is process-wide and an earlier test of
 // the same binary may have left one running.
 func SuspendAskpass() (restore func()) {
 	prev := srv.Swap(nil)

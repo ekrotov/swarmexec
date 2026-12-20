@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec release notes — Docker Swarm exec, logs, port-forward</title>
-  <meta name="description" content="Every release of swarmexec, newest first: what changed in the client and the agent, and where to download the binary for your platform.">
+  <title>swarmshell release notes — Docker Swarm exec, logs, port-forward</title>
+  <meta name="description" content="Every release of swarmshell, newest first: what changed in the client and the agent, and where to download the binary for your platform.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/releases">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec — release notes">
-  <meta property="og:description" content="Every release of swarmexec, newest first: what changed in the client and the agent, and where to download the binary for your platform.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell — release notes">
+  <meta property="og:description" content="Every release of swarmshell, newest first: what changed in the client and the agent, and where to download the binary for your platform.">
   <meta property="og:url" content="https://swarmshell.dev/releases">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec — release notes">
-  <meta name="twitter:description" content="Every release of swarmexec, newest first: what changed in the client and the agent, and where to download the binary for your platform.">
+  <meta name="twitter:title" content="swarmshell — release notes">
+  <meta name="twitter:description" content="Every release of swarmshell, newest first: what changed in the client and the agent, and where to download the binary for your platform.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <link rel="preload" href="/fonts/archivo-latin-4c18bb.woff2" as="font" type="font/woff2" crossorigin>
@@ -35,12 +35,12 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs">Docs</a>
@@ -54,8 +54,8 @@
   <main id="main">
     <div class="card">
       <h1>Releases<span class="cursor" aria-hidden="true">_</span></h1>
-      <p class="lead">Every release of swarmexec, newest first: what changed in the client and the agent, and where to download the binary for your platform.</p>
-      <p class="dh-hint">The per-node agent ships on Docker Hub: <a href="https://hub.docker.com/r/logleio/swarmexec-agent" data-umami-event="dockerhub">logleio/swarmexec-agent</a>.</p>
+      <p class="lead">Every release of swarmshell, newest first: what changed in the client and the agent, and where to download the binary for your platform.</p>
+      <p class="dh-hint">The per-node agent ships on Docker Hub: <a href="https://hub.docker.com/r/swarmshell/agent" data-umami-event="dockerhub">swarmshell/agent</a>.</p>
       <p class="dh-hint">Source and release notes live on GitLab. The binaries are on GitHub, the mirror, because GitLab's package storage does not survive the instance being rebuilt.</p>
       <div id="releases"><noscript><p class="fallback">This list is drawn by a script, and scripts are off. The same releases, with their notes and downloads, are on <a href="https://github.com/ekrotov/swarmexec/releases">GitHub</a>; the source is on <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec/-/releases">GitLab</a>.</p></noscript></div>
 
@@ -94,11 +94,11 @@
       var GH = 'https://github.com/ekrotov/swarmexec/releases/download';
       var GH_TAG = 'https://github.com/ekrotov/swarmexec/releases/tag';
       var DL_FILES = [
-        ['swarmexec-linux-amd64', 'Linux amd64', 'download-linux-amd64'],
-        ['swarmexec-linux-arm64', 'Linux arm64', 'download-linux-arm64'],
-        ['swarmexec-darwin-arm64', 'macOS arm64', 'download-darwin-arm64'],
-        ['swarmexec-darwin-amd64', 'macOS amd64', 'download-darwin-amd64'],
-        ['swarmexec-windows-amd64.exe', 'Windows amd64', 'download-windows-amd64'],
+        ['swarmshell-linux-amd64', 'Linux amd64', 'download-linux-amd64'],
+        ['swarmshell-linux-arm64', 'Linux arm64', 'download-linux-arm64'],
+        ['swarmshell-darwin-arm64', 'macOS arm64', 'download-darwin-arm64'],
+        ['swarmshell-darwin-amd64', 'macOS amd64', 'download-darwin-amd64'],
+        ['swarmshell-windows-amd64.exe', 'Windows amd64', 'download-windows-amd64'],
         ['SHA256SUMS', 'SHA256SUMS', 'download-sha256sums']
       ];
 
@@ -184,10 +184,10 @@
       function renderNotes(msg) {
         var lines = String(msg || '').split('\n'), out = [];
 
-        // A leading "swarmexec v1.2.3 — summary" / "v1.2.3 — summary": the version
+        // A leading "swarmshell v1.2.3 — summary" / "v1.2.3 — summary": the version
         // and date already head the entry, so only the summary half is kept.
         var head = lines.length
-          ? lines[0].match(/^(?:swarmexec\s+)?v?\d+\.\d+\.\d+\s*(?:[—–-]\s*(\S.*))?$/) : null;
+          ? lines[0].match(/^(?:swarmshell\s+)?v?\d+\.\d+\.\d+\s*(?:[—–-]\s*(\S.*))?$/) : null;
         if (head) {
           lines.shift();
           if (head[1]) out.push(heading(head[1]));

@@ -12,13 +12,13 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/moby/moby/client"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/agenterr"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/secscan"
-	"swarmexec/client/internal/swarmapi"
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/agenterr"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/secscan"
+	"swarmshell/client/internal/swarmapi"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/dockerfmt"
 )
 
 // This is the mapping layer between what the manager returns and what the
@@ -191,7 +191,7 @@ type SecurityReportOptions struct {
 	ContextName string
 	// ClientVersion and ClientProto stamp the report with this client.
 	ClientVersion, ClientProto string
-	// Tool names the generator in the report header ("swarmexec v1.2.3").
+	// Tool names the generator in the report header ("swarmshell v1.2.3").
 	Tool string
 	// SkipAgents leaves the agent round trip out; the report states the gap.
 	SkipAgents bool

@@ -7,7 +7,7 @@ import (
 	"context"
 	"time"
 
-	"swarmexec/client/internal/clientlog"
+	"swarmshell/client/internal/clientlog"
 )
 
 // watchdog times how long the event loop takes to service a no-op every two

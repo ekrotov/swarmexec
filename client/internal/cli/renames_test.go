@@ -11,7 +11,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"swarmexec/client/internal/clidocs"
+	"swarmshell/client/internal/clidocs"
 )
 
 // renamed is every old name that still works, with what replaced it (review
@@ -102,7 +102,7 @@ func TestRenamedFlagsTakeEffect(t *testing.T) {
 func TestRenamedCommandStillWorks(t *testing.T) {
 	root := newRootCmd(&globalFlags{}, Version{})
 	old := find(t, root, "prune-schedule")
-	if !old.Hidden || old.Annotations[clidocs.RenamedAnnotation] != "swarmexec node prune-schedule" {
+	if !old.Hidden || old.Annotations[clidocs.RenamedAnnotation] != "swarmshell node prune-schedule" {
 		t.Errorf("hidden %v, annotation %v", old.Hidden, old.Annotations)
 	}
 	if find(t, root, "node prune-schedule") == nil || len(old.Commands()) == 0 {
@@ -121,7 +121,7 @@ func TestEveryHiddenNameIsADocumentedRename(t *testing.T) {
 	root := newRootCmd(&globalFlags{}, Version{})
 	var walk func(c *cobra.Command)
 	walk = func(c *cobra.Command) {
-		path := strings.TrimPrefix(c.CommandPath(), "swarmexec")
+		path := strings.TrimPrefix(c.CommandPath(), "swarmshell")
 		path = strings.TrimSpace(path)
 		each := func(fs *pflag.FlagSet) {
 			fs.VisitAll(func(f *pflag.Flag) {
@@ -154,8 +154,8 @@ func TestReferenceListsTheRenames(t *testing.T) {
 	if err := clidocs.Render(&out, ReferenceRoot(), "", ""); err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"Renamed names", "swarmexec --log-level", "swarmexec stack deploy --force",
-		"swarmexec stack diff --format", "swarmexec prune-schedule"} {
+	for _, want := range []string{"Renamed names", "swarmshell --log-level", "swarmshell stack deploy --force",
+		"swarmshell stack diff --format", "swarmshell prune-schedule"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("reference lacks %q", want)
 		}

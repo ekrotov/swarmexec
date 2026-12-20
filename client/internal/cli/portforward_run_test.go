@@ -17,9 +17,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/session"
-	pb "swarmexec/internal/pb"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/session"
+	pb "swarmshell/internal/pb"
 )
 
 // echoForwardAgent is an agent whose PortForward answers each byte stream with the
@@ -212,7 +212,7 @@ func TestPortForwardRun(t *testing.T) {
 			}
 		}
 		deadline := time.After(3 * time.Second)
-		for strings.Count(r.errOut.String(), "swarmexec: forward connection failed:") < 2 {
+		for strings.Count(r.errOut.String(), "swarmshell: forward connection failed:") < 2 {
 			select {
 			case <-deadline:
 				t.Fatalf("stderr = %q, want a line per failed connection", r.errOut.String())

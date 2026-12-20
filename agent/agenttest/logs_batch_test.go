@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"swarmexec/agent/agenttest"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/agenttest"
+	"swarmshell/internal/pb"
 )
 
 // framedLines is n stdout lines of lineLen bytes as one stdcopy stream.

@@ -15,13 +15,13 @@ import (
 	"github.com/moby/moby/client"
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/dockerctx"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/dockerctx"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/dockerfmt"
 )
 
 // `stats` and `status` are the cli twins of the MCP tools `stats` and
@@ -94,10 +94,10 @@ func newStatsCmd(g *globalFlags) *cobra.Command {
 			"container. The node totals in the ui always counted them; this is what\n" +
 			"names them. An agent older than this release reports no name, and such a\n" +
 			"row falls back to the short id.",
-		Example: "  swarmexec stats\n" +
-			"  swarmexec stats web api\n" +
-			"  swarmexec stats --all\n" +
-			"  swarmexec stats --json web",
+		Example: "  swarmshell stats\n" +
+			"  swarmshell stats web api\n" +
+			"  swarmshell stats --all\n" +
+			"  swarmshell stats --json web",
 		Args: cobra.ArbitraryArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runStats(cmd, g, f, args)
@@ -140,7 +140,7 @@ func runStats(cmd *cobra.Command, g *globalFlags, f *statsFlags, args []string) 
 	}
 	if clusterread.NoAgentAnswered(rows) {
 		// Every row says "unavailable": an empty reading is not a measurement.
-		return &cliError{code: exitTransport, err: errors.New("no node agent answered the stats request: the usage is unknown (swarmexec doctor shows why)")}
+		return &cliError{code: exitTransport, err: errors.New("no node agent answered the stats request: the usage is unknown (swarmshell doctor shows why)")}
 	}
 	if f.json {
 		return printJSON(cmd.OutOrStdout(), rows)

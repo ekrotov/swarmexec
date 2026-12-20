@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"swarmexec/client/internal/swarmapi"
+	"swarmshell/client/internal/swarmapi"
 
 	units "github.com/docker/go-units"
 	"github.com/moby/moby/api/types/mount"
@@ -726,7 +726,7 @@ func MountsFromStrings(items []string) ([]mount.Mount, error) {
 // service could be scheduled on (ready + active, satisfying every placement
 // constraint we can evaluate). It also returns any constraints it could not
 // evaluate, so the caller can qualify the result. Used for the bind-mount guard
-// warning — swarmexec cannot check host paths, so it at least tells the operator
+// warning — swarmshell cannot check host paths, so it at least tells the operator
 // which nodes must carry the path.
 func CandidateNodesForService(ctx context.Context, dcli swarmapi.Client, name string) (nodes []string, unevaluated []string, err error) {
 	svc, err := ServiceByName(ctx, dcli, name)

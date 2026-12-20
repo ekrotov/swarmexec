@@ -12,10 +12,10 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/imageref"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/imageref"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/dockerfmt"
 )
 
 // stripTags removes the colour tags from a tagged line, leaving the text as it

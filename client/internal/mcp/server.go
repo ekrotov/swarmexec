@@ -1,7 +1,7 @@
 // Copyright 2026 Cloud Surfers GmbH
 // SPDX-License-Identifier: Apache-2.0
 
-// Package mcp is the server behind `swarmexec mcp`: it lets an AI assistant
+// Package mcp is the server behind `swarmshell mcp`: it lets an AI assistant
 // look at a swarm through the same two channels everything else here uses —
 // the manager API and the node agents — over the Model Context Protocol.
 //
@@ -42,13 +42,13 @@ import (
 	"github.com/moby/moby/client"
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/clientlog"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/dockerctx"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/mcpaccess"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/clientlog"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/dockerctx"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/mcpaccess"
+	"swarmshell/client/internal/resolve"
 )
 
 // ParseAllow reads --allow. Unknown names are an error rather than ignored:
@@ -78,7 +78,7 @@ func ParseContexts(vals []string) ([]string, error) {
 			continue
 		}
 		if v != "default" && !dockerctx.Exists(v) {
-			return nil, fmt.Errorf("--contexts: no docker context %q (see swarmexec context ls)", v)
+			return nil, fmt.Errorf("--contexts: no docker context %q (see swarmshell context ls)", v)
 		}
 		out = append(out, v)
 	}
@@ -540,7 +540,7 @@ func (s *Server) explain(err error) string {
 	if strings.Contains(err.Error(), "Host key verification failed") {
 		// The other question ssh would have asked: whether to trust the host.
 		return "ssh does not know this host's key, and this server cannot ask whether to trust it. " +
-			"Connect once with plain `ssh` (or `swarmexec ps`) to record the key in known_hosts, then retry.\n\n" + err.Error()
+			"Connect once with plain `ssh` (or `swarmshell ps`) to record the key in known_hosts, then retry.\n\n" + err.Error()
 	}
 	return err.Error()
 }

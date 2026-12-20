@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec TUI — the security-risks overlay for Swarm services</title>
-  <meta name="description" content="The security-risks overlay of the swarmexec TUI: eight static checks over each Docker Swarm service spec, from the docker socket to unpinned images.">
+  <title>swarmshell TUI — the security-risks overlay for Swarm services</title>
+  <meta name="description" content="The security-risks overlay of the swarmshell TUI: eight static checks over each Docker Swarm service spec, from the docker socket to unpinned images.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/tui-services-security">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec TUI — the security-risks overlay for Swarm services">
-  <meta property="og:description" content="The security-risks overlay of the swarmexec TUI: eight static checks over each Docker Swarm service spec, from the docker socket to unpinned images.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell TUI — the security-risks overlay for Swarm services">
+  <meta property="og:description" content="The security-risks overlay of the swarmshell TUI: eight static checks over each Docker Swarm service spec, from the docker socket to unpinned images.">
   <meta property="og:url" content="https://swarmshell.dev/docs/tui-services-security">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec TUI — the security-risks overlay for Swarm services">
-  <meta name="twitter:description" content="The security-risks overlay of the swarmexec TUI: eight static checks over each Docker Swarm service spec, from the docker socket to unpinned images.">
+  <meta name="twitter:title" content="swarmshell TUI — the security-risks overlay for Swarm services">
+  <meta name="twitter:description" content="The security-risks overlay of the swarmshell TUI: eight static checks over each Docker Swarm service spec, from the docker socket to unpinned images.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -30,8 +30,8 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec TUI — the security-risks overlay for Swarm services",
-        "description": "The security-risks overlay of the swarmexec TUI: eight static checks over each Docker Swarm service spec, from the docker socket to unpinned images.",
+        "headline": "swarmshell TUI — the security-risks overlay for Swarm services",
+        "description": "The security-risks overlay of the swarmshell TUI: eight static checks over each Docker Swarm service spec, from the docker socket to unpinned images.",
         "url": "https://swarmshell.dev/docs/tui-services-security",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,7 +102,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › TUI: the security-risks overlay</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › TUI: the security-risks overlay</p>
       <h1>TUI: the security-risks overlay<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">Eight checks over every service spec, and what they flag.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
@@ -118,7 +118,7 @@
 
       <h2 id="tui-security-risks">Security risks (<kbd>!</kbd>)</h2>
       <p>
-        Every time the service list is fetched, swarmexec runs a set of small
+        Every time the service list is fetched, swarmshell runs a set of small
         <strong>static analyzers over each service's spec</strong> — the same spec the
         manager already returned, so there is no extra API call, no agent involvement and
         nothing is executed inside your containers. A service with a finding worth acting
@@ -287,7 +287,7 @@
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

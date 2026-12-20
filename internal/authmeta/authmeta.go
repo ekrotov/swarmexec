@@ -12,6 +12,11 @@ import (
 	"encoding/base64"
 )
 
+// These four strings are the wire, not the product name: the metadata keys an
+// agent looks for and the domain separator inside the binding proof. They kept
+// the name the client had before v2.0.0 on purpose — renaming them would make
+// every already-deployed agent reject every new client, which is not a rename
+// but an outage. ProtocolVersion (internal/pb) is kept for the same reason.
 const (
 	// SecretKey carries the RAW shared secret on each RPC. Legacy: a client that
 	// sends this hands the credential itself to whatever server answered the

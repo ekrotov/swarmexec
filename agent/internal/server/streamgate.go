@@ -11,7 +11,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/internal/pb"
+	"swarmshell/internal/pb"
 )
 
 // gatedStream describes one long-lived streaming RPC the stream gate owns.

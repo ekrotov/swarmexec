@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"swarmexec/client/internal/swarmapi"
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/swarmapi"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/dockerfmt"
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"

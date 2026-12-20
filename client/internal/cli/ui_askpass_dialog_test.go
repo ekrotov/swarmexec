@@ -12,7 +12,7 @@ import (
 
 	"github.com/gdamore/tcell/v2"
 
-	"swarmexec/client/internal/endpoint"
+	"swarmshell/client/internal/endpoint"
 )
 
 // ssh's questions in the TUI. Nothing here starts ssh: the dialogs are fed
@@ -116,7 +116,7 @@ func TestAskpassConfirmAndNotice(t *testing.T) {
 
 func TestOfferSSHAddGuards(t *testing.T) {
 	isolatedDockerConfig(t) // the "default" context: a unix socket, no ssh
-	// With ssh able to ask through swarmexec there is nothing to offer; an
+	// With ssh able to ask through swarmshell there is nothing to offer; an
 	// earlier test of this binary may have left the server up.
 	t.Cleanup(endpoint.SuspendAskpass())
 	u, _ := askpassUI(t)

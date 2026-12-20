@@ -15,7 +15,7 @@ import (
 	"github.com/docker/cli/cli/connhelper/ssh"
 )
 
-// Where ssh cannot ask through swarmexec (OpenSSH before 8.4, Windows, the
+// Where ssh cannot ask through swarmshell (OpenSSH before 8.4, Windows, the
 // operator switched it off), the way past a key with a passphrase is the one
 // operators already know: load the key into their ssh-agent. These helpers
 // recognise that situation and build the ssh-add for it, so the TUI can run it
@@ -146,7 +146,7 @@ func AuthHint(err error, host, proxyJump string) string {
 	}
 	if !AgentRunning() {
 		return "\n\nssh could not sign in, and no ssh-agent is running. If your key has a passphrase, start an agent " +
-			"(`eval \"$(ssh-agent)\"`), load the key with `ssh-add`, and run swarmexec again from that shell."
+			"(`eval \"$(ssh-agent)\"`), load the key with `ssh-add`, and run swarmshell again from that shell."
 	}
 	if Active() {
 		return "\n\nssh could not sign in. If it asked for a passphrase, it was declined or wrong; " +
@@ -154,7 +154,7 @@ func AuthHint(err error, host, proxyJump string) string {
 	}
 	why := Unavailable()
 	if why == "" {
-		why = "swarmexec could not set up asking"
+		why = "swarmshell could not set up asking"
 	}
 	return "\n\nssh could not sign in — a key with a passphrase cannot be asked for here (" + why + "). " +
 		"Load it into your ssh-agent and run again:\n  " + strings.Join(AddCommand(host, proxyJump), " ")

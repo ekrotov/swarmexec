@@ -12,7 +12,7 @@ import (
 	composetypes "github.com/docker/cli/cli/compose/types"
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/secscan"
+	"swarmshell/client/internal/secscan"
 )
 
 // Checking a stack file before it is deployed does NOT get its own set of

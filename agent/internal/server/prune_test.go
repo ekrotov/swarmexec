@@ -21,10 +21,10 @@ import (
 	"github.com/moby/moby/client"
 	"google.golang.org/grpc/codes"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/agent/internal/scheduler"
-	"swarmexec/internal/pb"
-	"swarmexec/internal/prunesched"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/agent/internal/scheduler"
+	"swarmshell/internal/pb"
+	"swarmshell/internal/prunesched"
 )
 
 // denyActions refuses the listed actions and allows the rest, and remembers

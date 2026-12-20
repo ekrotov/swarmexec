@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Docker Swarm exec and port-forward: swarmexec vs. alternatives</title>
+  <title>Docker Swarm exec and port-forward: swarmshell vs. alternatives</title>
   <meta name="description" content="Exec into a container on another Docker Swarm node, port-forward unpublished ports: SSH, docker contexts, Portainer, Swarmpit, lazydocker and kubectl compared.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docker-swarm-exec-alternatives">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="Docker Swarm exec and port-forward: swarmexec vs. SSH, Portainer, Swarmpit, lazydocker and kubectl">
-  <meta property="og:description" content="Exec into a container on another Swarm node, forward a port nobody published, follow every replica's logs — every way to do it, side by side, including where swarmexec is the wrong pick.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="Docker Swarm exec and port-forward: swarmshell vs. SSH, Portainer, Swarmpit, lazydocker and kubectl">
+  <meta property="og:description" content="Exec into a container on another Swarm node, forward a port nobody published, follow every replica's logs — every way to do it, side by side, including where swarmshell is the wrong pick.">
   <meta property="og:url" content="https://swarmshell.dev/docker-swarm-exec-alternatives">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Docker Swarm exec and port-forward: swarmexec vs. the alternatives">
+  <meta name="twitter:title" content="Docker Swarm exec and port-forward: swarmshell vs. the alternatives">
   <meta name="twitter:description" content="Exec into a container on another Swarm node, forward a port nobody published, follow every replica's logs — every way to do it, side by side.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
@@ -36,19 +36,19 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "Docker Swarm exec and port-forward: swarmexec vs. the alternatives",
-        "description": "How to exec into a container on another Docker Swarm node and port-forward to an unpublished port, compared across SSH + docker exec, docker contexts, Portainer, Swarmpit, lazydocker, socat tunnels, kubectl/k9s and swarmexec.",
+        "headline": "Docker Swarm exec and port-forward: swarmshell vs. the alternatives",
+        "description": "How to exec into a container on another Docker Swarm node and port-forward to an unpublished port, compared across SSH + docker exec, docker contexts, Portainer, Swarmpit, lazydocker, socat tunnels, kubectl/k9s and swarmshell.",
         "url": "https://swarmshell.dev/docker-swarm-exec-alternatives",
         "inLanguage": "en",
         "dateModified": "2026-12-06",
         "image": "https://swarmshell.dev/og-image.png",
         "author": { "@type": "Organization", "name": "Cloud Surfers GmbH", "url": "https://www.cloud-surfers.com/" },
-        "about": { "@type": "SoftwareApplication", "name": "swarmexec", "url": "https://swarmshell.dev/" }
+        "about": { "@type": "SoftwareApplication", "name": "swarmshell", "url": "https://swarmshell.dev/" }
       },
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "swarmexec", "item": "https://swarmshell.dev/" },
+          { "@type": "ListItem", "position": 1, "name": "swarmshell", "item": "https://swarmshell.dev/" },
           { "@type": "ListItem", "position": 2, "name": "Compare", "item": "https://swarmshell.dev/docker-swarm-exec-alternatives" }
         ]
       },
@@ -58,41 +58,41 @@
           {
             "@type": "Question",
             "name": "Is there a docker service exec command?",
-            "acceptedAnswer": { "@type": "Answer", "text": "No. Docker has no docker service exec; the request (moby/moby#27552) has been open since October 2016. docker exec only reaches containers on the daemon you are talking to, so for a task on another node you have to reach that node's daemon — over SSH, with a docker context per node, or through an agent such as Portainer's or swarmexec's." }
+            "acceptedAnswer": { "@type": "Answer", "text": "No. Docker has no docker service exec; the request (moby/moby#27552) has been open since October 2016. docker exec only reaches containers on the daemon you are talking to, so for a task on another node you have to reach that node's daemon — over SSH, with a docker context per node, or through an agent such as Portainer's or swarmshell's." }
           },
           {
             "@type": "Question",
             "name": "How do I exec into a container on another node in Docker Swarm?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Without extra tools: find the node with docker service ps, SSH to it, find the container with docker ps and run docker exec there. With swarmexec, which runs a small agent on every node: swarmexec exec web -- sh, or swarmexec exec web.2 -- sh for a specific replica." }
+            "acceptedAnswer": { "@type": "Answer", "text": "Without extra tools: find the node with docker service ps, SSH to it, find the container with docker ps and run docker exec there. With swarmshell, which runs a small agent on every node: swarmshell exec web -- sh, or swarmshell exec web.2 -- sh for a specific replica." }
           },
           {
             "@type": "Question",
             "name": "How do I port-forward to a Docker Swarm service without publishing the port?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Docker has no port-forward command. The usual workarounds are publishing the port temporarily with docker service update --publish-add, or a socat helper on the service's overlay network reached through an SSH tunnel. swarmexec port-forward db 5432 listens on 127.0.0.1:5432 and forwards to port 5432 in one task of db, without changing the service or publishing anything." }
+            "acceptedAnswer": { "@type": "Answer", "text": "Docker has no port-forward command. The usual workarounds are publishing the port temporarily with docker service update --publish-add, or a socat helper on the service's overlay network reached through an SSH tunnel. swarmshell port-forward db 5432 listens on 127.0.0.1:5432 and forwards to port 5432 in one task of db, without changing the service or publishing anything." }
           },
           {
             "@type": "Question",
             "name": "What is the kubectl exec equivalent for Docker Swarm?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Docker Swarm has none built in. swarmexec follows the kubectl model: swarmexec exec for kubectl exec, swarmexec port-forward for kubectl port-forward, swarmexec logs -f for kubectl logs -f, and swarmexec ui as a k9s-style terminal UI." }
+            "acceptedAnswer": { "@type": "Answer", "text": "Docker Swarm has none built in. swarmshell follows the kubectl model: swarmshell exec for kubectl exec, swarmshell port-forward for kubectl port-forward, swarmshell logs -f for kubectl logs -f, and swarmshell ui as a k9s-style terminal UI." }
           },
           {
             "@type": "Question",
-            "name": "Do I need SSH access to every Swarm node to use swarmexec?",
-            "acceptedAnswer": { "@type": "Answer", "text": "No. swarmexec asks the manager which node runs a task and connects to the agent on that node, authenticated with mutual TLS or a connection-bound shared secret. If your Docker context is an ssh:// one, both the manager and the agent traffic go through that one SSH host." }
+            "name": "Do I need SSH access to every Swarm node to use swarmshell?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. swarmshell asks the manager which node runs a task and connects to the agent on that node, authenticated with mutual TLS or a connection-bound shared secret. If your Docker context is an ssh:// one, both the manager and the agent traffic go through that one SSH host." }
           },
           {
             "@type": "Question",
-            "name": "Does swarmexec need anything installed on the cluster?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Yes: one agent per node, deployed as a global Swarm service by swarmexec init and removed again by swarmexec down. The agent mounts the node's Docker socket. If you want nothing on the cluster and already have SSH to every node, an agentless tool such as d4s or plain SSH is the better fit." }
+            "name": "Does swarmshell need anything installed on the cluster?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes: one agent per node, deployed as a global Swarm service by swarmshell init and removed again by swarmshell down. The agent mounts the node's Docker socket. If you want nothing on the cluster and already have SSH to every node, an agentless tool such as d4s or plain SSH is the better fit." }
           },
           {
             "@type": "Question",
-            "name": "Is swarmexec a Portainer alternative?",
+            "name": "Is swarmshell a Portainer alternative?",
             "acceptedAnswer": { "@type": "Answer", "text": "For operators who live in a terminal, for exec, logs and port-forward: yes. It is not a web UI, so for colleagues who need a browser Portainer remains the better choice. The two can run side by side." }
           },
           {
             "@type": "Question",
-            "name": "Is swarmexec free?",
+            "name": "Is swarmshell free?",
             "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is open source under the Apache License 2.0, with no node limit and no paid edition." }
           }
         ]
@@ -111,12 +111,12 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs">Docs</a>
@@ -129,7 +129,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › Compared</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › Compared</p>
       <h1>Swarm exec, compared<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">docker exec, logs and port-forward on another Swarm node — every way to do it.</p>
 
@@ -140,7 +140,7 @@
         container's shell, its logs, its unpublished ports and its volumes live on one node,
         and only that node's daemon can reach them. Every tool on this page is a different
         answer to "how do I get to that daemon". This page compares them honestly — including
-        where swarmexec, the project this site belongs to, is the wrong pick.
+        where swarmshell, the project this site belongs to, is the wrong pick.
       </p>
 
       <div class="toc">
@@ -152,7 +152,7 @@
           <li><a href="#logs">Logs of every replica</a></li>
           <li><a href="#matrix">Side by side</a></li>
           <li><a href="#tools">Tool by tool</a></li>
-          <li><a href="#wrong-pick">When swarmexec is the wrong pick</a></li>
+          <li><a href="#wrong-pick">When swarmshell is the wrong pick</a></li>
           <li><a href="#faq">FAQ</a></li>
         </ol>
       </div>
@@ -172,12 +172,12 @@
         per node (<code>docker context create node-3 --docker host=ssh://ops@node-3</code>)
         saves the interactive SSH step, but not the lookups — and you still need an SSH account
         on every node whose user may use the Docker socket, which on that node is as good as root.
-        With swarmexec the client does the lookup against the manager and connects to a small
+        With swarmshell the client does the lookup against the manager and connects to a small
         agent on the node that runs the task:
       </p>
-      <div class="prompt"><span class="c">$</span> swarmexec exec web -- sh                 <span class="o"># a task of the service "web"</span>
-<span class="c">$</span> swarmexec exec web.2 -- sh               <span class="o"># exactly replica 2</span>
-<span class="c">$</span> swarmexec exec -u root -w /app web -- ls -la</div>
+      <div class="prompt"><span class="c">$</span> swarmshell exec web -- sh                 <span class="o"># a task of the service "web"</span>
+<span class="c">$</span> swarmshell exec web.2 -- sh               <span class="o"># exactly replica 2</span>
+<span class="c">$</span> swarmshell exec -u root -w /app web -- ls -la</div>
       <p>
         With no command it opens <code>/bin/sh</code>; the remote command's exit code is passed
         through unchanged, so it works in scripts. A target can be a service, a
@@ -204,10 +204,10 @@
           if the network was declared <code>attachable</code>; a helper <em>service</em> does not
           need that.</li>
         <li><strong>A forward through an agent</strong> — what <code>kubectl port-forward</code>
-          does on Kubernetes, and what swarmexec does on Swarm:</li>
+          does on Kubernetes, and what swarmshell does on Swarm:</li>
       </ul>
-      <div class="prompt"><span class="c">$</span> swarmexec port-forward db 5432          <span class="o"># 127.0.0.1:5432 → port 5432 in one task of db</span>
-<span class="c">$</span> swarmexec pf web.2 9090:8080            <span class="o"># local 9090 → 8080 in replica 2</span></div>
+      <div class="prompt"><span class="c">$</span> swarmshell port-forward db 5432          <span class="o"># 127.0.0.1:5432 → port 5432 in one task of db</span>
+<span class="c">$</span> swarmshell pf web.2 9090:8080            <span class="o"># local 9090 → 8080 in replica 2</span></div>
       <p>
         The forward is TCP, bound to <code>127.0.0.1</code> unless you pass
         <code>--address</code> (anything else prints a warning that the port is reachable from
@@ -223,18 +223,18 @@
         Kubernetes has the model Swarm is missing: the API server knows where a pod runs, and
         the kubelet on that node carries the stream, so <code>kubectl exec</code>,
         <code>kubectl logs</code> and <code>kubectl port-forward</code> work against any pod
-        without SSH. swarmexec copies that model onto Swarm, with the manager in the API
+        without SSH. swarmshell copies that model onto Swarm, with the manager in the API
         server's role and a per-node agent in the kubelet's:
       </p>
       <div class="tablewrap"><table>
-        <thead><tr><th>Kubernetes</th><th>Docker Swarm, built in</th><th>swarmexec</th></tr></thead>
+        <thead><tr><th>Kubernetes</th><th>Docker Swarm, built in</th><th>swarmshell</th></tr></thead>
         <tbody>
-          <tr><td><code>kubectl exec -it web-7d9f -- sh</code></td><td>SSH to the node, then <code>docker exec</code></td><td><code>swarmexec exec web.2 -- sh</code></td></tr>
-          <tr><td><code>kubectl port-forward svc/db 5432</code></td><td>— (publish, or socat + SSH tunnel)</td><td><code>swarmexec port-forward db 5432</code></td></tr>
-          <tr><td><code>kubectl logs -f -l app=web</code></td><td><code>docker service logs -f web</code></td><td><code>swarmexec logs -f web</code></td></tr>
-          <tr><td><code>kubectl get pods -o wide</code></td><td><code>docker service ps web</code></td><td><code>swarmexec ps web</code></td></tr>
-          <tr><td><code>kubectl config use-context prod</code></td><td><code>docker context use prod</code></td><td><code>swarmexec context use prod</code>, or <code>--context prod</code></td></tr>
-          <tr><td><code>k9s</code></td><td>—</td><td><code>swarmexec ui</code></td></tr>
+          <tr><td><code>kubectl exec -it web-7d9f -- sh</code></td><td>SSH to the node, then <code>docker exec</code></td><td><code>swarmshell exec web.2 -- sh</code></td></tr>
+          <tr><td><code>kubectl port-forward svc/db 5432</code></td><td>— (publish, or socat + SSH tunnel)</td><td><code>swarmshell port-forward db 5432</code></td></tr>
+          <tr><td><code>kubectl logs -f -l app=web</code></td><td><code>docker service logs -f web</code></td><td><code>swarmshell logs -f web</code></td></tr>
+          <tr><td><code>kubectl get pods -o wide</code></td><td><code>docker service ps web</code></td><td><code>swarmshell ps web</code></td></tr>
+          <tr><td><code>kubectl config use-context prod</code></td><td><code>docker context use prod</code></td><td><code>swarmshell context use prod</code>, or <code>--context prod</code></td></tr>
+          <tr><td><code>k9s</code></td><td>—</td><td><code>swarmshell ui</code></td></tr>
         </tbody>
       </table></div>
       <p>
@@ -247,10 +247,10 @@
       <p>
         This is the one job Swarm does well out of the box: <code>docker service logs -f web</code>
         on a manager streams every replica, from every node, with nothing deployed. If that is all
-        you need, it is enough. swarmexec adds what it lacks for day-to-day debugging:
+        you need, it is enough. swarmshell adds what it lacks for day-to-day debugging:
       </p>
       <ul>
-        <li>several services or a whole stack in one stream — <code>swarmexec logs -f api worker db</code>, <code>swarmexec logs -f --stack shop</code>;</li>
+        <li>several services or a whole stack in one stream — <code>swarmshell logs -f api worker db</code>, <code>swarmshell logs -f --stack shop</code>;</li>
         <li>format-aware filtering — <code>--log-format auto|classic|json|logfmt|gelf|raw</code>, <code>--min-level warn</code>, <code>--grep</code>;</li>
         <li>for a service that crash-loops and has nothing running, the last exited container of each slot, with how it ended.</li>
       </ul>
@@ -265,7 +265,7 @@
       <div class="tablewrap"><table>
         <thead><tr><th>Tool</th><th>Exec into a task on another node</th><th>Port-forward, nothing published</th><th>Logs of all replicas</th><th>On the cluster</th><th>Operator access</th><th>Interface · licence</th></tr></thead>
         <tbody>
-          <tr><td><strong>swarmexec</strong></td><td><span class="tc-green tc-b">yes</span> by service, slot, task or container</td><td><span class="tc-green tc-b">yes</span> to one task, loopback</td><td><span class="tc-green tc-b">yes</span> also several services, a stack</td><td>one agent per node (global service, Docker socket)</td><td>client certificate or shared secret; no node account</td><td>CLI + TUI · Apache-2.0</td></tr>
+          <tr><td><strong>swarmshell</strong></td><td><span class="tc-green tc-b">yes</span> by service, slot, task or container</td><td><span class="tc-green tc-b">yes</span> to one task, loopback</td><td><span class="tc-green tc-b">yes</span> also several services, a stack</td><td>one agent per node (global service, Docker socket)</td><td>client certificate or shared secret; no node account</td><td>CLI + TUI · Apache-2.0</td></tr>
           <tr><td>SSH + <code>docker exec</code></td><td><span class="tc-amber tc-b">partly</span> after finding the node</td><td><span class="tc-red tc-b">no</span> publish, or a helper</td><td><span class="tc-green tc-b">yes</span> <code>docker service logs</code></td><td>nothing</td><td>SSH + Docker socket on every node</td><td>CLI · part of Docker</td></tr>
           <tr><td><code>docker -H ssh://</code>, contexts</td><td><span class="tc-amber tc-b">partly</span> one context per node</td><td><span class="tc-red tc-b">no</span></td><td><span class="tc-green tc-b">yes</span> via the manager</td><td>nothing</td><td>SSH + Docker socket on every node</td><td>CLI · part of Docker</td></tr>
           <tr><td>socat + SSH tunnel</td><td>—</td><td><span class="tc-amber tc-b">partly</span> helper container, tunnel, cleanup</td><td>—</td><td>a helper while it runs</td><td>SSH to a node</td><td>CLI · —</td></tr>
@@ -284,31 +284,31 @@
 
       <h2 id="tools">Tool by tool</h2>
 
-      <h3 id="vs-ssh">swarmexec vs. SSH and <code>docker exec</code></h3>
+      <h3 id="vs-ssh">swarmshell vs. SSH and <code>docker exec</code></h3>
       <p>
         Plain SSH needs nothing deployed and nothing new to trust, and for a two-node cluster
         with one operator it may be all you need. It scales badly in two directions: every
         exec is two lookups and a login, and every person who needs a shell needs an account on
-        every node — with access to the Docker socket, which is root on that node. swarmexec
+        every node — with access to the Docker socket, which is root on that node. swarmshell
         replaces that with one door per node, the agent, which knows who came in (the
         certificate's CN, or the operator name with the shared secret), writes an audit line per
         request, and can refuse per action with a <a href="/docs/authentication#policy">policy file</a>
         (no <code>exec</code> as root, no forwards to the database ports, …).
       </p>
 
-      <h3 id="vs-docker-context">swarmexec vs. <code>docker -H ssh://</code> and docker contexts</h3>
+      <h3 id="vs-docker-context">swarmshell vs. <code>docker -H ssh://</code> and docker contexts</h3>
       <p>
         A context makes a remote daemon feel local, and it is the right tool for one host. On a
         Swarm it is one context per node, chosen by hand after <code>docker service ps</code>
         told you the node; a context on the manager gives you <code>docker service</code> and
         <code>docker service logs</code>, but its <code>docker exec</code> still only reaches the
-        manager's own containers. swarmexec takes the context you already have — including an
+        manager's own containers. swarmshell takes the context you already have — including an
         <code>ssh://</code> one — for the manager, and tunnels the agent traffic over the same
         SSH host when the nodes are not reachable directly. One context per cluster, not per node:
         see <a href="/docs/contexts">Docker context &amp; SSH</a>.
       </p>
 
-      <h3 id="vs-portainer">swarmexec vs. Portainer</h3>
+      <h3 id="vs-portainer">swarmshell vs. Portainer</h3>
       <p>
         <a href="https://www.portainer.io/">Portainer</a> solves the same node-local problem the
         same way — an agent on every node — and puts a web UI on top: a console into containers
@@ -316,14 +316,14 @@
         is the better choice when colleagues need a browser. It has no port-forward to your
         workstation for Swarm containers that we could find documented, and fine-grained RBAC and
         activity logs are in the Business Edition — free on up to three nodes, paid above
-        that. swarmexec is terminal-first
+        that. swarmshell is terminal-first
         (scriptable CLI, exit codes for CI, a TUI), Apache-2.0 at any size, and adds a
         <a href="/docs/stack">content diff of a stack file against what is deployed</a>
         and a <a href="/docs/security-scan">security check before <code>stack deploy</code></a>.
         The two coexist fine.
       </p>
 
-      <h3 id="vs-swarmpit">swarmexec vs. Swarmpit</h3>
+      <h3 id="vs-swarmpit">swarmshell vs. Swarmpit</h3>
       <p>
         <a href="https://swarmpit.io">Swarmpit</a> is a web UI made for Swarm: services, stacks,
         nodes, logs and resource stats in the browser, with its own agent per node. It does not
@@ -331,10 +331,10 @@
         (<a href="https://github.com/swarmpit/swarmpit/issues/259">#259</a>,
         <a href="https://github.com/swarmpit/swarmpit/issues/438">#438</a>) were closed in 2019
         without one — and it has no port-forward. If you want a Swarm dashboard, it fits; if you
-        need to get <em>into</em> a task, it does not, and swarmexec is complementary.
+        need to get <em>into</em> a task, it does not, and swarmshell is complementary.
       </p>
 
-      <h3 id="vs-arcane-dockhand">swarmexec vs. Arcane and Dockhand</h3>
+      <h3 id="vs-arcane-dockhand">swarmshell vs. Arcane and Dockhand</h3>
       <p>
         Two newer web UIs come up in &ldquo;Portainer alternative&rdquo; lists, and the
         <a href="/#alone">landing page names them</a>, so here is what they are.
@@ -345,47 +345,47 @@
         a shell into a task on <em>another</em> node, a port-forward of any kind, a diff against
         a stack file (it shows the compose source stored when the stack was deployed), or a
         security check of a service spec. If you want a browser and a Swarm dashboard that is
-        actively built, it is a real option, and swarmexec is complementary.
+        actively built, it is a real option, and swarmshell is complementary.
       </p>
       <p>
         <a href="https://github.com/Finsys/dockhand">Dockhand</a> (v1.0.55) is in those same lists
         but <strong>does not support Swarm at all</strong> — its own FAQ says Swarm and Kubernetes
-        support are not available — so it is not a swarmexec alternative, whatever the lists say.
+        support are not available — so it is not a swarmshell alternative, whatever the lists say.
         It is also under the Business Source License: production use in a company needs a
         commercial licence, and its RBAC is enterprise-only. Both were checked against their own
         repositories and documentation on <strong>2026-10-27</strong>.
       </p>
 
-      <h3 id="vs-lazydocker">swarmexec vs. lazydocker</h3>
+      <h3 id="vs-lazydocker">swarmshell vs. lazydocker</h3>
       <p>
         <a href="https://github.com/jesseduffield/lazydocker">lazydocker</a> is a well-loved
         terminal UI "for both docker and docker-compose": containers, images, volumes and logs of
         the Docker host it talks to. That is its scope — Swarm services, their tasks on other
         nodes and several clusters at once are not what it is built around. On a single host or a
-        Compose project it is excellent; on a Swarm, <code>swarmexec ui</code> is the
+        Compose project it is excellent; on a Swarm, <code>swarmshell ui</code> is the
         cluster-wide equivalent: stacks and services, volumes, networks, secrets, configs and
         nodes across the whole Swarm, and several clusters in one session
         (<a href="/docs/tui#tui">the TUI</a>).
       </p>
 
-      <h3 id="vs-kubectl">swarmexec and kubectl / k9s</h3>
+      <h3 id="vs-kubectl">swarmshell and kubectl / k9s</h3>
       <p>
         Not alternatives — <code>kubectl</code> and
         <a href="https://github.com/derailed/k9s">k9s</a> are Kubernetes tools — but the reference
-        swarmexec was built against. If you come from Kubernetes, the
+        swarmshell was built against. If you come from Kubernetes, the
         <a href="#kubectl-equivalent">table above</a> is the whole translation; the TUI's
         navigation is k9s-style (tabs, <kbd>/</kbd> to filter, one key per action). What
         Kubernetes gets from the kubelet for free, Swarm needs an agent for, and that is the one
-        thing swarmexec deploys.
+        thing swarmshell deploys.
       </p>
 
-      <h3 id="vs-socat">swarmexec vs. socat and SSH tunnels</h3>
+      <h3 id="vs-socat">swarmshell vs. socat and SSH tunnels</h3>
       <p>
         A socat relay on the overlay network plus <code>ssh -L</code> works with nothing
         but Docker and SSH, and for a one-off it is fine. Each time it is a helper to start on the
         right network, a tunnel to the right node, and a helper to remove afterwards — and the
         service name in the relay load-balances across replicas, so you cannot pick which replica
-        you are talking to. <code>swarmexec port-forward</code> is one command, to one chosen task,
+        you are talking to. <code>swarmshell port-forward</code> is one command, to one chosen task,
         bound to loopback, stopped with <kbd>Ctrl-C</kbd>. Under the hood it uses a helper too — the
         agent runs a short-lived sidecar in the task's network namespace — but the agent starts it
         and removes it on its own, about two minutes after the last connection closes
@@ -395,7 +395,7 @@
 
       <h3 id="vs-mcp">Letting an AI assistant near the swarm</h3>
       <p>
-        swarmexec is not alone here any more. <a href="https://github.com/swarmpit/mcp">Swarmpit
+        swarmshell is not alone here any more. <a href="https://github.com/swarmpit/mcp">Swarmpit
         ships an MCP server</a> whose tools are all <code>list_</code> and <code>get_</code>, with
         secrets and configs redacted; there are several community MCP servers for
         <a href="https://github.com/portainer/portainer-mcp">Portainer</a>, one of them offering
@@ -405,7 +405,7 @@
       <p>
         What differs is <strong>the unit the permission is attached to</strong>. Those servers
         expose the platform: whatever the Swarmpit or Portainer instance can see, the assistant
-        can see, and read-only is a property of the whole server. swarmexec attaches it to the
+        can see, and read-only is a property of the whole server. swarmshell attaches it to the
         service. A service is visible only with <code>swarmexec.mcp.enable=true</code> on it,
         its logs only with <code>swarmexec.mcp.logs</code>, and a single command in it only with
         <code>swarmexec.mcp.exec</code> — three separate decisions, each one a label you can read
@@ -430,20 +430,20 @@
         cluster, it is the better fit. <a href="https://swarmcli.io">swarmcli</a> is open core:
         its Business Edition adds a per-node agent with shell, port-forward and per-user access
         by client certificate, licensed free of charge on a swarm of up to three nodes and paid
-        above that. swarmexec offers those capabilities wholly under Apache-2.0 with
+        above that. swarmshell offers those capabilities wholly under Apache-2.0 with
         no node limit; the full write-up is in
         <a href="https://github.com/ekrotov/swarmexec/blob/main/docs/related-work.md">docs/related-work.md</a>.
       </p>
 
-      <h2 id="wrong-pick">When swarmexec is the wrong pick</h2>
+      <h2 id="wrong-pick">When swarmshell is the wrong pick</h2>
       <ul>
-        <li><strong>You want nothing deployed on the cluster.</strong> swarmexec needs one agent per
+        <li><strong>You want nothing deployed on the cluster.</strong> swarmshell needs one agent per
           node, and that agent mounts the Docker socket (plus the node's <code>/sys</code>
           read-only, for link MTUs) — the same thing its own security scan
           flags in your services. It is fenced (authenticated requests only, an audit log, an
-          optional policy) and <code>swarmexec down</code> removes it, but it is there. SSH or d4s
+          optional policy) and <code>swarmshell down</code> removes it, but it is there. SSH or d4s
           deploy nothing.</li>
-        <li><strong>Your colleagues need a web UI.</strong> swarmexec is a CLI and a TUI. Use
+        <li><strong>Your colleagues need a web UI.</strong> swarmshell is a CLI and a TUI. Use
           Portainer or Swarmpit for the browser.</li>
         <li><strong>You run Kubernetes.</strong> Use <code>kubectl</code> and k9s.</li>
         <li><strong>You only ever read logs.</strong> <code>docker service logs</code> already
@@ -459,58 +459,58 @@
         since October 2016. <code>docker exec</code> only reaches containers on the daemon you
         are talking to, so for a task on another node you have to reach that node's daemon — over
         SSH, with a docker context per node, or through an agent such as Portainer's or
-        swarmexec's.
+        swarmshell's.
       </p>
 
       <h3>How do I exec into a container on another node in Docker Swarm?</h3>
       <p>
         Without extra tools: find the node with <code>docker service ps</code>, SSH to it, find
         the container with <code>docker ps</code> and run <code>docker exec</code> there. With
-        swarmexec, which runs a small agent on every node: <code>swarmexec exec web -- sh</code>,
-        or <code>swarmexec exec web.2 -- sh</code> for a specific replica.
+        swarmshell, which runs a small agent on every node: <code>swarmshell exec web -- sh</code>,
+        or <code>swarmshell exec web.2 -- sh</code> for a specific replica.
       </p>
 
       <h3>How do I port-forward to a Docker Swarm service without publishing the port?</h3>
       <p>
         Docker has no port-forward command. The usual workarounds are publishing the port
         temporarily with <code>docker service update --publish-add</code>, or a socat helper on the
-        service's overlay network reached through an SSH tunnel. <code>swarmexec port-forward db 5432</code>
+        service's overlay network reached through an SSH tunnel. <code>swarmshell port-forward db 5432</code>
         listens on <code>127.0.0.1:5432</code> and forwards to port 5432 in one task of
         <code>db</code>, without changing the service or publishing anything.
       </p>
 
       <h3>What is the kubectl exec equivalent for Docker Swarm?</h3>
       <p>
-        Docker Swarm has none built in. swarmexec follows the kubectl model:
-        <code>swarmexec exec</code> for <code>kubectl exec</code>, <code>swarmexec port-forward</code>
-        for <code>kubectl port-forward</code>, <code>swarmexec logs -f</code> for
-        <code>kubectl logs -f</code>, and <code>swarmexec ui</code> as a k9s-style terminal UI.
+        Docker Swarm has none built in. swarmshell follows the kubectl model:
+        <code>swarmshell exec</code> for <code>kubectl exec</code>, <code>swarmshell port-forward</code>
+        for <code>kubectl port-forward</code>, <code>swarmshell logs -f</code> for
+        <code>kubectl logs -f</code>, and <code>swarmshell ui</code> as a k9s-style terminal UI.
       </p>
 
-      <h3>Do I need SSH access to every Swarm node to use swarmexec?</h3>
+      <h3>Do I need SSH access to every Swarm node to use swarmshell?</h3>
       <p>
-        No. swarmexec asks the manager which node runs a task and connects to the agent on that
+        No. swarmshell asks the manager which node runs a task and connects to the agent on that
         node, authenticated with mutual TLS or a connection-bound shared secret. If your Docker
         context is an <code>ssh://</code> one, both the manager and the agent traffic go through
         that one SSH host.
       </p>
 
-      <h3>Does swarmexec need anything installed on the cluster?</h3>
+      <h3>Does swarmshell need anything installed on the cluster?</h3>
       <p>
         Yes: one agent per node, deployed as a global Swarm service by
-        <code>swarmexec init</code> and removed again by <code>swarmexec down</code>. The agent
+        <code>swarmshell init</code> and removed again by <code>swarmshell down</code>. The agent
         mounts the node's Docker socket. If you want nothing on the cluster and already have SSH
         to every node, an agentless tool such as d4s or plain SSH is the better fit.
       </p>
 
-      <h3>Is swarmexec a Portainer alternative?</h3>
+      <h3>Is swarmshell a Portainer alternative?</h3>
       <p>
         For operators who live in a terminal, for exec, logs and port-forward: yes. It is not a
         web UI, so for colleagues who need a browser Portainer remains the better choice. The two
         can run side by side.
       </p>
 
-      <h3>Is swarmexec free?</h3>
+      <h3>Is swarmshell free?</h3>
       <p>
         Yes. It is open source under the Apache License 2.0, with no node limit and no paid
         edition.
@@ -518,7 +518,7 @@
 
       <div class="note">
         <strong>Try it:</strong> <code>curl -fsSL https://swarmshell.dev/install.sh | sh</code>,
-        then <code>swarmexec --context prod init</code> — see
+        then <code>swarmshell --context prod init</code> — see
         <a href="/docs/install#quickstart">Quick start</a>, the <a href="/examples">recipes</a>,
         or the source on <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">GitHub</a>.
       </div>

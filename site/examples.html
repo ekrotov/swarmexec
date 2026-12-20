@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec recipes — practical Docker Swarm workflows: debug, exec, port-forward, logs, deploy</title>
-  <meta name="description" content="Practical swarmexec workflows for Docker Swarm: debug a crashing service, shell into one replica, forward a database port, rotate a secret, gate a deploy.">
+  <title>swarmshell recipes — practical Docker Swarm workflows: debug, exec, port-forward, logs, deploy</title>
+  <meta name="description" content="Practical swarmshell workflows for Docker Swarm: debug a crashing service, shell into one replica, forward a database port, rotate a secret, gate a deploy.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/examples">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec recipes — practical Docker Swarm workflows">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell recipes — practical Docker Swarm workflows">
   <meta property="og:description" content="Debug a crashing service, shell into one replica, forward a database port, rotate a secret, gate deploys in CI — CLI and TUI side by side.">
   <meta property="og:url" content="https://swarmshell.dev/examples">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec recipes — practical Docker Swarm workflows">
+  <meta name="twitter:title" content="swarmshell recipes — practical Docker Swarm workflows">
   <meta name="twitter:description" content="Debug a crashing service, shell into one replica, forward a database port, rotate a secret, gate deploys in CI — CLI and TUI side by side.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
@@ -28,13 +28,13 @@
   {
     "@context": "https://schema.org",
     "@type": "TechArticle",
-    "headline": "swarmexec recipes — practical Docker Swarm workflows",
-    "description": "Practical swarmexec workflows for Docker Swarm, CLI and TUI side by side.",
+    "headline": "swarmshell recipes — practical Docker Swarm workflows",
+    "description": "Practical swarmshell workflows for Docker Swarm, CLI and TUI side by side.",
     "url": "https://swarmshell.dev/examples",
     "inLanguage": "en",
     "image": "https://swarmshell.dev/og-image.png",
     "author": { "@type": "Organization", "name": "Cloud Surfers GmbH", "url": "https://www.cloud-surfers.com/" },
-    "about": { "@type": "SoftwareApplication", "name": "swarmexec", "url": "https://swarmshell.dev/" },
+    "about": { "@type": "SoftwareApplication", "name": "swarmshell", "url": "https://swarmshell.dev/" },
     "mainEntity": {
       "@type": "ItemList",
       "itemListElement": [
@@ -65,12 +65,12 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs">Docs</a>
@@ -83,13 +83,13 @@
 </header>
   <main id="main">
     <div class="card">
-      <h1>swarmexec<span class="cursor" aria-hidden="true">_</span> recipes</h1>
+      <h1>swarmshell<span class="cursor" aria-hidden="true">_</span> recipes</h1>
       <p class="tagline">Practical workflows — the CLI and the TUI side by side.</p>
 
       <p class="lead">
         The <a href="/docs">docs</a> describe every command, flag and key. This page puts
         them together into the jobs you actually come for. Each recipe has the goal, the
-        commands, the same in the TUI (<code>swarmexec ui</code>), what you should see, the
+        commands, the same in the TUI (<code>swarmshell ui</code>), what you should see, the
         pitfalls, and where the docs go deeper. The examples use a stack <code>shop</code>
         with services such as <code>web</code>, <code>api</code> and <code>db</code>; swarm
         names them <code>shop_web</code> and so on, which is what you type.
@@ -118,9 +118,9 @@
         <h2 id="debug-crash">1. Debug a crashing service</h2>
         <p class="goal"><strong>Goal:</strong> find out why <code>shop_api</code> keeps restarting — or never starts.</p>
         <h3>CLI</h3>
-        <div class="prompt"><span class="c">$</span> swarmexec ps shop_api                              <span class="o"># running tasks, node, uptime</span>
-<span class="c">$</span> swarmexec logs --since 30m shop_api               <span class="o"># works with nothing running, see below</span>
-<span class="c">$</span> swarmexec logs --since 30m --min-level warn --log-format auto shop_api</div>
+        <div class="prompt"><span class="c">$</span> swarmshell ps shop_api                              <span class="o"># running tasks, node, uptime</span>
+<span class="c">$</span> swarmshell logs --since 30m shop_api               <span class="o"># works with nothing running, see below</span>
+<span class="c">$</span> swarmshell logs --since 30m --min-level warn --log-format auto shop_api</div>
         <h3>In the TUI</h3>
         <p>
           Tab <kbd>1</kbd>, <kbd>/</kbd> and type <code>api</code> to filter. <kbd>L</kbd> on
@@ -154,9 +154,9 @@
         <h2 id="exec-replica">2. Shell into exactly replica 2</h2>
         <p class="goal"><strong>Goal:</strong> a shell in one specific replica — the one that misbehaves — whichever node it runs on.</p>
         <h3>CLI</h3>
-        <div class="prompt"><span class="c">$</span> swarmexec exec shop_web.2 -- sh
-<span class="c">$</span> swarmexec exec -u root -w /app shop_web.2 -- ls -la
-<span class="c">$</span> swarmexec exec -e DEBUG=1 shop_web.2 -- ./healthcheck.sh</div>
+        <div class="prompt"><span class="c">$</span> swarmshell exec shop_web.2 -- sh
+<span class="c">$</span> swarmshell exec -u root -w /app shop_web.2 -- ls -la
+<span class="c">$</span> swarmshell exec -e DEBUG=1 shop_web.2 -- ./healthcheck.sh</div>
         <h3>In the TUI</h3>
         <p>
           Tab <kbd>1</kbd>, unfold the service with <kbd>l</kbd>, move to the container of slot 2
@@ -184,8 +184,8 @@
         <h2 id="forward-db">3. Forward a database port locally</h2>
         <p class="goal"><strong>Goal:</strong> connect a local client to a database whose port is published nowhere.</p>
         <h3>CLI</h3>
-        <div class="prompt"><span class="c">$</span> swarmexec port-forward shop_db 5432          <span class="o"># localhost:5432 → container:5432</span>
-<span class="c">$</span> swarmexec pf shop_db 15432:5432              <span class="o"># local 15432, when 5432 is taken locally</span>
+        <div class="prompt"><span class="c">$</span> swarmshell port-forward shop_db 5432          <span class="o"># localhost:5432 → container:5432</span>
+<span class="c">$</span> swarmshell pf shop_db 15432:5432              <span class="o"># local 15432, when 5432 is taken locally</span>
 <span class="c">$</span> psql -h 127.0.0.1 -p 15432 -U app</div>
         <h3>In the TUI</h3>
         <p>
@@ -204,7 +204,7 @@
         </p>
         <h3>Pitfalls</h3>
         <ul>
-          <li><code>--address</code> defaults to <code>127.0.0.1</code>. Any other address, <code>0.0.0.0</code> included, prints <code>swarmexec: warning: --address 0.0.0.0 is not loopback; the forwarded port is reachable from your network</code> — and it is.</li>
+          <li><code>--address</code> defaults to <code>127.0.0.1</code>. Any other address, <code>0.0.0.0</code> included, prints <code>swarmshell: warning: --address 0.0.0.0 is not loopback; the forwarded port is reachable from your network</code> — and it is.</li>
           <li>A service target forwards to exactly one task, not across replicas. For a multi-replica service, <code>port-forward</code> never guesses: it prints the candidates and exits — name the slot.</li>
         </ul>
         <p class="more">More in the docs: <a href="/docs/port-forward"><code>port-forward</code></a> · <a href="/docs/tui-tabs#tui-forwards">Forwards tab</a></p>
@@ -215,10 +215,10 @@
         <h2 id="follow-logs">4. Follow logs across all replicas and a whole stack</h2>
         <p class="goal"><strong>Goal:</strong> one stream for every replica of every service in <code>shop</code>, filtered to what matters.</p>
         <h3>CLI</h3>
-        <div class="prompt"><span class="c">$</span> swarmexec logs -f shop_web                    <span class="o"># every running replica of one service</span>
-<span class="c">$</span> swarmexec logs -f --tail 20 --stack shop
-<span class="c">$</span> swarmexec logs -f --stack shop --log-format auto --min-level warn
-<span class="c">$</span> swarmexec logs -f -t --stack shop --grep 'timeout|refused'</div>
+        <div class="prompt"><span class="c">$</span> swarmshell logs -f shop_web                    <span class="o"># every running replica of one service</span>
+<span class="c">$</span> swarmshell logs -f --tail 20 --stack shop
+<span class="c">$</span> swarmshell logs -f --stack shop --log-format auto --min-level warn
+<span class="c">$</span> swarmshell logs -f -t --stack shop --grep 'timeout|refused'</div>
         <h3>In the TUI</h3>
         <p>
           <kbd>L</kbd> on a <strong>stack</strong> row follows every container of every service,
@@ -248,7 +248,7 @@
         <p class="goal"><strong>Goal:</strong> set <code>LOG_LEVEL=debug</code> on one service for an investigation, without touching the stack file.</p>
         <h3>CLI</h3>
         <p>
-          There is no swarmexec command for this — it is a TUI action (docker's own
+          There is no swarmshell command for this — it is a TUI action (docker's own
           <code>docker service update --env-add</code> does the same from a shell).
         </p>
         <h3>In the TUI</h3>
@@ -279,8 +279,8 @@
         <h2 id="rotate-secret">6. Rotate a secret and keep its name</h2>
         <p class="goal"><strong>Goal:</strong> new content for <code>db_password</code>, with every stack file and service spec that names it left as it is.</p>
         <h3>CLI</h3>
-        <div class="prompt"><span class="c">$</span> swarmexec secret rotate db_password --from-file ./db_password.txt
-<span class="c">$</span> printf %s "$NEW_TOKEN" | swarmexec secret rotate api_token --from-stdin --yes --timeout 10m</div>
+        <div class="prompt"><span class="c">$</span> swarmshell secret rotate db_password --from-file ./db_password.txt
+<span class="c">$</span> printf %s "$NEW_TOKEN" | swarmshell secret rotate api_token --from-stdin --yes --timeout 10m</div>
         <h3>In the TUI</h3>
         <p>
           Tab <kbd>5</kbd> (Secrets), <kbd>Enter</kbd> on the secret, <kbd>R</kbd> to rotate. Type
@@ -311,9 +311,9 @@
         <p class="goal"><strong>Goal:</strong> a nightly job that goes red when the cluster no longer matches the stack files in Git — and a merge-request job that refuses a risky file.</p>
         <h3>CLI</h3>
         <div class="prompt"><span class="o"># nightly: does the cluster still match Git?</span>
-<span class="c">$</span> swarmexec stack diff stacks/shop.yml shop --ignore 'services.*.deploy.replicas'
+<span class="c">$</span> swarmshell stack diff stacks/shop.yml shop --ignore 'services.*.deploy.replicas'
 <span class="o"># merge request: would this file pass the security gate?</span>
-<span class="c">$</span> swarmexec stack deploy stacks/shop.yml --check</div>
+<span class="c">$</span> swarmshell stack deploy stacks/shop.yml --check</div>
         <h3>In the TUI</h3>
         <p>
           <kbd>E</kbd> on a stack row (or any service or container in it) offers the export and
@@ -343,7 +343,7 @@
         <h2 id="deploy-done">8. A deploy that is really done</h2>
         <p class="goal"><strong>Goal:</strong> a pipeline step that is green only when the new version runs — and is healthy — not when swarm has merely accepted it.</p>
         <h3>CLI</h3>
-        <div class="prompt"><span class="c">$</span> swarmexec stack deploy shop.yml --yes &amp;&amp; swarmexec wait --stack shop --healthy --timeout 5m</div>
+        <div class="prompt"><span class="c">$</span> swarmshell stack deploy shop.yml --yes &amp;&amp; swarmshell wait --stack shop --healthy --timeout 5m</div>
         <h3>In the TUI</h3>
         <p>
           <kbd>E</kbd> → <em>deploy a file</em> shows the security findings first;
@@ -355,7 +355,7 @@
         <p>
           <code>wait</code> exits <strong>0</strong> with
           <code>✓ N service(s) converged in …</code>, or <strong>1</strong> with a
-          <code>swarmexec: service: reason</code> line — on timeout, a <code>✗ service: reason</code> line per service still waited for, typically the scheduler's own message
+          <code>swarmshell: service: reason</code> line — on timeout, a <code>✗ service: reason</code> line per service still waited for, typically the scheduler's own message
           for a task that is not running.
         </p>
         <h3>Pitfalls</h3>
@@ -363,7 +363,7 @@
           <li><code>--yes</code> means “do not ask”, not “ignore the findings”: a file with findings above informational is refused and the step fails before <code>wait</code> runs. Only <code>--despite-findings</code> deploys despite findings.</li>
           <li>A paused update and a rollback during the wait count as <strong>failures</strong>, even though the service looks settled.</li>
           <li>Without <code>--healthy</code>, running is enough. With it, a node whose agent cannot report health counts as <em>not yet</em>, never as healthy.</li>
-          <li>swarmexec only observes: it never rolls back or retries.</li>
+          <li>swarmshell only observes: it never rolls back or retries.</li>
         </ul>
         <p class="more">More in the docs: <a href="/docs/stack#wait"><code>wait</code></a> · <a href="/docs/security-scan"><code>stack deploy</code></a></p>
       </article>
@@ -374,9 +374,9 @@
         <p class="goal"><strong>Goal:</strong> ask an AI assistant <em>“why is api unhealthy?”</em> and have it read status, logs and stack diffs itself — only for the services you allow.</p>
         <h3>CLI</h3>
         <div class="prompt"><span class="o"># register the server with Claude Code</span>
-<span class="c">$</span> claude mcp add swarmexec -- swarmexec mcp
+<span class="c">$</span> claude mcp add swarmshell -- swarmshell mcp
 <span class="o"># or pin the context, and allow two more</span>
-<span class="c">$</span> claude mcp add swarmexec -- swarmexec mcp --context staging --contexts lab,test</div>
+<span class="c">$</span> claude mcp add swarmshell -- swarmshell mcp --context staging --contexts lab,test</div>
         <p>Then opt services in with <strong>service</strong> labels — in a compose file, <code>deploy.labels</code>:</p>
         <div class="prompt">services:
   api:
@@ -413,10 +413,10 @@
         <h2 id="prune-schedule">10. Free disk space on a schedule</h2>
         <p class="goal"><strong>Goal:</strong> see what each node could reclaim, prune one now, and let every agent prune its own node at night.</p>
         <h3>CLI</h3>
-        <div class="prompt"><span class="c">$</span> swarmexec node prune-schedule show
-<span class="c">$</span> swarmexec node prune-schedule set --days mon-fri --start 03:00 --tz Europe/Berlin \
+        <div class="prompt"><span class="c">$</span> swarmshell node prune-schedule show
+<span class="c">$</span> swarmshell node prune-schedule set --days mon-fri --start 03:00 --tz Europe/Berlin \
       --categories containers,dangling-images,buildcache,networks
-<span class="c">$</span> swarmexec node prune-schedule set --disable           <span class="o"># off, settings kept</span></div>
+<span class="c">$</span> swarmshell node prune-schedule set --disable           <span class="o"># off, settings kept</span></div>
         <h3>In the TUI</h3>
         <p>
           Tab <kbd>6</kbd> (Nodes), <kbd>Enter</kbd> on a node: the detail ends with
@@ -446,8 +446,8 @@
         <h2 id="security-audit">11. Security audit</h2>
         <p class="goal"><strong>Goal:</strong> one reviewable file that says what is risky in the whole cluster — and what was not checked.</p>
         <h3>CLI</h3>
-        <div class="prompt"><span class="c">$</span> swarmexec security report -o security.md
-<span class="c">$</span> swarmexec security report --skip-agents &gt; security.md    <span class="o"># faster, no agent checks</span></div>
+        <div class="prompt"><span class="c">$</span> swarmshell security report -o security.md
+<span class="c">$</span> swarmshell security report --skip-agents &gt; security.md    <span class="o"># faster, no agent checks</span></div>
         <h3>In the TUI</h3>
         <p>
           <kbd>!</kbd> on tab <kbd>1</kbd> opens the security-risks overlay for the service list;
@@ -475,10 +475,10 @@
         <h2 id="many-clusters">12. Work with several clusters</h2>
         <p class="goal"><strong>Goal:</strong> staging and production side by side, reached over ssh through a bastion, without mixing them up.</p>
         <h3>CLI</h3>
-        <div class="prompt"><span class="c">$</span> swarmexec context create staging --docker-host ssh://ops@mgr.staging --ssh-jump bastion
-<span class="c">$</span> swarmexec context ls
-<span class="c">$</span> swarmexec --context staging ps                 <span class="o"># one command</span>
-<span class="c">$</span> swarmexec context use staging                  <span class="o"># or switch for good</span></div>
+        <div class="prompt"><span class="c">$</span> swarmshell context create staging --docker-host ssh://ops@mgr.staging --ssh-jump bastion
+<span class="c">$</span> swarmshell context ls
+<span class="c">$</span> swarmshell --context staging ps                 <span class="o"># one command</span>
+<span class="c">$</span> swarmshell context use staging                  <span class="o"># or switch for good</span></div>
         <h3>In the TUI</h3>
         <p>
           <kbd>c</kbd> focuses the context sidebar; <kbd>u</kbd> or <kbd>Enter</kbd> switches,

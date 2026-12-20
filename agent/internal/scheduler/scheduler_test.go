@@ -16,8 +16,8 @@ import (
 	"github.com/moby/moby/api/types/container"
 	"github.com/moby/moby/client"
 
-	"swarmexec/internal/pb"
-	"swarmexec/internal/prunesched"
+	"swarmshell/internal/pb"
+	"swarmshell/internal/prunesched"
 )
 
 // fakeDocker answers the agent's self-inspection.

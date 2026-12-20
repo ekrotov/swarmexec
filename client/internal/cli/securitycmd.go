@@ -11,10 +11,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/endpoint"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/endpoint"
 )
 
 // The security report is the scan the ui already shows under "!", written out
@@ -66,7 +66,7 @@ func (f *securityFlags) reportOptions(g *globalFlags, cfg config.Config, context
 		ContextName:    contextName,
 		ClientVersion:  g.version.Binary,
 		ClientProto:    g.version.Proto,
-		Tool:           "swarmexec " + g.version.Binary,
+		Tool:           "swarmshell " + g.version.Binary,
 		SkipAgents:     f.skipAgents,
 		ConnectTimeout: f.connectTimeout,
 		AddrMode:       addrModeOf(cfg),

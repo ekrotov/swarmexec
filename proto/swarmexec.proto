@@ -8,7 +8,7 @@
 // when it does not match this file.
 syntax = "proto3";
 package swarmexec;
-option go_package = "swarmexec/internal/pb";
+option go_package = "swarmshell/internal/pb";
 
 service Agent {
   // List containers on THIS node. Optional helper for discovery/validation.

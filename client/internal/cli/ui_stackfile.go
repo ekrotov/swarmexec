@@ -11,9 +11,9 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/secscan"
-	"swarmexec/client/internal/stackfile"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/secscan"
+	"swarmshell/client/internal/stackfile"
 )
 
 // The stacks tab can write a deployed stack out as a compose file, and compare

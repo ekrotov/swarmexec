@@ -14,8 +14,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/swarmfake"
-	pb "swarmexec/internal/pb"
+	"swarmshell/client/internal/swarmfake"
+	pb "swarmshell/internal/pb"
 )
 
 // rejectingAgent refuses every call the way an agent does for a wrong secret.
@@ -57,7 +57,7 @@ func TestDoctorWithoutAgentConfig(t *testing.T) {
 	if exitCode(err) != 125 {
 		t.Fatalf("exit = %d, want 125 (not healthy): %v", exitCode(err), err)
 	}
-	for _, want := range []string{"manager: manager-1", "agent:   NOT DEPLOYED — run `swarmexec init`", "config:  agent configuration incomplete, agents not probed:"} {
+	for _, want := range []string{"manager: manager-1", "agent:   NOT DEPLOYED — run `swarmshell init`", "config:  agent configuration incomplete, agents not probed:"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("stdout lacks %q:\n%s", want, out)
 		}

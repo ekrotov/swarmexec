@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec stack export, stack diff and wait — Docker Swarm stacks as files</title>
+  <title>swarmshell stack export, stack diff and wait — Docker Swarm stacks as files</title>
   <meta name="description" content="Export a deployed Docker Swarm stack, diff a file against it by content rather than text with exit codes for CI, and wait until a deploy has converged.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/stack">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec stack export, stack diff and wait — Docker Swarm stacks as files">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell stack export, stack diff and wait — Docker Swarm stacks as files">
   <meta property="og:description" content="Export a deployed Docker Swarm stack, diff a file against it by content rather than text with exit codes for CI, and wait until a deploy has converged.">
   <meta property="og:url" content="https://swarmshell.dev/docs/stack">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec stack export, stack diff and wait — Docker Swarm stacks as files">
+  <meta name="twitter:title" content="swarmshell stack export, stack diff and wait — Docker Swarm stacks as files">
   <meta name="twitter:description" content="Export a deployed Docker Swarm stack, diff a file against it by content rather than text with exit codes for CI, and wait until a deploy has converged.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
@@ -30,7 +30,7 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec stack export, stack diff and wait — Docker Swarm stacks as files",
+        "headline": "swarmshell stack export, stack diff and wait — Docker Swarm stacks as files",
         "description": "Export a deployed Docker Swarm stack, diff a file against it by content rather than text with exit codes for CI, and wait until a deploy has converged.",
         "url": "https://swarmshell.dev/docs/stack",
         "inLanguage": "en",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,7 +102,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › Stack export, diff &amp; wait</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › Stack export, diff &amp; wait</p>
       <h1>Stack export, diff &amp; wait<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">What is deployed, as a file — and when a deploy is really done.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
@@ -119,7 +119,7 @@
       <p class="more">
         Need the exact spec a service is actually running, not a file someone deployed
         once? <code>stack export</code> reads it back from the manager — that is what
-        this page is for. The line between swarmexec and the Docker CLI is on
+        this page is for. The line between swarmshell and the Docker CLI is on
         <a href="/docs/next-to-docker">Next to docker</a>.
       </p>
 
@@ -133,9 +133,9 @@
         <code>git diff --exit-code</code> it exits <strong>1</strong> when anything
         differs, so it works in CI.
       </p>
-      <div class="cmd">swarmexec stack ls
-swarmexec stack export postgres -o postgres.yml
-swarmexec stack diff postgres.yml postgres</div>
+      <div class="cmd">swarmshell stack ls
+swarmshell stack export postgres -o postgres.yml
+swarmshell stack diff postgres.yml postgres</div>
       <p>
         In the TUI, <kbd>E</kbd> on the Stacks/Services tab opens a menu for the stack
         under the cursor — the stack row, a service in it, or a container of one — with three
@@ -222,8 +222,8 @@ swarmexec stack diff postgres.yml postgres</div>
         <code>--json</code> prints the machine form: <code>differs</code>, the hunks,
         <code>ignored</code> and <code>not_compared</code>.
       </p>
-      <div class="cmd">swarmexec stack diff shop.yml --ignore 'services.*.deploy.replicas'
-swarmexec stack diff shop.yml --json | jq .differs</div>
+      <div class="cmd">swarmshell stack diff shop.yml --ignore 'services.*.deploy.replicas'
+swarmshell stack diff shop.yml --json | jq .differs</div>
       <p class="recipe-link">See the recipe: <a href="/examples#drift-ci">catch drift in CI</a>.</p>
 
       <h2 id="stackrm"><code>stack rm</code> — remove a stack</h2>
@@ -239,8 +239,8 @@ swarmexec stack diff shop.yml --json | jq .differs</div>
         A stack with nothing labelled for it is an error, so a typo does not pass as a
         success.
       </p>
-      <div class="cmd">swarmexec stack rm shop
-swarmexec stack rm shop --yes</div>
+      <div class="cmd">swarmshell stack rm shop
+swarmshell stack rm shop --yes</div>
 
       <h2 id="wait"><code>wait</code> — until a deploy has actually converged</h2>
       <p>
@@ -250,8 +250,8 @@ swarmexec stack rm shop --yes</div>
         then exits <strong>0</strong>; it exits <strong>1</strong> with the reason when one
         does not.
       </p>
-      <div class="cmd">swarmexec stack deploy shop.yml --yes &amp;&amp; swarmexec wait --stack shop --timeout 3m
-swarmexec wait api worker --healthy</div>
+      <div class="cmd">swarmshell stack deploy shop.yml --yes &amp;&amp; swarmshell wait --stack shop --timeout 3m
+swarmshell wait api worker --healthy</div>
       <p>
         <strong>Converged</strong> means no update in flight and as many running tasks as
         desired (for a job: its completions reached), held for two polls a few seconds
@@ -265,7 +265,7 @@ swarmexec wait api worker --healthy</div>
         reason a task is not running, typically the scheduler's own message.
         With <code>--healthy</code> every container that has a healthcheck must also report
         healthy; a node whose agent cannot report health counts as <em>not yet</em>, never
-        as healthy. swarmexec only observes and reports — it never rolls back or retries.
+        as healthy. swarmshell only observes and reports — it never rolls back or retries.
       </p>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
@@ -355,7 +355,7 @@ swarmexec wait api worker --healthy</div>
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

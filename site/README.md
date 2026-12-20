@@ -1,4 +1,4 @@
-# swarmexec website
+# swarmshell website
 
 A small static site for the project, served at **https://swarmshell.dev**
 by nginx (non-root, port 8080) behind Traefik.
@@ -9,7 +9,7 @@ by nginx (non-root, port 8080) behind Traefik.
 | `/docs` | `docs.html` | documentation index: how it works, and a list of every docs page |
 | `/docs/<topic>` | `docs/<topic>.html` | one docs page per topic — `install`, `exec`, `logs`, `port-forward`, `stack`, `security-scan`, `secrets`, `volumes`, `mcp`, `agents`, `authentication`, `contexts`, `configuration`, `tui`, `tui-services` (an overview of `tui-services-tree`, `tui-services-security`, `tui-services-inspect`, `tui-services-edit`), `tui-tabs`, `tui-nodes`, `cli` (generated, see below), `parity` |
 | `/examples` | `examples.html` | recipes: whole workflows, CLI and TUI side by side |
-| `/docker-swarm-exec-alternatives` (`/compare` redirects) | `compare.html` | swarmexec against SSH, docker contexts, Portainer, Swarmpit, lazydocker, socat tunnels and kubectl, with an FAQ |
+| `/docker-swarm-exec-alternatives` (`/compare` redirects) | `compare.html` | swarmshell against SSH, docker contexts, Portainer, Swarmpit, lazydocker, socat tunnels and kubectl, with an FAQ |
 | `/releases` | `releases.html` | release notes, rendered from `releases.json` |
 | `/datenschutz`, `/datenschutz.en.html` | `datenschutz.html`, `datenschutz.en.html` | privacy policy, German and English |
 | `/install.sh` | `install.sh` | the installer (`curl -fsSL …/install.sh \| sh`) |
@@ -29,7 +29,7 @@ are GitHub release assets, uploaded by the `mirror-github` job; GitLab's package
 registry is not used, because this GitLab instance keeps package files only until
 its container is next recreated. The other links on the page go to the GitHub
 repository (source, releases, issues), the GitLab original it is mirrored from,
-and the agent image on Docker Hub (`logleio/swarmexec-agent`).
+and the agent image on Docker Hub (`swarmshell/agent`).
 
 The build bakes the version into every page (the `__VERSION__` placeholder,
 also used as `?v=` on stylesheets and scripts),
@@ -38,7 +38,7 @@ from the GitLab API into `releases.json` for the release-notes page.
 
 ## The top bar
 
-Every page has the same top bar: the swarmexec mark (home), Docs, Examples,
+Every page has the same top bar: the swarmshell mark (home), Docs, Examples,
 Compare, Releases, GitHub and the Install button. The markup lives once, in
 [`partials/nav.html`](partials/nav.html); each page carries a verbatim copy in
 which only the item for the page itself has `aria-current` (`page`; `true` on
@@ -88,9 +88,9 @@ going live by itself.
 
 ```sh
 # from the repo root
-docker build -f site/Dockerfile --build-arg VERSION=v1.2.3 -t swarmexec-site .
+docker build -f site/Dockerfile --build-arg VERSION=v1.2.3 -t swarmshell-site .
 docker run --rm --read-only --tmpfs /tmp --user 101:101 --cap-drop ALL \
-  -p 8080:8080 swarmexec-site          # open http://127.0.0.1:8080
+  -p 8080:8080 swarmshell-site          # open http://127.0.0.1:8080
 ```
 
 The container listens on **8080**. The flags mirror the stack's hardening, so what
@@ -159,7 +159,7 @@ and busybox `wget` tries `::1` without falling back.
   command changes.
 - `compare.html` — the comparison with other ways to exec, forward and read logs on a
   Swarm. Its headings and FAQ are phrased like the searches it answers; the FAQ's
-  JSON-LD (`FAQPage`) must say the same as the visible FAQ. swarmexec claims are
+  JSON-LD (`FAQPage`) must say the same as the visible FAQ. swarmshell claims are
   checked against `client/internal/cli`; third-party ones carry a checked-on date.
 - `releases.html` — the release notes, rendered in the browser from `releases.json`.
 - `datenschutz.html`, `datenschutz.en.html` — the privacy policy.

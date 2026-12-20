@@ -10,9 +10,9 @@ import (
 
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/swarmapi"
-	"swarmexec/client/internal/swarmfake"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/swarmapi"
+	"swarmshell/client/internal/swarmfake"
+	"swarmshell/client/internal/swarmops"
 )
 
 // Nodes carry their version on NodeInfo; the mutation is refused when the node

@@ -11,8 +11,8 @@ import (
 
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/swarmfake"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/swarmfake"
+	"swarmshell/client/internal/swarmops"
 )
 
 // rotateSwarm: secret db (labelled for stack shop, content "old") mounted by
@@ -234,7 +234,7 @@ func TestSecretRotateRun(t *testing.T) {
 		f := rotateSwarm()
 		f.Fail = map[string]bool{"DELETE /secrets/sec-db": true} // step 3: remove the old secret
 		_, _, err := run(f, value, "db", "--from-stdin", "--yes", "--timeout", "5s")
-		if exitCode(err) != 1 || !strings.Contains(err.Error(), "re-run `swarmexec secret rotate db`") {
+		if exitCode(err) != 1 || !strings.Contains(err.Error(), "re-run `swarmshell secret rotate db`") {
 			t.Fatalf("err = %v, want the resume hint", err)
 		}
 		tmp := secretByName(f, "db_rotating")

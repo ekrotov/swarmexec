@@ -22,17 +22,17 @@ import (
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/metadata"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/mcpaccess"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmfake"
-	"swarmexec/internal/authmeta"
-	pb "swarmexec/internal/pb"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/mcpaccess"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmfake"
+	"swarmshell/internal/authmeta"
+	pb "swarmshell/internal/pb"
 )
 
 // A fake swarm for the MCP tests: a Docker Engine API that answers the calls
-// swarmexec makes, and a node agent that answers over real gRPC and TLS.
+// swarmshell makes, and a node agent that answers over real gRPC and TLS.
 //
 // Most tests in this package fake a narrow interface instead. The MCP server
 // cannot be tested that way honestly: what has to be proven is that NOTHING it

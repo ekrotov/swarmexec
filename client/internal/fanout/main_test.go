@@ -6,7 +6,7 @@ package fanout
 import (
 	"testing"
 
-	"swarmexec/internal/leakcheck"
+	"swarmshell/internal/leakcheck"
 )
 
 // This package starts goroutines (see the package comment) and promises to stop

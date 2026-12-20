@@ -13,7 +13,7 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/endpoint"
+	"swarmshell/client/internal/endpoint"
 )
 
 // askpassPrompt is the TUI's promptFunc: ssh's question as a dialog. It runs
@@ -84,7 +84,7 @@ func (u *ui) openAskpass(req endpoint.Request, reply func(string, bool)) {
 }
 
 // offerSSHAdd handles a failed ssh sign-in where ssh cannot ask through
-// swarmexec (OpenSSH before 8.4, Windows, switched off): it offers to run
+// swarmshell (OpenSSH before 8.4, Windows, switched off): it offers to run
 // ssh-add right here, with the terminal handed back for the passphrase, and
 // to retry afterwards. Once per cluster until ssh-add succeeds — the tree
 // refreshes every ten seconds and must not bring the offer back each time.
@@ -110,12 +110,12 @@ func (u *ui) offerSSHAdd(c *clusterState, err error, retry func()) bool {
 func (u *ui) showSSHAddOffer(c *clusterState, argv []string, retry func()) {
 	why := endpoint.Unavailable()
 	if why == "" {
-		why = "swarmexec could not set up asking"
+		why = "swarmshell could not set up asking"
 	}
 	if !endpoint.AgentRunning() {
 		u.info(fmt.Sprintf("SSH sign-in to %q failed.\n\nIf your key has a passphrase: ssh cannot ask for it here (%s), "+
 			"and no ssh-agent is running to hold it. Start one (eval \"$(ssh-agent)\"), load the key with ssh-add, "+
-			"and start swarmexec again from that shell.", c.name, why))
+			"and start swarmshell again from that shell.", c.name, why))
 		return
 	}
 	back := u.app.GetFocus()
@@ -149,7 +149,7 @@ func (u *ui) runSSHAdd(name string, argv []string) bool {
 		cmd := exec.Command(argv[0], argv[1:]...)
 		cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 		if err := cmd.Run(); err != nil {
-			fmt.Printf("\nssh-add failed: %v\nPress Enter to return to swarmexec. ", err)
+			fmt.Printf("\nssh-add failed: %v\nPress Enter to return to swarmshell. ", err)
 			_, _ = bufio.NewReader(os.Stdin).ReadString('\n')
 			return
 		}

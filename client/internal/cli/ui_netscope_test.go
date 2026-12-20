@@ -12,9 +12,9 @@ import (
 	"github.com/moby/moby/api/types/network"
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/portfwd"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/portfwd"
+	"swarmshell/client/internal/swarmops"
 )
 
 // localNet is a node-local network as the manager lists it.

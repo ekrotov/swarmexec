@@ -9,7 +9,7 @@ import (
 
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/logfmt"
+	"swarmshell/client/internal/logfmt"
 )
 
 // A stream failure used to be printed straight into the TextView, outside the

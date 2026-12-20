@@ -1,7 +1,7 @@
 // Copyright 2026 Cloud Surfers GmbH
 // SPDX-License-Identifier: Apache-2.0
 
-// Package updatecheck answers one question: is there a swarmexec release
+// Package updatecheck answers one question: is there a swarmshell release
 // newer than this one? It asks the project's own site for /latest.json
 // ({"version":"vX.Y.Z"}) at most once a day and remembers the answer in a
 // small file next to the client config.

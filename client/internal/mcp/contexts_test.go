@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/dockerctx"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/dockerctx"
 )
 
 // TestMCPContextsRestricted checks that the assistant gets the context the

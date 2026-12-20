@@ -33,7 +33,7 @@ func TestCoreCommandsHaveExamples(t *testing.T) {
 		if err != nil || c.Name() != name {
 			t.Fatalf("%s: not found (%v)", name, err)
 		}
-		if n := strings.Count(c.Example, "swarmexec "); n != 3 {
+		if n := strings.Count(c.Example, "swarmshell "); n != 3 {
 			t.Errorf("%s: %d example lines, want 3:\n%s", name, n, c.Example)
 		}
 	}
@@ -58,9 +58,9 @@ func TestArgErrorPrintsTheUsageLine(t *testing.T) {
 		args  []string
 		usage string
 	}{
-		{[]string{"exec"}, "usage: swarmexec exec [flags] <service|service.slot|task-id|container-id> [-- <cmd> [args...]]"},
-		{[]string{"port-forward", "web"}, "usage: swarmexec port-forward [flags] <service|service.slot|task-id|container-id> [local:]remote"},
-		{[]string{"context", "use"}, "usage: swarmexec context use <name>"},
+		{[]string{"exec"}, "usage: swarmshell exec [flags] <service|service.slot|task-id|container-id> [-- <cmd> [args...]]"},
+		{[]string{"port-forward", "web"}, "usage: swarmshell port-forward [flags] <service|service.slot|task-id|container-id> [local:]remote"},
+		{[]string{"context", "use"}, "usage: swarmshell context use <name>"},
 	} {
 		g := &globalFlags{}
 		root := newRootCmd(g, Version{})
@@ -72,7 +72,7 @@ func TestArgErrorPrintsTheUsageLine(t *testing.T) {
 			t.Errorf("%v: exit %d, want %d", c.args, code, exitUsage)
 		}
 		lines := strings.Split(strings.TrimSpace(out.String()), "\n")
-		if len(lines) != 2 || !strings.HasPrefix(lines[0], "swarmexec: ") || !strings.HasPrefix(lines[1], c.usage) {
+		if len(lines) != 2 || !strings.HasPrefix(lines[0], "swarmshell: ") || !strings.HasPrefix(lines[1], c.usage) {
 			t.Errorf("%v printed:\n%s\nwant the error, then %q", c.args, out.String(), c.usage)
 		}
 	}
@@ -181,7 +181,7 @@ func TestHelpGroupsConnectionFlags(t *testing.T) {
 			t.Errorf("%s missing from the root help or the connection topic", f)
 		}
 	}
-	if !strings.Contains(top, "Connection Flags:") || !strings.Contains(top, "swarmexec connection") {
+	if !strings.Contains(top, "Connection Flags:") || !strings.Contains(top, "swarmshell connection") {
 		t.Errorf("root help:\n%s", top)
 	}
 	for _, f := range everyday {
@@ -211,7 +211,7 @@ func TestHelpGroupsConnectionFlags(t *testing.T) {
 				t.Errorf("%s --help lacks %s", c.CommandPath(), f)
 			}
 		}
-		if !strings.Contains(h, `see "swarmexec help connection"`) {
+		if !strings.Contains(h, `see "swarmshell help connection"`) {
 			t.Errorf("%s --help has no pointer to the connection topic:\n%s", c.CommandPath(), h)
 		}
 	}
@@ -221,7 +221,7 @@ func TestHelpGroupsConnectionFlags(t *testing.T) {
 	if h := helpOf(t, "help", "wait"); !strings.Contains(h, "Global Flags:") {
 		t.Errorf("help wait:\n%s", h)
 	}
-	if s := helpOf(t, "completion", "bash"); !strings.Contains(s, "__start_swarmexec") {
+	if s := helpOf(t, "completion", "bash"); !strings.Contains(s, "__start_swarmshell") {
 		t.Errorf("completion bash printed no script")
 	}
 }
@@ -241,7 +241,7 @@ func TestHelpWithATopicIgnoresItsOwnHelpFlag(t *testing.T) {
 		}
 	}
 	// A command behind the topic, and the topic behind a flag.
-	if h := helpOf(t, "help", "exec", "--help"); !strings.Contains(h, "swarmexec exec") ||
+	if h := helpOf(t, "help", "exec", "--help"); !strings.Contains(h, "swarmshell exec") ||
 		strings.Contains(h, "Help provides help for any command") {
 		t.Errorf("help exec --help:\n%s", h)
 	}

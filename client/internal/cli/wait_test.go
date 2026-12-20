@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"swarmexec/client/internal/clusterread"
+	"swarmshell/client/internal/clusterread"
 
 	"github.com/moby/moby/client"
 

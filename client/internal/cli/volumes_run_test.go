@@ -14,9 +14,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/client/internal/session"
-	"swarmexec/client/internal/swarmfake"
-	pb "swarmexec/internal/pb"
+	"swarmshell/client/internal/session"
+	"swarmshell/client/internal/swarmfake"
+	pb "swarmshell/internal/pb"
 )
 
 // removeVolAgent holds a few volumes; RemoveVolume drops one and records the

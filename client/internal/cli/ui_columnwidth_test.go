@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/resolve"
 )
 
 // rowFor returns the rendered text of one service node, through the real

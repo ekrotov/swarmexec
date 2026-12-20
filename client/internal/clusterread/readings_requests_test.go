@@ -14,8 +14,8 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/moby/moby/client"
 
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/swarmfake"
 )
 
 // PRF-01: manager API requests of ONE tree refresh (ServicesAndContainers, the

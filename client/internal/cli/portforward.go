@@ -12,11 +12,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/portfwd"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/internal/dockerfmt"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/portfwd"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/internal/dockerfmt"
 )
 
 type portForwardFlags struct {
@@ -38,9 +38,9 @@ func newPortForwardCmd(g *globalFlags) *cobra.Command {
 			"Targeting a service forwards to exactly ONE of its tasks (the one the\n" +
 			"target resolves to), not across all replicas — a forward that silently\n" +
 			"load-balanced would make debugging misleading.",
-		Example: "  swarmexec port-forward db 5432\n" +
-			"  swarmexec pf web 9090:8080\n" +
-			"  swarmexec port-forward web.2 8080",
+		Example: "  swarmshell port-forward db 5432\n" +
+			"  swarmshell pf web 9090:8080\n" +
+			"  swarmshell port-forward web.2 8080",
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runPortForward(cmd, g, f, args)
@@ -72,7 +72,7 @@ func runPortForward(cmd *cobra.Command, g *globalFlags, f *portForwardFlags, arg
 	if !portfwd.IsLoopback(f.address) {
 		// Same warning the TUI form shows: the internal port this reaches is
 		// now open to whoever can reach this machine.
-		fmt.Fprintf(cmd.ErrOrStderr(), "swarmexec: warning: --address %s is not loopback; the forwarded port is reachable from your network\n", f.address)
+		fmt.Fprintf(cmd.ErrOrStderr(), "swarmshell: warning: --address %s is not loopback; the forwarded port is reachable from your network\n", f.address)
 	}
 
 	ctx := cmdContext(cmd)
@@ -121,7 +121,7 @@ func runForwarder(ctx context.Context, ac *agentcall.Client, ep resolve.Endpoint
 		fw.LocalAddr(), dockerfmt.ShortID(ep.ContainerID), p.RemotePort, ep.NodeName)
 
 	return fw.Serve(ctx, func(cerr error) {
-		fmt.Fprintf(stderr, "swarmexec: forward connection failed: %v\n", cerr)
+		fmt.Fprintf(stderr, "swarmshell: forward connection failed: %v\n", cerr)
 	})
 }
 

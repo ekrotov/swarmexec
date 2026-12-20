@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the LinkedIn post for a swarmexec release, and save it as a CI artifact.
+# Build the LinkedIn post for a swarmshell release, and save it as a CI artifact.
 #
 # Run by the `linkedin-announce` CI job on a stable semver tag. It composes an
 # English post from the release notes (the annotated git-tag message), writes it
@@ -67,7 +67,7 @@ POST_FILE="${LINKEDIN_POST_FILE:-release-posts/linkedin.txt}"
 notes=$(release_notes | strip_markdown)
 
 commentary=$(printf '%s\n\n%s\n\nRelease notes: %s\nDocs & downloads: %s\n\n#DockerSwarm #Docker #DevOps #CLI #OpenSource' \
-	"🚀 swarmexec $CI_COMMIT_TAG is out — cluster-wide docker exec, logs and volume management for Docker Swarm, from a single terminal." \
+	"🚀 swarmshell $CI_COMMIT_TAG is out — cluster-wide docker exec, logs and volume management for Docker Swarm, from a single terminal." \
 	"$notes" \
 	"$RELEASE_URL" \
 	"$SITE_LINK")
@@ -200,7 +200,7 @@ post_with_version() {
 		--data "$payload"
 }
 
-echo "creating swarmexec $CI_COMMIT_TAG on LinkedIn ($LIFECYCLE) as $LINKEDIN_AUTHOR_URN (version $API_VERSION)…"
+echo "creating swarmshell $CI_COMMIT_TAG on LinkedIn ($LIFECYCLE) as $LINKEDIN_AUTHOR_URN (version $API_VERSION)…"
 code=$(post_with_version "$API_VERSION")
 
 # 426 NONEXISTENT_VERSION: this month's stamp isn't live yet — fall back once.

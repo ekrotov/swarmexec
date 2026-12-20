@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate site/ui.gif — the swarmexec TUI demo (`swarmexec ui`).
+"""Generate site/ui.gif — the swarmshell TUI demo (`swarmshell ui`).
 
 Third sibling of demo-gen.py / portforward-gen.py: same canvas, window chrome,
 palette family, fonts and save pipeline. The difference is what is inside the
@@ -569,7 +569,7 @@ snap(3000, base, overlay=(box, ogrid, title), key="!")
 
 TR = len(frames)
 snap(2000, base, overlay=(box, ogrid, title),
-     caption=("swarmexec ui — the whole cluster in one TUI",
+     caption=("swarmshell ui — the whole cluster in one TUI",
               "stacks · services · containers — logs, exec, risks"))
 
 # ============================ save (shared palette) ==========================

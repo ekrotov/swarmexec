@@ -14,7 +14,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/swarmops"
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
@@ -78,7 +78,7 @@ func validatePayload(k payloadKind, name, labels, value string) (string, map[str
 // readSecretFile reads a local file for :r. have is the size of the text
 // already in the editor, so the result can be refused before it pushes the
 // value over the limit. "~" and "~/…" expand to the home directory; a relative
-// path is relative to where swarmexec was started.
+// path is relative to where swarmshell was started.
 //
 // The editor holds text, so only UTF-8 text without NUL bytes is accepted. A
 // binary file (a keystore, a DER certificate) is refused with a pointer to

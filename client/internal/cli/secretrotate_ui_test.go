@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/swarmops"
 
 	"github.com/rivo/tview"
 )
@@ -121,7 +121,7 @@ func TestRotateEditor_ConfirmThenStartWithExactBytes(t *testing.T) {
 
 func TestRotateEditor_PlanErrorStaysOpen(t *testing.T) {
 	h := openRotateHarness(t, nil)
-	h.planErr = errors.New(`a secret "db_rotating" exists that swarmexec did not create`)
+	h.planErr = errors.New(`a secret "db_rotating" exists that swarmshell did not create`)
 	h.keys("inew<Esc>:w<CR>")
 	h.settle()
 	if !h.u.overlayOpen() || !h.d.ed.msgErr || !strings.Contains(h.d.ed.msg, "did not create") {

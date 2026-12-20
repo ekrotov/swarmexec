@@ -16,20 +16,20 @@ import (
 	"github.com/moby/moby/client"
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/agentdeploy"
-	"swarmexec/client/internal/agenterr"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/dockerctx"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/swarmops"
-	"swarmexec/internal/deploy"
-	"swarmexec/internal/policy"
+	"swarmshell/client/internal/agentdeploy"
+	"swarmshell/client/internal/agenterr"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/dockerctx"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/swarmops"
+	"swarmshell/internal/deploy"
+	"swarmshell/internal/policy"
 )
 
 // The deployment vocabulary lives in internal/deploy, which the agent imports
 // too; these are local names for it, so the call sites below stay readable.
 const (
-	defaultAgentImage = "docker.io/logleio/swarmexec-agent:latest"
+	defaultAgentImage = "docker.io/swarmshell/agent:latest"
 	defaultServiceNm  = deploy.ServiceName
 	agentSecretName   = deploy.SecretName
 	agentRoleLabel    = deploy.RoleLabel
@@ -64,7 +64,7 @@ func newInitCmd(g *globalFlags) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "init",
 		Short: "Provision the agent on every node of the swarm (self-signed + shared secret)",
-		Long: "init deploys the swarmexec agent as a global Swarm service via the\n" +
+		Long: "init deploys the swarmshell agent as a global Swarm service via the\n" +
 			"manager API: it creates a shared-secret Docker secret, runs the agent in\n" +
 			"self-signed mode on every node (host port 9443), and writes the matching\n" +
 			"client config so exec/logs/volume work immediately.",
@@ -89,7 +89,7 @@ func newInitCmd(g *globalFlags) *cobra.Command {
 		"publish the agent's Prometheus metrics on this host port (0 = off); plain HTTP, counts only")
 	fl.StringVar(&f.policyFile, "policy-file", "",
 		"authorization rule file for the agents (YAML, checked before deploying); without it every authenticated request is allowed")
-	fl.BoolVar(&f.saveConfig, "save-config", true, "write the client config (~/.config/swarmexec/config.yaml)")
+	fl.BoolVar(&f.saveConfig, "save-config", true, "write the client config (~/.config/swarmshell/config.yaml)")
 	fl.BoolVar(&f.registryAuth, "registry-auth", true, "pass local registry credentials so nodes can pull a private image")
 	fl.BoolVar(&f.wait, "wait", true, "wait for the agents to come up and report progress")
 	fl.DurationVar(&f.rolloutTimeout, "rollout-timeout", 90*time.Second, "how long to wait for agents to start")
@@ -136,7 +136,7 @@ func runInit(cmd *cobra.Command, g *globalFlags, f *initFlags) error {
 		d.saveClientConfig(g.configPath, ctxName, secret)
 	}
 
-	fmt.Fprintf(out, "\n✓ ready — try:\n  swarmexec ps\n  swarmexec ui\n")
+	fmt.Fprintf(out, "\n✓ ready — try:\n  swarmshell ps\n  swarmshell ui\n")
 	return nil
 }
 
@@ -207,7 +207,7 @@ func checkInitPorts(ctx context.Context, dcli swarmops.ServiceLister, f *initFla
 	}
 	if other, ok := agentdeploy.PortConflict(ctx, dcli, f.port, f.serviceName); ok {
 		return &cliError{code: exitUsage, err: fmt.Errorf(
-			"host port %d is already published by service %q — remove it (`docker service rm %s`, or `swarmexec down` if it's an old swarmexec agent) or pick another --port",
+			"host port %d is already published by service %q — remove it (`docker service rm %s`, or `swarmshell down` if it's an old swarmshell agent) or pick another --port",
 			f.port, other, other)}
 	}
 	if f.metricsPort > 0 {
@@ -333,7 +333,7 @@ func (d *initDeploy) registryAuth() (string, error) {
 		// Don't deploy blind: without distributed credentials the manager may
 		// pull fine (image cached / logged in) while every worker reports the
 		// image as unavailable.
-		return "", d.failed(exitUsage, fmt.Errorf("read local registry credentials for %s: %w — run `docker login %s` on THIS machine (where you run swarmexec, not the manager); init distributes them to the swarm nodes. Or pass --registry-auth=false for a public image", host, err, host))
+		return "", d.failed(exitUsage, fmt.Errorf("read local registry credentials for %s: %w — run `docker login %s` on THIS machine (where you run swarmshell, not the manager); init distributes them to the swarm nodes. Or pass --registry-auth=false for a public image", host, err, host))
 	case auth == "" && host != "docker.io":
 		return "", d.failed(exitUsage, fmt.Errorf("no registry credentials for %s found in this machine's Docker config — init reads your LOCAL `docker login` (not the manager's) and distributes it to the swarm nodes so they can pull the private image %q. Run `docker login %s` here, or pass --registry-auth=false for a public image", host, d.f.image, host))
 	}

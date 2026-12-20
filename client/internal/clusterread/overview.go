@@ -12,12 +12,12 @@ import (
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/moby/moby/client"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/resolve"
 )
 
 // The cluster at a glance — nodes, services, replicas, health — as the MCP
-// tool `cluster_overview` and the CLI's `swarmexec status` both report it.
+// tool `cluster_overview` and the CLI's `swarmshell status` both report it.
 // The JSON shape is the MCP tool's, unchanged: assistants already read it.
 
 // OverviewNode is one node of the overview.

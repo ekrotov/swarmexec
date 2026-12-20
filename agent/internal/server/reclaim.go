@@ -11,9 +11,9 @@ import (
 
 	"github.com/moby/moby/client"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/agent/internal/prunecat"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/agent/internal/prunecat"
+	"swarmshell/internal/pb"
 )
 
 // measureReclaim measures what each category would free, node-wide. Every

@@ -10,9 +10,9 @@ import (
 
 	"github.com/rivo/tview"
 
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/portfwd"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/portfwd"
+	"swarmshell/client/internal/resolve"
 )
 
 // offsetOf is where a marker starts in a rendered row, in columns the terminal

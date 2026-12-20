@@ -21,8 +21,8 @@ import (
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/agent/internal/config"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/config"
+	"swarmshell/internal/pb"
 )
 
 // healthcheckFlag selects the container health probe: `/agent -healthcheck`,
@@ -101,7 +101,7 @@ func healthcheck(ctx context.Context, args []string, cmdline func() ([]byte, err
 //
 // Docker runs a HEALTHCHECK as a fresh process with the container's
 // environment but NOT its command line, and the agent is configured by both:
-// `swarmexec init` passes -port, the stack files -listen. So the probe reads
+// `swarmshell init` passes -port, the stack files -listen. So the probe reads
 // the agent's argv from /proc/1/cmdline — the agent is the container's PID 1 —
 // and parses it with the agent's own parser, so the port it dials is the port
 // the agent bound. Flags given to the probe itself win; a PID 1 that is not
@@ -173,7 +173,7 @@ func probeAddr(listen string) (string, error) {
 // agent's own container and dials the agent's own loopback. There is no
 // network in between to be on, and nothing it sends is secret.
 //
-// Without a client CA (the self-signed, shared-secret mode `swarmexec init`
+// Without a client CA (the self-signed, shared-secret mode `swarmshell init`
 // deploys) it calls Version. The probe holds no secret on purpose — it should
 // not need the credential to see whether the process is alive — so on an agent
 // with a secret the answer is the shared-secret layer's Unauthenticated. Either

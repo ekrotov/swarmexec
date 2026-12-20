@@ -30,7 +30,7 @@ import (
 // something that was renamed; its value is what to use now. The reference
 // lists these in one table (the names still work, which a hidden entry would
 // otherwise never tell anyone), derived from the tree so it cannot drift.
-const RenamedAnnotation = "swarmexec/renamed-to"
+const RenamedAnnotation = "swarmshell/renamed-to"
 
 // PageName is the docs topic the reference is served as (/docs/cli).
 const PageName = "cli"
@@ -56,9 +56,9 @@ type Renamed struct {
 
 // Command is one section of the page.
 type Command struct {
-	Path     string // "swarmexec stack deploy"
+	Path     string // "swarmshell stack deploy"
 	Anchor   string // "stack-deploy"
-	Depth    int    // 0 for the root, 1 for `swarmexec stack`, …
+	Depth    int    // 0 for the root, 1 for `swarmshell stack`, …
 	Short    string
 	Usage    []string
 	Aliases  []string
@@ -66,7 +66,7 @@ type Command struct {
 	Example  string
 	Flags    []Flag
 	Subs     []Ref
-	Topic    bool // a help topic (`swarmexec help connection`), not a command
+	Topic    bool // a help topic (`swarmshell help connection`), not a command
 	Inherits bool // takes the global flags
 }
 
@@ -144,7 +144,7 @@ func markDocNav(docnav string) string {
 
 // connectionAnnotation is cli's flag-group annotation (cli.IsConnectionFlag);
 // repeated here so a synthetic tree in a test can carry it too.
-const connectionAnnotation = "swarmexec/flag-group"
+const connectionAnnotation = "swarmshell/flag-group"
 
 func isConnection(f *pflag.Flag) bool {
 	for _, g := range f.Annotations[connectionAnnotation] {
@@ -213,7 +213,7 @@ func collect(c *cobra.Command, depth int) []Command {
 	return append([]Command{cmd}, below...)
 }
 
-// displayPath is how c is invoked: a help topic is "swarmexec help <topic>".
+// displayPath is how c is invoked: a help topic is "swarmshell help <topic>".
 func displayPath(c *cobra.Command) string {
 	if c.IsAdditionalHelpTopicCommand() && c.HasParent() {
 		return c.Parent().CommandPath() + " help " + c.Name()

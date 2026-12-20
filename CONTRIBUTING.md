@@ -1,12 +1,12 @@
-# Contributing to swarmexec
+# Contributing to swarmshell
 
-Thanks for your interest in swarmexec. This document covers the legal side of
+Thanks for your interest in swarmshell. This document covers the legal side of
 contributing; for how the code is laid out, start with the
 [`DEVELOPMENT.md`](DEVELOPMENT.md) and [`CONTRACT.md`](CONTRACT.md).
 
 ## License of contributions
 
-swarmexec is licensed under the [Apache License 2.0](LICENSE). By contributing,
+swarmshell is licensed under the [Apache License 2.0](LICENSE). By contributing,
 you agree that your contribution is licensed under those same terms, as stated
 in section 5 of the License:
 

@@ -28,10 +28,10 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
-	"swarmexec/agent/internal/config"
-	"swarmexec/agent/internal/server"
-	"swarmexec/internal/authmeta"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/config"
+	"swarmshell/agent/internal/server"
+	"swarmshell/internal/authmeta"
+	"swarmshell/internal/pb"
 )
 
 // recorder collects the shutdown calls of the fakes below, in order.

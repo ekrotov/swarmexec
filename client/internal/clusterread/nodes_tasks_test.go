@@ -9,7 +9,7 @@ import (
 
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/client/internal/swarmfake"
+	"swarmshell/client/internal/swarmfake"
 )
 
 // PRF-03: the node task counts come from the tasks the swarm wants running

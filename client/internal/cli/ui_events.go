@@ -11,8 +11,8 @@ import (
 
 	"github.com/moby/moby/api/types/events"
 
-	"swarmexec/client/internal/clientlog"
-	"swarmexec/client/internal/swarmapi"
+	"swarmshell/client/internal/clientlog"
+	"swarmshell/client/internal/swarmapi"
 )
 
 // The tree has always learned about background changes by re-listing on a

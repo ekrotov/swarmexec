@@ -18,11 +18,11 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 
-	"swarmexec/agent/internal/audit"
-	"swarmexec/agent/internal/auth"
-	"swarmexec/agent/internal/server"
-	"swarmexec/internal/authmeta"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/audit"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/agent/internal/server"
+	"swarmshell/internal/authmeta"
+	"swarmshell/internal/pb"
 )
 
 // The chain main builds must run the shared-secret check before the stream

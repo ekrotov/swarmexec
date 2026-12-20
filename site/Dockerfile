@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
 #
-# Static landing page for swarmexec (swarmshell.dev), served by nginx as a
+# Static landing page for swarmshell (swarmshell.dev), served by nginx as a
 # NON-ROOT user (nginxinc/nginx-unprivileged: runs as uid 101, listens on 8080).
 # Build from the repo root:
-#   docker build -f site/Dockerfile --build-arg VERSION=v1.2.3 -t swarmexec-site .
+#   docker build -f site/Dockerfile --build-arg VERSION=v1.2.3 -t swarmshell-site .
 #
 # VERSION is baked into the page at build time; the release links themselves are
 # GitLab "latest" permalinks, so they stay current even between rebuilds.

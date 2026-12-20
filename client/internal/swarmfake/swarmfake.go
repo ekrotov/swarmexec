@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Package swarmfake is a fake Docker Engine API for tests: an http.Handler
-// that answers the manager calls swarmexec makes from fixed lists of
+// that answers the manager calls swarmshell makes from fixed lists of
 // services, tasks, nodes, networks, secrets and configs. Point a real
 // *client.Client at it through httptest, and every layer above the client
 // runs as it does against a cluster.
 //
-// It also takes the writes `swarmexec init` and the TUI make — creating
+// It also takes the writes `swarmshell init` and the TUI make — creating
 // secrets, configs and services, updating a service or a node, removing a
 // service — into the same lists, with the two refusals of a real manager that
 // their behaviour depends on: a name that is taken, and an update computed
@@ -290,7 +290,7 @@ func (f *Swarm) listTasks(c *call, _ string) {
 }
 
 // The lists. Each serves the filters the engine documents for it that
-// swarmexec uses; the others are refused (see call.filters), because a filter
+// swarmshell uses; the others are refused (see call.filters), because a filter
 // the fake drops makes every lookup "find" its target. As the manager does, id
 // and name match as prefixes.
 

@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"swarmexec/client/internal/logfmt"
+	"swarmshell/client/internal/logfmt"
 )
 
 // FormatAuto reports whether a configured format name asks for content

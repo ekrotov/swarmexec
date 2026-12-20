@@ -1,4 +1,4 @@
-module swarmexec
+module swarmshell
 
 go 1.27.5
 

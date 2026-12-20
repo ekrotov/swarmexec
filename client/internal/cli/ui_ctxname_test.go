@@ -12,10 +12,10 @@ import (
 	"strings"
 	"testing"
 
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/dockerctx"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/mcp"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/dockerctx"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/mcp"
 )
 
 // writeContexts lays down a docker config directory holding two ssh contexts,
@@ -54,7 +54,7 @@ func setStoredCurrent(t *testing.T, name string) {
 	}
 }
 
-// The bug: with only $DOCKER_HOST set, `swarmexec ui` dialled DOCKER_HOST's
+// The bug: with only $DOCKER_HOST set, `swarmshell ui` dialled DOCKER_HOST's
 // daemon but the footer said "ctx <stored current>" — production here — and
 // the sidebar marked that context active. The name the ui shows, keys its
 // cluster state and forwards under, and marks in the sidebar must be the

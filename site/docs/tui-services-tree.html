@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec TUI — the service tree: health, usage and stacks</title>
-  <meta name="description" content="How the swarmexec TUI shows Docker Swarm services: replica counts, rows coloured by healthcheck, live CPU and memory, stacks and the :latest check.">
+  <title>swarmshell TUI — the service tree: health, usage and stacks</title>
+  <meta name="description" content="How the swarmshell TUI shows Docker Swarm services: replica counts, rows coloured by healthcheck, live CPU and memory, stacks and the :latest check.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/tui-services-tree">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec TUI — the service tree: health, usage and stacks">
-  <meta property="og:description" content="How the swarmexec TUI shows Docker Swarm services: replica counts, rows coloured by healthcheck, live CPU and memory, stacks and the :latest check.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell TUI — the service tree: health, usage and stacks">
+  <meta property="og:description" content="How the swarmshell TUI shows Docker Swarm services: replica counts, rows coloured by healthcheck, live CPU and memory, stacks and the :latest check.">
   <meta property="og:url" content="https://swarmshell.dev/docs/tui-services-tree">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec TUI — the service tree: health, usage and stacks">
-  <meta name="twitter:description" content="How the swarmexec TUI shows Docker Swarm services: replica counts, rows coloured by healthcheck, live CPU and memory, stacks and the :latest check.">
+  <meta name="twitter:title" content="swarmshell TUI — the service tree: health, usage and stacks">
+  <meta name="twitter:description" content="How the swarmshell TUI shows Docker Swarm services: replica counts, rows coloured by healthcheck, live CPU and memory, stacks and the :latest check.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -30,8 +30,8 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec TUI — the service tree: health, usage and stacks",
-        "description": "How the swarmexec TUI shows Docker Swarm services: replica counts, rows coloured by healthcheck, live CPU and memory, stacks and the :latest check.",
+        "headline": "swarmshell TUI — the service tree: health, usage and stacks",
+        "description": "How the swarmshell TUI shows Docker Swarm services: replica counts, rows coloured by healthcheck, live CPU and memory, stacks and the :latest check.",
         "url": "https://swarmshell.dev/docs/tui-services-tree",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,7 +102,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › TUI: the service tree — health, usage, stacks</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › TUI: the service tree — health, usage, stacks</p>
       <h1>TUI: the service tree — health, usage, stacks<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">What a row's colour, count and markers tell you.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
@@ -223,7 +223,7 @@ mem    88% of 8GiB limit
       </p>
       <p>
         To find out who runs <code>:latest</code> across the cluster, use the written
-        report: <kbd>w</kbd> in the UI, or <code>swarmexec security report</code>. The
+        report: <kbd>w</kbd> in the UI, or <code>swarmshell security report</code>. The
         <kbd>!</kbd> overlay will not answer it, because an unpinned image is a low-severity
         finding and the overlay lists only services with something to act on; the report
         has a group for every service with any finding at all.
@@ -321,17 +321,17 @@ mem    88% of 8GiB limit
         (<code>Up 3 days (healthy)</code>) — the same string <code>docker ps</code> prints.
         The parser is deliberately <strong>strict</strong>: anything it does not recognise
         becomes <em>no verdict</em> rather than a guess, so if the daemon ever rewords that
-        line swarmexec stops claiming to know instead of reporting a failing container as
+        line swarmshell stops claiming to know instead of reporting a failing container as
         healthy. Same precondition as the usage numbers, too — it needs agents from this
         release or newer, so a cluster that has not been re-rolled shows no health markers
         at all until you roll them out with
-        <a href="/docs/agents#reroll"><code>swarmexec init --force</code></a>.
+        <a href="/docs/agents#reroll"><code>swarmshell init --force</code></a>.
       </div>
 
       <h2 id="tui-usage">Live CPU &amp; memory</h2>
       <p>
         <strong>Live CPU &amp; memory markers.</strong> Next to those badges a row can also
-        carry what it is actually <em>using</em> right now — until now swarmexec could only
+        carry what it is actually <em>using</em> right now — until now swarmshell could only
         show what the scheduler had <em>booked</em> (see the <a href="/docs/tui-nodes#tui-nodes">Nodes tab</a>). A container
         or a service whose usage crosses <strong>70%</strong> gets an orange reading and
         <strong>90%</strong> a red one. The two readings are the last <em>cells</em> of the row,
@@ -380,14 +380,14 @@ mem    88% of 8GiB limit
         been re-rolled yet there are therefore <strong>no usage numbers and no health
         markers at all</strong>
         until the agents are updated — roll them out with
-        <a href="/docs/agents#reroll"><code>swarmexec init --force</code></a>. This is by far the most
+        <a href="/docs/agents#reroll"><code>swarmshell init --force</code></a>. This is by far the most
         likely reason you see nothing.
       </div>
 
       <h2 id="tui-stacks">Grouped by stack</h2>
       <p>
         <strong>Grouped by stack.</strong> <code>docker stack deploy</code> labels every
-        service it creates with <code>com.docker.stack.namespace</code>. swarmexec reads
+        service it creates with <code>com.docker.stack.namespace</code>. swarmshell reads
         that label off the service spec the manager already returned — Swarm has no stack
         object, and this is the only link — and nests the tree three levels deep:
         <strong>stack&nbsp;→ service&nbsp;→ container</strong>. A stack row shows the stack
@@ -436,7 +436,7 @@ mem    88% of 8GiB limit
       <p>
         Swarm pins <code>:latest</code> to a digest at
         deploy time, so a service tagged <code>:latest</code> actually runs a fixed image.
-        swarmexec resolves that against the registry (using your local docker credentials) and
+        swarmshell resolves that against the registry (using your local docker credentials) and
         annotates the image in the <a href="#tui-image">detail block</a>, <strong>right after
         the image reference</strong>: the
         <strong>real version</strong> in parentheses — read from the image's
@@ -530,7 +530,7 @@ mem    88% of 8GiB limit
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

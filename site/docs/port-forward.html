@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec port-forward — port-forward to a Docker Swarm container without publishing</title>
+  <title>swarmshell port-forward — port-forward to a Docker Swarm container without publishing</title>
   <meta name="description" content="Forward a local TCP port to a port inside a container anywhere in a Docker Swarm, without publishing it: syntax, flags and loopback binding.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/port-forward">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec port-forward — port-forward to a Docker Swarm container without publishing">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell port-forward — port-forward to a Docker Swarm container without publishing">
   <meta property="og:description" content="Forward a local TCP port to a port inside a container anywhere in a Docker Swarm, without publishing it: syntax, flags and loopback binding.">
   <meta property="og:url" content="https://swarmshell.dev/docs/port-forward">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec port-forward — port-forward to a Docker Swarm container without publishing">
+  <meta name="twitter:title" content="swarmshell port-forward — port-forward to a Docker Swarm container without publishing">
   <meta name="twitter:description" content="Forward a local TCP port to a port inside a container anywhere in a Docker Swarm, without publishing it: syntax, flags and loopback binding.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
@@ -30,7 +30,7 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec port-forward — port-forward to a Docker Swarm container without publishing",
+        "headline": "swarmshell port-forward — port-forward to a Docker Swarm container without publishing",
         "description": "Forward a local TCP port to a port inside a container anywhere in a Docker Swarm, without publishing it: syntax, flags and loopback binding.",
         "url": "https://swarmshell.dev/docs/port-forward",
         "inLanguage": "en",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,7 +102,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › port-forward into the Swarm</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › port-forward into the Swarm</p>
       <h1>port-forward into the Swarm<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">A local port onto a container port nobody published.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
@@ -115,7 +115,7 @@
         the target resolves to), not across replicas. Bound to <code>127.0.0.1</code> by
         default. Press <kbd>Ctrl-C</kbd> to stop.
       </p>
-      <div class="cmd">swarmexec port-forward [flags] <span class="k">&lt;target&gt;</span> [local:]remote</div>
+      <div class="cmd">swarmshell port-forward [flags] <span class="k">&lt;target&gt;</span> [local:]remote</div>
       <div class="tablewrap"><table>
         <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
@@ -124,8 +124,8 @@
           <tr><td><code>--connect-timeout</code></td><td><code>10s</code></td><td>timeout for connecting to the agent</td></tr>
         </tbody>
       </table></div>
-      <div class="prompt"><span class="c">$</span> swarmexec port-forward db 5432             <span class="o"># localhost:5432 → container:5432</span>
-<span class="c">$</span> swarmexec pf web 9090:8080                  <span class="o"># localhost:9090 → container:8080</span></div>
+      <div class="prompt"><span class="c">$</span> swarmshell port-forward db 5432             <span class="o"># localhost:5432 → container:5432</span>
+<span class="c">$</span> swarmshell pf web 9090:8080                  <span class="o"># localhost:9090 → container:8080</span></div>
       <p>
         How it works: the agent starts a short-lived <strong>sidecar</strong> container in
         the target's network namespace (the agent's own image, labelled
@@ -214,7 +214,7 @@
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

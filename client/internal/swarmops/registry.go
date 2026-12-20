@@ -16,7 +16,7 @@ import (
 	"github.com/google/go-containerregistry/pkg/crane"
 	v1 "github.com/google/go-containerregistry/pkg/v1"
 
-	"swarmexec/client/internal/imageref"
+	"swarmshell/client/internal/imageref"
 )
 
 // Registry version checks: a swarm service deployed from `repo:latest` has its

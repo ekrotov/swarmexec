@@ -4,10 +4,10 @@
 // Package version holds build and protocol version information.
 package version
 
-import "swarmexec/internal/pb"
+import "swarmshell/internal/pb"
 
 // Version is the agent build version, overridable at build time via
-// -ldflags "-X swarmexec/agent/internal/version.Version=...".
+// -ldflags "-X swarmshell/agent/internal/version.Version=...".
 var Version = "dev"
 
 // Protocol is the wire-protocol version (CONTRACT.md §7). A constant, not a

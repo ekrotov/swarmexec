@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"swarmexec/client/internal/swarmapi"
+	"swarmshell/client/internal/swarmapi"
 
 	"github.com/moby/moby/api/types/swarm"
 	"github.com/moby/moby/client"

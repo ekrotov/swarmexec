@@ -1,7 +1,7 @@
 // Copyright 2026 Cloud Surfers GmbH
 // SPDX-License-Identifier: Apache-2.0
 
-// Package clientlog is the swarmexec client's logging + lightweight
+// Package clientlog is the swarmshell client's logging + lightweight
 // instrumentation layer. It keeps the most recent records in an in-memory ring
 // buffer (fed to the interactive TUI's toggleable log viewer) and, optionally,
 // mirrors them to a file. The TUI must never log to stdout/stderr — those belong
@@ -112,13 +112,13 @@ func L() *slog.Logger { return std.Load() }
 // Ring returns the in-memory buffer (nil until Init runs).
 func RingBuffer() *Ring { return ring.Load() }
 
-// DefaultLogPath mirrors the config file location: a swarmexec.log next to
+// DefaultLogPath mirrors the config file location: a swarmshell.log next to
 // config.yaml. Callers pass it as the default for --client-log-file.
 func DefaultLogPath(configPath string) string {
 	if configPath == "" {
 		return ""
 	}
-	return filepath.Join(filepath.Dir(configPath), "swarmexec.log")
+	return filepath.Join(filepath.Dir(configPath), "swarmshell.log")
 }
 
 // Timed records the outcome of an instrumented operation: an error logs at

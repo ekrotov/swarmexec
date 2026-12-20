@@ -10,7 +10,7 @@ import (
 	"github.com/moby/moby/api/types/mount"
 	"github.com/moby/moby/api/types/swarm"
 
-	"swarmexec/internal/deploy"
+	"swarmshell/internal/deploy"
 )
 
 // Drift compares the agent service running in a cluster against the shape
@@ -55,7 +55,7 @@ func (f Finding) String() string {
 // DriftHint is what an operator does about a Finding. It names the cost
 // because `init --force` rebuilds the spec from flags and drops anything
 // edited into the service by hand.
-const DriftHint = "run `swarmexec init --force` to rewrite the agent service " +
+const DriftHint = "run `swarmshell init --force` to rewrite the agent service " +
 	"(it rebuilds the spec from flags, so hand edits to the service are lost)"
 
 // driftMounts checks the two binds the agent cannot work without: the Docker

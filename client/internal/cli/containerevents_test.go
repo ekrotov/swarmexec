@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	pb "swarmexec/internal/pb"
+	pb "swarmshell/internal/pb"
 )
 
 // The events worth a line are the ones the container did on its own. Docker

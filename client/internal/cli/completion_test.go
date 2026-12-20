@@ -10,7 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/resolve"
 )
 
 // A completion attached to a path that is not in the tree is a no-op nobody

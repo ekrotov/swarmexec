@@ -9,8 +9,8 @@ import (
 
 	"github.com/gdamore/tcell/v2"
 
-	"swarmexec/client/internal/clusterread"
-	"swarmexec/client/internal/resolve"
+	"swarmshell/client/internal/clusterread"
+	"swarmshell/client/internal/resolve"
 )
 
 // T-18: the Nodes tab's CPU% and MEM% come from the usage pass the tree

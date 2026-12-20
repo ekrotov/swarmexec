@@ -13,8 +13,8 @@ import (
 	"github.com/moby/moby/api/types/container"
 	"google.golang.org/grpc/codes"
 
-	"swarmexec/agent/internal/auth"
-	"swarmexec/internal/pb"
+	"swarmshell/agent/internal/auth"
+	"swarmshell/internal/pb"
 )
 
 // swarmTaskFake is a fake daemon holding one swarm task container ("task1")

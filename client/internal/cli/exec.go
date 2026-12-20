@@ -16,13 +16,13 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"swarmexec/client/internal/agentcall"
-	"swarmexec/client/internal/endpoint"
-	"swarmexec/client/internal/resolve"
-	"swarmexec/client/internal/session"
-	cterm "swarmexec/client/internal/term"
-	"swarmexec/internal/dockerfmt"
-	pb "swarmexec/internal/pb"
+	"swarmshell/client/internal/agentcall"
+	"swarmshell/client/internal/endpoint"
+	"swarmshell/client/internal/resolve"
+	"swarmshell/client/internal/session"
+	cterm "swarmshell/client/internal/term"
+	"swarmshell/internal/dockerfmt"
+	pb "swarmshell/internal/pb"
 )
 
 type execFlags struct {
@@ -56,9 +56,9 @@ printed and nothing runs. Name a slot to skip the question.
 
 With no command it opens /bin/sh, with a TTY when stdin is a terminal. The
 remote command's exit code is passed through.`,
-		Example: "  swarmexec exec web -- sh\n" +
-			"  swarmexec exec web.2 -- cat /etc/hostname\n" +
-			"  swarmexec exec -u root -w /app web -- ls -la",
+		Example: "  swarmshell exec web -- sh\n" +
+			"  swarmshell exec web.2 -- cat /etc/hostname\n" +
+			"  swarmshell exec -u root -w /app web -- ls -la",
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runExec(cmd, g, f, args)

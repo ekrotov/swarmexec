@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec TUI — the Volumes, Forwards, Networks, Secrets and Configs tabs</title>
-  <meta name="description" content="The Volumes, Forwards, Networks, Secrets and Configs tabs of the swarmexec TUI for Docker Swarm, including the secret editor and the live forward list.">
+  <title>swarmshell TUI — the Volumes, Forwards, Networks, Secrets and Configs tabs</title>
+  <meta name="description" content="The Volumes, Forwards, Networks, Secrets and Configs tabs of the swarmshell TUI for Docker Swarm, including the secret editor and the live forward list.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/tui-tabs">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec TUI — the Volumes, Forwards, Networks, Secrets and Configs tabs">
-  <meta property="og:description" content="The Volumes, Forwards, Networks, Secrets and Configs tabs of the swarmexec TUI for Docker Swarm, including the secret editor and the live forward list.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell TUI — the Volumes, Forwards, Networks, Secrets and Configs tabs">
+  <meta property="og:description" content="The Volumes, Forwards, Networks, Secrets and Configs tabs of the swarmshell TUI for Docker Swarm, including the secret editor and the live forward list.">
   <meta property="og:url" content="https://swarmshell.dev/docs/tui-tabs">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec TUI — the Volumes, Forwards, Networks, Secrets and Configs tabs">
-  <meta name="twitter:description" content="The Volumes, Forwards, Networks, Secrets and Configs tabs of the swarmexec TUI for Docker Swarm, including the secret editor and the live forward list.">
+  <meta name="twitter:title" content="swarmshell TUI — the Volumes, Forwards, Networks, Secrets and Configs tabs">
+  <meta name="twitter:description" content="The Volumes, Forwards, Networks, Secrets and Configs tabs of the swarmshell TUI for Docker Swarm, including the secret editor and the live forward list.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -30,8 +30,8 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec TUI — the Volumes, Forwards, Networks, Secrets and Configs tabs",
-        "description": "The Volumes, Forwards, Networks, Secrets and Configs tabs of the swarmexec TUI for Docker Swarm, including the secret editor and the live forward list.",
+        "headline": "swarmshell TUI — the Volumes, Forwards, Networks, Secrets and Configs tabs",
+        "description": "The Volumes, Forwards, Networks, Secrets and Configs tabs of the swarmshell TUI for Docker Swarm, including the secret editor and the live forward list.",
         "url": "https://swarmshell.dev/docs/tui-tabs",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,7 +102,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › TUI: Volumes, Forwards, Networks, Secrets, Configs</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › TUI: Volumes, Forwards, Networks, Secrets, Configs</p>
       <h1>TUI: Volumes, Forwards, Networks, Secrets, Configs<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">The other resource tabs, key by key.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
@@ -176,7 +176,7 @@
         front</strong>, naming the forward that holds it and the cluster it belongs to
         — the form stays open so you can pick another port. The operating system's
         own "address already in use" is kept for the case it is right about: a port
-        held by some other program, which swarmexec cannot name.
+        held by some other program, which swarmshell cannot name.
       </p>
 
       <p>
@@ -255,7 +255,7 @@
         Creating a network (<kbd>n</kbd>) runs the same check first. If the entered subnet
         contains node addresses or overlaps the underlay or an existing network, a
         <em>Create anyway?</em> dialog lists the findings instead of creating directly.
-        With the subnet left empty on an overlay network, swarmexec reads the swarm's
+        With the subnet left empty on an overlay network, swarmshell reads the swarm's
         default address pool (<code>10.0.0.0/8</code> when none was set at init); if node
         addresses or the underlay lie inside it, it warns that Docker will pick a /24 from
         that pool which may overlap the hosts, and suggests an explicit subnet — you can
@@ -281,7 +281,7 @@
         Every node's daemon keeps its own copy (networkdb) of an overlay network's
         endpoints — each one an IP and a MAC. A node that missed a departure keeps the
         departed endpoint, and its traffic to that address goes nowhere; the manager has
-        long forgotten it. On entering the tab (and on <kbd>r</kbd>) swarmexec asks every
+        long forgotten it. On entering the tab (and on <kbd>r</kbd>) swarmshell asks every
         node's agent once, in the background, for its view of all overlay networks
         (the <code>NetworkEndpoints</code> RPC, policy action <code>network.inspect</code>)
         and compares it with the manager's tasks. The <code>CONTAINERS</code> cell then reads
@@ -376,7 +376,7 @@
       <div class="tablewrap"><table>
         <thead><tr><th>Keys</th><th>Action</th></tr></thead>
         <tbody>
-          <tr><td><kbd>:r</kbd> file</td><td>insert a <strong>local</strong> file at the cursor (also <kbd>:read</kbd>; <code>~</code> expands to your home directory, a relative path is relative to where swarmexec runs) — the practical way to make a secret from a certificate, a key or a JSON file</td></tr>
+          <tr><td><kbd>:r</kbd> file</td><td>insert a <strong>local</strong> file at the cursor (also <kbd>:read</kbd>; <code>~</code> expands to your home directory, a relative path is relative to where swarmshell runs) — the practical way to make a secret from a certificate, a key or a JSON file</td></tr>
           <tr><td><kbd>Ctrl-S</kbd> <kbd>:w</kbd></td><td>create the secret (also <kbd>:wq</kbd>, <kbd>:x</kbd>, <kbd>ZZ</kbd>; <kbd>Ctrl-S</kbd> works in Name and Labels too). An empty name, malformed labels, an empty value or one over the limit is reported on the status line and the dialog stays open</td></tr>
           <tr><td><kbd>:q</kbd> <kbd>:q!</kbd></td><td>cancel; <kbd>:q</kbd> refuses once anything was entered (the name and labels count), <kbd>:q!</kbd> discards it</td></tr>
         </tbody>
@@ -430,7 +430,7 @@
       </p>
       <p>
         <strong>USED BY</strong> is derived exactly the way the Secrets tab derives it: swarm
-        keeps <strong>no reverse index</strong> from a config to its consumers, so swarmexec
+        keeps <strong>no reverse index</strong> from a config to its consumers, so swarmshell
         reads the service specs (one <code>ServiceList</code>) and matches a reference by
         config <strong>ID or name</strong> — a spec may carry either form, so both are looked
         up and merged. Best-effort: if the service list can't be read, the configs still
@@ -515,7 +515,7 @@
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

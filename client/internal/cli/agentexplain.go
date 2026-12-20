@@ -9,9 +9,9 @@ import (
 	"regexp"
 	"strings"
 
-	"swarmexec/client/internal/agenterr"
-	"swarmexec/client/internal/config"
-	"swarmexec/client/internal/swarmops"
+	"swarmshell/client/internal/agenterr"
+	"swarmshell/client/internal/config"
+	"swarmshell/client/internal/swarmops"
 )
 
 // The ways this package hands an agent error to agenterr.Explain. They differ
@@ -41,11 +41,11 @@ var agentDialFailure = regexp.MustCompile(`cannot reach agent on (\S+) \(`)
 // nothing is lost by shortening it on screen.
 //
 // A dial failure becomes "agent not reachable on host:9443: connection
-// refused — swarmexec doctor"; any other error keeps its first line.
+// refused — swarmshell doctor"; any other error keeps its first line.
 func shortAgentError(err error) string {
 	msg := err.Error()
 	if m := agentDialFailure.FindStringSubmatch(msg); m != nil {
-		return fmt.Sprintf("agent not reachable on %s: %s — swarmexec doctor", m[1], innermostCause(msg))
+		return fmt.Sprintf("agent not reachable on %s: %s — swarmshell doctor", m[1], innermostCause(msg))
 	}
 	first, _, _ := strings.Cut(msg, "\n")
 	return first

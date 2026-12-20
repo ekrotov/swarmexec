@@ -19,10 +19,10 @@ import (
 	"github.com/moby/moby/client"
 	"github.com/moby/moby/client/pkg/versions"
 
-	"swarmexec/client/internal/dockerctx"
+	"swarmshell/client/internal/dockerctx"
 )
 
-// swarmexec reaches a cluster over TWO channels, and both of them have to lead
+// swarmshell reaches a cluster over TWO channels, and both of them have to lead
 // to the same place:
 //
 //   - the manager API, through the Docker client;
@@ -77,7 +77,7 @@ func Resolve(contextName string) Docker {
 	}
 }
 
-// minAPI is the oldest Docker Engine API swarmexec supports, and 1.40 is
+// minAPI is the oldest Docker Engine API swarmshell supports, and 1.40 is
 // Docker Engine 19.03 (2019).
 //
 // Three reasons for this number rather than a lower one. It is where the docker
@@ -91,7 +91,7 @@ func Resolve(contextName string) Docker {
 // Two features need MORE than this from the node's own daemon — resource usage
 // and the per-node image view, which want 1.41 and 1.42. Those degrade rather
 // than fail: they stay empty and say so. The floor here is about whether
-// swarmexec can do its job at all.
+// swarmshell can do its job at all.
 const minAPI = "1.40"
 
 // minEngine is the release that speaks minAPI, for an error message
@@ -128,7 +128,7 @@ func checkAPIVersion(ctx context.Context, c *client.Client) error {
 	}
 	if versions.LessThan(ping.APIVersion, minAPI) {
 		return fmt.Errorf(
-			"this Docker daemon speaks API %s; swarmexec needs at least API %s (Docker Engine %s or newer)",
+			"this Docker daemon speaks API %s; swarmshell needs at least API %s (Docker Engine %s or newer)",
 			ping.APIVersion, minAPI, minEngine)
 	}
 	return nil

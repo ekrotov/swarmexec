@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>swarmexec TUI — the Nodes tab, node prune and prune schedule</title>
-  <meta name="description" content="The Nodes tab of the swarmexec TUI: node state and resources, what each node could reclaim, pruning a node per category, and the cluster-wide prune schedule.">
+  <title>swarmshell TUI — the Nodes tab, node prune and prune schedule</title>
+  <meta name="description" content="The Nodes tab of the swarmshell TUI: node state and resources, what each node could reclaim, pruning a node per category, and the cluster-wide prune schedule.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://swarmshell.dev/docs/tui-nodes">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="swarmexec">
-  <meta property="og:title" content="swarmexec TUI — the Nodes tab, node prune and prune schedule">
-  <meta property="og:description" content="The Nodes tab of the swarmexec TUI: node state and resources, what each node could reclaim, pruning a node per category, and the cluster-wide prune schedule.">
+  <meta property="og:site_name" content="swarmshell">
+  <meta property="og:title" content="swarmshell TUI — the Nodes tab, node prune and prune schedule">
+  <meta property="og:description" content="The Nodes tab of the swarmshell TUI: node state and resources, what each node could reclaim, pruning a node per category, and the cluster-wide prune schedule.">
   <meta property="og:url" content="https://swarmshell.dev/docs/tui-nodes">
   <meta property="og:image" content="https://swarmshell.dev/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="swarmexec — every container in your Swarm, one terminal away.">
+  <meta property="og:image:alt" content="swarmshell — every container in your Swarm, one terminal away.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="swarmexec TUI — the Nodes tab, node prune and prune schedule">
-  <meta name="twitter:description" content="The Nodes tab of the swarmexec TUI: node state and resources, what each node could reclaim, pruning a node per category, and the cluster-wide prune schedule.">
+  <meta name="twitter:title" content="swarmshell TUI — the Nodes tab, node prune and prune schedule">
+  <meta name="twitter:description" content="The Nodes tab of the swarmshell TUI: node state and resources, what each node could reclaim, pruning a node per category, and the cluster-wide prune schedule.">
   <meta name="twitter:image" content="https://swarmshell.dev/og-image.png">
   <meta name="color-scheme" content="light dark">
   <script type="application/ld+json">
@@ -30,8 +30,8 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "headline": "swarmexec TUI — the Nodes tab, node prune and prune schedule",
-        "description": "The Nodes tab of the swarmexec TUI: node state and resources, what each node could reclaim, pruning a node per category, and the cluster-wide prune schedule.",
+        "headline": "swarmshell TUI — the Nodes tab, node prune and prune schedule",
+        "description": "The Nodes tab of the swarmshell TUI: node state and resources, what each node could reclaim, pruning a node per category, and the cluster-wide prune schedule.",
         "url": "https://swarmshell.dev/docs/tui-nodes",
         "inLanguage": "en",
         "image": "https://swarmshell.dev/og-image.png",
@@ -42,7 +42,7 @@
         },
         "about": {
           "@type": "SoftwareApplication",
-          "name": "swarmexec",
+          "name": "swarmshell",
           "url": "https://swarmshell.dev/"
         }
       },
@@ -52,7 +52,7 @@
           {
             "@type": "ListItem",
             "position": 1,
-            "name": "swarmexec",
+            "name": "swarmshell",
             "item": "https://swarmshell.dev/"
           },
           {
@@ -84,12 +84,12 @@
   <a class="skip" href="#main">Skip to content</a>
   <a class="skip" href="#docside">Skip to the docs list and search</a>
 <header class="rail">
-  <a class="mark" href="/" aria-label="swarmexec home">
+  <a class="mark" href="/" aria-label="swarmshell home">
     <svg viewBox="0 0 100 100" aria-hidden="true" width="22" height="22">
       <path d="M28 33 L48 50 L28 67" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="54" y="61" width="26" height="9" rx="4.5" fill="currentColor"/>
     </svg>
-    <span>swarmexec</span>
+    <span>swarmshell</span>
   </a>
   <nav class="rail-nav" aria-label="Main">
     <a href="/docs" aria-current="true">Docs</a>
@@ -102,7 +102,7 @@
 </header>
   <main id="main">
     <div class="card">
-      <p class="crumbs"><a href="/">swarmexec</a> › <a href="/docs">Docs</a> › TUI: the Nodes tab</p>
+      <p class="crumbs"><a href="/">swarmshell</a> › <a href="/docs">Docs</a> › TUI: the Nodes tab</p>
       <h1>TUI: the Nodes tab<span class="cursor" aria-hidden="true">_</span></h1>
       <p class="tagline">Every node, what it holds, and what it could give back.</p>
       <p class="docjump"><a href="#docside">Search the docs, or see all pages ↓</a></p>
@@ -126,7 +126,7 @@
       </p>
       <p>
         Every action on this tab has a command-line twin under
-        <a href="/docs/volumes#node"><code>swarmexec node</code></a>: <code>node ls</code>
+        <a href="/docs/volumes#node"><code>swarmshell node</code></a>: <code>node ls</code>
         for the list, <code>node prune</code>, <code>node update --availability</code> /
         <code>--label-add</code> / <code>--label-rm</code>, and <code>node prune-schedule</code>.
       </p>
@@ -183,7 +183,7 @@
         closes with a line naming their share: <em>outside swarm (counted in the bars
         above): 3 container(s), 2.10 cores, 4GiB</em>. Without it a node can sit at 90%
         with every service on it idle and nothing on screen explaining the gap. It is a
-        total, not a list; <a href="/docs/agents#stats"><code>swarmexec stats --all</code></a>
+        total, not a list; <a href="/docs/agents#stats"><code>swarmshell stats --all</code></a>
         names the individual containers. The line stays away when nothing outside swarm is
         running, and also while the service tree has not been loaded — swarm and non-swarm
         are told apart by the task list, and without it every container would read as a
@@ -205,7 +205,7 @@
         block exists because images are the one node-local resource the cluster side cannot
         see <em>at all</em>: the manager API has no view of images whatsoever, unlike
         volumes, which it at least knows are mounted. Volumes could already be managed
-        cluster-wide from swarmexec; a node quietly filling up with old layers could not
+        cluster-wide from swarmshell; a node quietly filling up with old layers could not
         even be seen. It loads on its own, in parallel with the node list, so it appears a
         moment after the rest of the overlay.
       </p>
@@ -264,7 +264,7 @@
         <strong>Where the numbers come from.</strong> They are read from the same source
         <code>docker system df</code> reports from, and match it exactly — verified on a
         real node at 56 images, 32.70&nbsp;GB on disk, 22.99&nbsp;GB reclaimable. In
-        particular swarmexec does <strong>not</strong> add up the individual image sizes: an
+        particular swarmshell does <strong>not</strong> add up the individual image sizes: an
         image's size includes every layer it is built from, and layers are shared, so that
         sum over-reports badly — during development it claimed 32.7&nbsp;GB where the daemon
         said 22.2&nbsp;GB. One caveat worth stating: the <em>untagged-only</em> figure is a
@@ -280,7 +280,7 @@
         unused image) such an agent still understands. Update the agent image — the
         agent service spec did not change, so <code>init --force</code> is not needed.
         A node whose agent does not answer at all shows the first cause on one line —
-        <em>agent not reachable on 10.0.1.5:9443: connection refused — swarmexec
+        <em>agent not reachable on 10.0.1.5:9443: connection refused — swarmshell
         doctor</em> — and the full error goes to the client log (<kbd>`</kbd>).
       </p>
       <p id="pruneschedule">
@@ -307,7 +307,7 @@
         rule such as <code>deny: [volume.prune]</code> also covers the schedule) and
         audited with <code>trigger=schedule</code>. The node detail shows the schedule as
         that node's agent sees it, the next run, and the last run with what it freed per
-        category and any error. <code>swarmexec init --force</code> keeps the labels; the
+        category and any error. <code>swarmshell init --force</code> keeps the labels; the
         CLI equivalent is <a href="/docs/volumes#pruneschedulecmd"><code>node prune-schedule</code></a>.
       </p>
       <div class="tablewrap"><table>
@@ -402,7 +402,7 @@
   <footer>
     <span>Current release: <strong>__VERSION__</strong></span> ·
     <a href="/docker-swarm-exec-alternatives">compare</a> ·
-    pull the agent: <code>docker pull logleio/swarmexec-agent:latest</code><br>
+    pull the agent: <code>docker pull swarmshell/agent:latest</code><br>
     <a href="https://github.com/ekrotov/swarmexec" data-umami-event="repo-github">github.com/ekrotov/swarmexec</a>
     (mirrored from <a href="https://gitlab.logle.io/cs-public/swarm-remote-exec">gitlab.logle.io</a>)
     · <a href="/">home</a><br>

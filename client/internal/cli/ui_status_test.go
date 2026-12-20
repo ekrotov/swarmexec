@@ -38,13 +38,13 @@ func TestClusterSummaryColoursTheAgentCount(t *testing.T) {
 	}{
 		{3, 3, "[aqua]3/3", ""},
 		{3, 2, "[yellow]2/3", ""},
-		{3, 0, "[red]0/3", "swarmexec init"},
+		{3, 0, "[red]0/3", "swarmshell init"},
 	} {
 		got := clusterSummary(c.nodes, c.agents)
 		if !strings.Contains(got, c.color) {
 			t.Errorf("clusterSummary(%d, %d) = %q, want %q", c.nodes, c.agents, got, c.color)
 		}
-		if has := strings.Contains(got, "swarmexec init"); has != (c.hint != "") {
+		if has := strings.Contains(got, "swarmshell init"); has != (c.hint != "") {
 			t.Errorf("clusterSummary(%d, %d) = %q: init hint present = %v", c.nodes, c.agents, got, has)
 		}
 	}
@@ -68,7 +68,7 @@ func TestNodeVolumeCountUnknownIsADash(t *testing.T) {
 // not gRPC's nested transport text over three wrapped lines.
 func TestShortAgentError(t *testing.T) {
 	dial := errors.New(`cannot reach agent on 192.168.188.22:9443 (mTLS/connection error: connection error: desc = "transport: Error while dialing: dial tcp 192.168.188.22:9443: connect: connection refused")`)
-	want := "agent not reachable on 192.168.188.22:9443: connection refused — swarmexec doctor"
+	want := "agent not reachable on 192.168.188.22:9443: connection refused — swarmshell doctor"
 	if got := shortAgentError(dial); got != want {
 		t.Errorf("shortAgentError(dial) = %q, want %q", got, want)
 	}
