@@ -53,7 +53,13 @@ const (
 	// RotateMarkerLabel is set on the temporary secret, valued with the name
 	// it stands in for. A NAME_rotating without it is someone else's secret,
 	// and is left alone.
-	RotateMarkerLabel = "swarmshell.rotating-for"
+	//
+	// It keeps the name the client had before v2.0.0 on purpose: a rotation
+	// interrupted by an older client left this label on the cluster, and that
+	// is exactly the state the resume path reads. Under a new name the
+	// temporary secret would look like someone else's, so the rotation could
+	// never be finished — the one case this label exists for.
+	RotateMarkerLabel = "swarmexec.rotating-for"
 	// RotateSteps is the number of steps progress is counted in.
 	RotateSteps = 6
 	// maxSecretNameLen is swarm's limit on an object name.

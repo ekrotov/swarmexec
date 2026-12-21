@@ -32,7 +32,7 @@ func newPruneScheduleCmd(g *globalFlags, path string) *cobra.Command {
 		Long: "The agents can prune their node on a schedule: stopped containers, unused\n" +
 			"images, build cache and unused local networks by default; volumes only when\n" +
 			"added explicitly. The schedule is stored as container labels on the agent\n" +
-			"service (swarmshell.prune.*), so setting it restarts the agents one by one.",
+			"service (swarmexec.prune.*), so setting it restarts the agents one by one.",
 	})
 	cmd.AddCommand(&cobra.Command{
 		Use:   "show",

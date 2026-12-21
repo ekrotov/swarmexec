@@ -596,7 +596,7 @@ swarmshell node prune worker-1 --containers-until 2h</div>
       <p class="clishort">Show or set the cluster-wide prune schedule the agents run</p>
       <div class="cmd">swarmshell node prune-schedule [flags]
 swarmshell node prune-schedule [command]</div>
-      <p>The agents can prune their node on a schedule: stopped containers, unused images, build cache and unused local networks by default; volumes only when added explicitly. The schedule is stored as container labels on the agent service (swarmshell.prune.*), so setting it restarts the agents one by one.</p>
+      <p>The agents can prune their node on a schedule: stopped containers, unused images, build cache and unused local networks by default; volumes only when added explicitly. The schedule is stored as container labels on the agent service (swarmexec.prune.*), so setting it restarts the agents one by one.</p>
       <p class="climeta">Subcommands</p>
       <ul class="clisubs">
         <li><a href="#node-prune-schedule-set"><code>swarmshell node prune-schedule set</code></a> — Set (and enable) the schedule; flags not given keep their current value</li>

@@ -32,7 +32,13 @@ import (
 
 // Prefix is common to every schedule label; a label with it belongs to this
 // package, which is how the editor and `init --force` find them all.
-const Prefix = "swarmshell.prune."
+//
+// It keeps the name the client had before v2.0.0 on purpose: these labels sit
+// on the agent service in the cluster, written by whichever version configured
+// the schedule. Reading a different prefix would make every schedule already
+// out there invisible — the editor would show none, and `init --force` would
+// drop them while claiming to carry them over.
+const Prefix = "swarmexec.prune."
 
 // The labels. No label at all means "disabled".
 const (
