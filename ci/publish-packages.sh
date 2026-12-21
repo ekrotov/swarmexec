@@ -8,6 +8,10 @@
 #   GITHUB_TAP_REPO        owner/repo of the Homebrew tap, e.g. ekrotov/homebrew-swarmshell
 #   GITHUB_SCOOP_REPO      owner/repo of the Scoop bucket, e.g. ekrotov/scoop-swarmshell
 #   GITHUB_PACKAGES_TOKEN  token that may push to both (falls back to GITHUB_MIRROR_TOKEN)
+#
+# Each repository also gets the README generated beside the formula and the
+# manifest: they hold one generated file each, so without it a visitor lands on
+# a bare formula with nothing saying what the project is.
 #   GIT_REMOTE_BASE        test hook: where the repos live (default https://github.com)
 #
 # A repository that is not configured is skipped with a note, so either one can
@@ -106,10 +110,12 @@ publish() {
 rc=0
 publish "${GITHUB_TAP_REPO:-}" "Homebrew" Formula/swarmexec.rb \
 	"$PWD/$dir/swarmshell.rb:Formula/swarmshell.rb" \
-	"$PWD/$dir/formula_renames.json:formula_renames.json" || rc=1
+	"$PWD/$dir/formula_renames.json:formula_renames.json" \
+	"$PWD/$dir/tap-README.md:README.md" || rc=1
 # Scoop has no rename map: the old manifest stays so an installed swarmexec
 # keeps updating, and it names the same binaries as the new one.
 publish "${GITHUB_SCOOP_REPO:-}" "Scoop" - \
 	"$PWD/$dir/swarmshell.json:bucket/swarmshell.json" \
-	"$PWD/$dir/swarmshell.json:bucket/swarmexec.json" || rc=1
+	"$PWD/$dir/swarmshell.json:bucket/swarmexec.json" \
+	"$PWD/$dir/scoop-README.md:README.md" || rc=1
 exit $rc
