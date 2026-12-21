@@ -707,17 +707,25 @@ release-publish:
     - *semver-tag
 
 # ----------------------------------------------------------------------------
-# dockerhub-description — sync the Docker Hub repo's short + full description
+# dockerhub-description — sync the Docker Hub repos' short + full description
 # from dockerhub/overview.md on every stable release.
 #
-# NB: the Hub "update description" API rejects Personal Access Tokens, so this
-# uses password login (DOCKERHUB_PASSWORD) — use a dedicated bot account
-# without 2FA that has write access to the repo. The job is skipped (not
-# failed) when the password isn't configured, so image pushes still work.
+# Two repos, two logins. The description API needs ADMIN on the repository, and
+# a collaborator on a personal account never has it — Docker grants
+# collaborators push and pull and nothing else. So each repo is written by the
+# account that owns it. (The image push is different: one token covers both
+# namespaces, because a registry login is per registry, not per namespace.)
+#
+# NB: the API rejects Personal Access Tokens here, so this uses password login
+# — use an account without 2FA. A missing pair is skipped, not failed.
+#
+# allow_failure, because the job runs after everything is published: a
+# description that did not land must not turn a finished release red.
 # ----------------------------------------------------------------------------
 dockerhub-description:
   stage: release
   image: $ALPINE_IMAGE
+  allow_failure: true
   needs:
     - !reference [.release-gate, needs]
     - job: agent-image
@@ -725,27 +733,51 @@ dockerhub-description:
     - apk add --no-cache curl jq >/dev/null
   script:
     - |
-      if [ -z "$DOCKERHUB_PASSWORD" ]; then
-        echo "DOCKERHUB_PASSWORD not set — skipping Docker Hub description sync."
-        exit 0
-      fi
-      # Repo path (namespace/name). Strip any docker.io/ prefix from an override.
-      REPO="${DOCKERHUB_IMAGE:-swarmshell/agent}"
-      REPO="${REPO#docker.io/}"
-      SHORT="Agent for swarmshell: docker exec, logs & port-forward into any Docker Swarm container, plus a TUI."
-      SHORT="$(printf '%s' "$SHORT" | cut -c1-100)"   # Hub caps short description at 100 chars
-      echo "syncing description for $REPO"
-      TOKEN="$(curl -sf -H 'Content-Type: application/json' \
-        -d "$(jq -n --arg u "$DOCKERHUB_USER" --arg p "$DOCKERHUB_PASSWORD" '{username:$u,password:$p}')" \
-        https://hub.docker.com/v2/users/login/ | jq -r .token)"
-      if [ -z "$TOKEN" ] || [ "$TOKEN" = "null" ]; then
-        echo "Docker Hub login failed (check DOCKERHUB_USER/DOCKERHUB_PASSWORD; a 2FA account cannot use password login)." >&2
-        exit 1
-      fi
-      curl -sf -X PATCH -H "Authorization: JWT $TOKEN" -H 'Content-Type: application/json' \
-        --data "$(jq -n --arg d "$SHORT" --rawfile f dockerhub/overview.md '{description:$d, full_description:$f}')" \
-        "https://hub.docker.com/v2/repositories/$REPO/" >/dev/null
-      echo "Docker Hub description updated for $REPO"
+      # sync <repo> <user> <password> <short description> <full description file>
+      sync() {
+        repo="${1#docker.io/}"; user="$2"; password="$3"; short="$4"; body="$5"
+        if [ -z "$user" ] || [ -z "$password" ]; then
+          echo "$repo: no password configured — skipping description sync."
+          return 0
+        fi
+        short="$(printf '%s' "$short" | cut -c1-100)"   # Hub caps the short description at 100 chars
+        token="$(curl -sS -H 'Content-Type: application/json' \
+          -d "$(jq -n --arg u "$user" --arg p "$password" '{username:$u,password:$p}')" \
+          https://hub.docker.com/v2/users/login/ | jq -r '.token // empty')"
+        if [ -z "$token" ]; then
+          echo "$repo: login as $user failed (a 2FA account cannot use password login)." >&2
+          return 1
+        fi
+        code="$(curl -sS -o /tmp/hubresp -w '%{http_code}' -X PATCH \
+          -H "Authorization: JWT $token" -H 'Content-Type: application/json' \
+          --data "$(jq -n --arg d "$short" --rawfile f "$body" '{description:$d, full_description:$f}')" \
+          "https://hub.docker.com/v2/repositories/$repo/")"
+        if [ "$code" = "200" ]; then
+          echo "$repo: description updated as $user."
+          return 0
+        fi
+        echo "$repo: PATCH returned HTTP $code as $user." >&2
+        if [ "$code" = "403" ] || [ "$code" = "401" ]; then
+          echo "$repo: $user is not an admin of this repository. On a personal account a collaborator can push images but cannot write the description — use the owning account's password." >&2
+        fi
+        head -c 300 /tmp/hubresp >&2; echo >&2
+        return 1
+      }
+
+      # The new repo is owned by the swarmshell account, the old one by the
+      # account that has always published this image; neither can write the
+      # other's description.
+      cat dockerhub/moved-notice.md dockerhub/overview.md > /tmp/legacy-overview.md
+      rc=0
+      sync "${DOCKERHUB_IMAGE:-swarmshell/agent}" \
+        "$DOCKERHUB_USER_SWARMSHELL" "$DOCKERHUB_PASSWORD_SWARMSHELL" \
+        "Agent for swarmshell: docker exec, logs & port-forward into any Docker Swarm container, plus a TUI." \
+        dockerhub/overview.md || rc=1
+      sync "${DOCKERHUB_LEGACY_IMAGE-logleio/swarmexec-agent}" \
+        "$DOCKERHUB_USER" "$DOCKERHUB_PASSWORD" \
+        "Moved to swarmshell/agent — exec, logs & port-forward into any Docker Swarm container." \
+        /tmp/legacy-overview.md || rc=1
+      exit $rc
   rules:
     # Stable releases only (skip prereleases like v1.2.3-rc.1).
     - if: '$CI_COMMIT_TAG =~ /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/'
