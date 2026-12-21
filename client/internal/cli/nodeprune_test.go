@@ -152,7 +152,7 @@ func TestReclaimSectionShowsFiguresAgeAndSchedule(t *testing.T) {
 			t.Errorf("section lacks %q:\n%s", want, got)
 		}
 	}
-	stats.Schedule = &pb.PruneSchedule{Error: "swarmshell.prune.schedule.times=\"x\": bad"}
+	stats.Schedule = &pb.PruneSchedule{Error: "swarmexec.prune.schedule.times=\"x\": bad"}
 	if got := reclaimSection(stats, nil, false, time.Now()); !strings.Contains(got, "invalid labels, schedule off") {
 		t.Errorf("invalid schedule not shown:\n%s", got)
 	}

@@ -78,7 +78,12 @@ func Exists(name string) bool {
 // ProxyJumpKey is the context-metadata key under which swarmshell stores an
 // ssh ProxyJump (comma-separated jump hosts). Docker ignores unknown metadata
 // keys, so this rides along in the standard context without breaking `docker`.
-const ProxyJumpKey = "swarmshell.ssh.proxyjump"
+//
+// It keeps the name the client had before v2.0.0 on purpose: the key is in
+// the docker context on disk, written when the context was created. Reading a
+// new one would silently drop the jump host from every context that exists,
+// and an ssh connection would then try to reach the manager directly.
+const ProxyJumpKey = "swarmexec.ssh.proxyjump"
 
 // CreateOptions describes a context to create. Host must carry a supported
 // scheme (ssh/tcp/unix/npipe). ProxyJump (ssh only) is stored so swarmshell can

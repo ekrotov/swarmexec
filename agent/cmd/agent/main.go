@@ -295,7 +295,7 @@ func buildServer(cfg *config.Config, d deps) (*agent, error) {
 			// agent nobody is watching costs nothing.
 			srv.StartStatsCache(ctx)
 			// What a prune would free, measured hourly, and the prune schedule
-			// read from this agent's own container labels (swarmshell.prune.*).
+			// read from this agent's own container labels (swarmexec.prune.*).
 			// Invalid labels disable the schedule; they never stop the agent.
 			srv.StartReclaimCache(ctx)
 			srv.StartPruneScheduler(ctx)
