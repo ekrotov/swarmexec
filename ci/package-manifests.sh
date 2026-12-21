@@ -8,8 +8,12 @@
 # <base-url> is the directory holding the release's binaries, e.g.
 # https://github.com/ekrotov/swarmexec/releases/download/v1.19.2
 #
-# It only WRITES the two files; ci/publish-packages.sh pushes them to the tap
-# and the bucket (the publish-packages CI job), when those are configured.
+# It only WRITES the files; ci/publish-packages.sh pushes them to the tap and
+# the bucket (the publish-packages CI job), when those are configured.
+#
+# Besides the formula and the manifest it writes the README each of those two
+# repositories gets. They hold nothing but a generated file, so without one a
+# visitor arrives at a bare formula and has to guess what the project is.
 set -eu
 
 tag=$1
@@ -17,6 +21,17 @@ base=${2%/}
 sums=$3
 out=$4
 version=${tag#v}
+
+# Where to send a reader. The source repository is the one the release's own
+# download URLs point at, so the README can never name a different one than
+# the formula does.
+src_repo=$(printf '%s' "$base" | sed -n 's|^https://github.com/\([^/]*/[^/]*\)/releases/.*|\1|p')
+src_repo=${src_repo:-ekrotov/swarmexec}
+# brew addresses a tap without the homebrew- prefix, so ekrotov/swarmshell is
+# the repository ekrotov/homebrew-swarmshell.
+tap_repo=${GITHUB_TAP_REPO:-ekrotov/homebrew-swarmshell}
+tap_name="${tap_repo%/*}/$(printf '%s' "${tap_repo#*/}" | sed 's/^homebrew-//')"
+scoop_repo=${GITHUB_SCOOP_REPO:-ekrotov/scoop-swarmshell}
 
 sum() {
 	h=$(awk -v n="$1" '$2 == n || $2 == "*"n { print $1 }' "$sums")
@@ -98,4 +113,54 @@ cat >"$out/formula_renames.json" <<'JSON'
 }
 JSON
 
-echo "wrote $out/swarmshell.rb, $out/swarmshell.json and $out/formula_renames.json for $tag"
+# The two package repositories hold one generated file each, so their README
+# is the only thing there written for a person. Short on purpose: it says what
+# the tool is, how to install it from here, and where everything else lives.
+cat >"$out/tap-README.md" <<EOF
+# swarmshell — Homebrew tap
+
+**\`docker exec\`, logs and port-forward for any container in a Docker Swarm** —
+from one terminal, without SSH to the node that runs the task and without
+publishing a port. Plus a terminal UI across several clusters. Apache-2.0.
+
+\`\`\`sh
+brew install $tap_name/swarmshell
+\`\`\`
+
+It installs as \`swarmshell\`, with \`swarmexec\` beside it as a symlink: the
+client was called swarmexec before v2.0.0, and the old name keeps existing
+scripts and aliases working.
+
+- **Website and documentation:** https://swarmshell.dev
+- **Source, issues and releases:** https://github.com/$src_repo
+- **Installing without Homebrew:** https://swarmshell.dev/docs/install
+
+This tap carries nothing but the formula, written by the release pipeline in
+the source repository. Report problems there, not here.
+EOF
+
+cat >"$out/scoop-README.md" <<EOF
+# swarmshell — Scoop bucket
+
+**\`docker exec\`, logs and port-forward for any container in a Docker Swarm** —
+from one terminal, without SSH to the node that runs the task and without
+publishing a port. Plus a terminal UI across several clusters. Apache-2.0.
+
+\`\`\`powershell
+scoop bucket add swarmshell https://github.com/$scoop_repo
+scoop install swarmshell
+\`\`\`
+
+It installs as \`swarmshell.exe\`, with \`swarmexec\` as a second name for the
+same binary: the client was called swarmexec before v2.0.0, and the old name
+keeps existing scripts working.
+
+- **Website and documentation:** https://swarmshell.dev
+- **Source, issues and releases:** https://github.com/$src_repo
+- **Installing without Scoop:** https://swarmshell.dev/docs/install
+
+This bucket carries nothing but the manifest, written by the release pipeline
+in the source repository. Report problems there, not here.
+EOF
+
+echo "wrote $out/swarmshell.rb, $out/swarmshell.json, $out/formula_renames.json and the two READMEs for $tag"
