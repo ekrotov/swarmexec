@@ -538,16 +538,55 @@ agent-image:
       # collaborator on the other's repository.
       HUB_IMAGE=""
       HUB_LEGACY_IMAGE=""
+      HUB_BASIC=""
       if [ -n "$DOCKERHUB_USER" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
         HUB_IMAGE="${DOCKERHUB_IMAGE:-docker.io/swarmshell/agent}"
         HUB_LEGACY_IMAGE="${DOCKERHUB_LEGACY_IMAGE-docker.io/logleio/swarmexec-agent}"
+        HUB_BASIC="$(printf '%s:%s' "$DOCKERHUB_USER" "$DOCKERHUB_TOKEN" | base64 | tr -d '\n')"
       fi
+      # On Docker Hub a version tag is immutable: it is written once and every
+      # later push to it is refused. Kaniko pushes all destinations or none, so
+      # a release job retried after a late failure dies on the very tag its own
+      # first run published — which is what happened to v2.0.1, where the build
+      # had already mirrored :v2.0.1 and then failed on :latest. Retrying it
+      # could never work again.
+      #
+      # So ask the registry first and drop the destinations that are already
+      # there. Only version tags are checked; :latest is mutable and a release
+      # always moves it. If the question cannot be answered (no network, no
+      # read access), the destination stays in and the push decides, exactly as
+      # before.
+      hub_pull_token() { # <repository>
+        _u="https://auth.docker.io/token?service=registry.docker.io&scope=repository:$1:pull"
+        _t=""
+        [ -n "$HUB_BASIC" ] && _t=$(wget -qO- --header="Authorization: Basic $HUB_BASIC" "$_u" 2>/dev/null |
+              sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+        # Both repositories are public, so an anonymous token answers the same
+        # question when the credentials are not accepted here.
+        [ -n "$_t" ] || _t=$(wget -qO- "$_u" 2>/dev/null | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+        printf '%s' "$_t"
+      }
+      hub_tag_exists() { # <repository, e.g. swarmshell/agent> <tag>
+        _t=$(hub_pull_token "$1")
+        [ -n "$_t" ] || return 1
+        wget -q -O /dev/null \
+          --header="Authorization: Bearer $_t" \
+          --header="Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json" \
+          "https://index.docker.io/v2/$1/manifests/$2" 2>/dev/null
+      }
+      hub_version_dest() { # <image, e.g. docker.io/swarmshell/agent>
+        if hub_tag_exists "${1#docker.io/}" "$VERSION"; then
+          echo "$1:$VERSION is already published — immutable, leaving it untouched" >&2
+        else
+          printf ' --destination %s:%s' "$1" "$VERSION"
+        fi
+      }
       if [ -n "$CI_COMMIT_TAG" ]; then
         # Release: primary tag = the git tag (e.g. v1.2.3).
         VERSION="$CI_COMMIT_TAG"
         DESTS="--destination $IMAGE:$VERSION"
-        [ -n "$HUB_IMAGE" ] && DESTS="$DESTS --destination $HUB_IMAGE:$VERSION"
-        [ -n "$HUB_LEGACY_IMAGE" ] && DESTS="$DESTS --destination $HUB_LEGACY_IMAGE:$VERSION"
+        [ -n "$HUB_IMAGE" ] && DESTS="$DESTS$(hub_version_dest "$HUB_IMAGE")"
+        [ -n "$HUB_LEGACY_IMAGE" ] && DESTS="$DESTS$(hub_version_dest "$HUB_LEGACY_IMAGE")"
         # Add :latest only for STABLE releases (a semver prerelease has a "-..."
         # segment before any "+build" metadata, e.g. v1.2.3-rc.1).
         base="${CI_COMMIT_TAG%%+*}"
