@@ -17,7 +17,7 @@
 #   gitlab    the GitLab release page's links point at those same files
 #   homebrew  the formula is at this version and its hashes are this build's
 #   scoop     the manifest is at this version and its hash is this build's
-#   dockerhub the agent image tag exists
+#   dockerhub the agent image tag exists, and :latest is that same image
 #   install   install.sh from the live site installs exactly this version
 #   site      every replica serves this version, and its release notes list it
 #
@@ -179,9 +179,22 @@ if [ -n "${DOCKERHUB_IMAGE:-}" ]; then
 elif [ -n "${DOCKERHUB_USER:-}" ]; then
 	hub_repo="swarmshell/agent"
 fi
-hub_ok() { curl -fsS -o /dev/null "https://hub.docker.com/v2/repositories/$hub_repo/tags/$TAG"; }
+hub_digest() { curl -fsS "https://hub.docker.com/v2/repositories/$hub_repo/tags/$1" | sed -n 's/.*"digest": *"\([^"]*\)".*/\1/p' | head -1; }
+hub_ok() { [ -n "$(hub_digest "$TAG")" ]; }
+# :latest must BE the released image, not another build of the same commit:
+# the agent image is not reproducible to the byte, so two builds of one tag
+# differ in digest while reporting the same version. A release moves :latest
+# by re-tagging (the agent-latest CI job); if the two digests drift apart,
+# `docker pull :latest` and the release stop being the same thing.
+hub_latest_ok() { [ "$(hub_digest latest)" = "$(hub_digest "$TAG")" ]; }
 if [ -n "$hub_repo" ]; then
 	retry dockerhub hub_ok && ok "$hub_repo:$TAG" || bad "$hub_repo:$TAG not found"
+	case "${TAG%%+*}" in
+	*-*) skip "prerelease — :latest is not expected to move" ;;
+	*) retry dockerhub hub_latest_ok &&
+		ok "$hub_repo:latest is the same image" ||
+		bad "$hub_repo:latest is a different image than $TAG" ;;
+	esac
 else
 	skip "no Docker Hub image configured"
 fi
