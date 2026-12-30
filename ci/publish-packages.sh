@@ -32,6 +32,13 @@ case "$tag" in
 	;;
 esac
 
+# publish() reads the generated files from inside a temporary clone, so their
+# paths have to be absolute. Resolve the packaging directory once, here: the
+# call sites used to prepend the working directory themselves, which silently
+# produced /builds/project//tmp/... whenever the caller passed an absolute
+# directory, and every file "was not generated".
+dir=$(cd "$dir" && pwd) || exit 1
+
 # git_logged <what> <action> <git args...>: run git and, if it fails, say why.
 # git's own message is the useful part — "remote: Internal Server Error" is a
 # GitHub outage, "Permission denied" a token, "rejected (fetch first)" a race —
@@ -109,13 +116,13 @@ publish() {
 
 rc=0
 publish "${GITHUB_TAP_REPO:-}" "Homebrew" Formula/swarmexec.rb \
-	"$PWD/$dir/swarmshell.rb:Formula/swarmshell.rb" \
-	"$PWD/$dir/formula_renames.json:formula_renames.json" \
-	"$PWD/$dir/tap-README.md:README.md" || rc=1
+	"$dir/swarmshell.rb:Formula/swarmshell.rb" \
+	"$dir/formula_renames.json:formula_renames.json" \
+	"$dir/tap-README.md:README.md" || rc=1
 # Scoop has no rename map: the old manifest stays so an installed swarmexec
 # keeps updating, and it names the same binaries as the new one.
 publish "${GITHUB_SCOOP_REPO:-}" "Scoop" - \
-	"$PWD/$dir/swarmshell.json:bucket/swarmshell.json" \
-	"$PWD/$dir/swarmshell.json:bucket/swarmexec.json" \
-	"$PWD/$dir/scoop-README.md:README.md" || rc=1
+	"$dir/swarmshell.json:bucket/swarmshell.json" \
+	"$dir/swarmshell.json:bucket/swarmexec.json" \
+	"$dir/scoop-README.md:README.md" || rc=1
 exit $rc
