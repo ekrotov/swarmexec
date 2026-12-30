@@ -48,6 +48,7 @@
 <script>document.documentElement.className = 'js';</script>
 <!-- Fonts are served from this site (fonts/, SIL OFL); nothing is loaded from Google. -->
 <link rel="preload" href="/fonts/archivo-latin-4c18bb.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin-0a7197.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css?v=__VERSION__">
 <link rel="stylesheet" href="landing.css?v=__VERSION__">
 <link rel="stylesheet" href="/nav.css?v=__VERSION__">
@@ -179,8 +180,9 @@
          reduced motion gets the last frame instead (the forward is open and curl has answered through it),
          which is the state the alt text already describes. -->
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="portforward-still.png">
-      <img src="portforward.gif" width="860" height="470" loading="lazy" decoding="async"
+      <source media="(prefers-reduced-motion: reduce)" srcset="portforward-still.png?v=__VERSION__">
+      <source type="image/webp" srcset="portforward.webp?v=__VERSION__">
+      <img src="portforward.gif?v=__VERSION__" width="860" height="470" loading="lazy" decoding="async"
            alt="A terminal: swarmshell port-forward opens a local port onto a container port of a task on node-3, and a plain curl against localhost answers through it — no SSH and no published port.">
     </picture>
     <figcaption>A forward to a task on another node, then plain <code>curl localhost</code> through it.</figcaption>
@@ -646,8 +648,9 @@ Create anyway?</pre>
              reduced motion gets the last frame instead (the tree is expanded and the risks overlay is open),
              which is the state the alt text already describes. -->
         <picture>
-          <source media="(prefers-reduced-motion: reduce)" srcset="ui-still.png">
-          <img src="ui.gif" width="860" height="470" loading="lazy" decoding="async"
+          <source media="(prefers-reduced-motion: reduce)" srcset="ui-still.png?v=__VERSION__">
+          <source type="image/webp" srcset="ui.webp?v=__VERSION__">
+          <img src="ui.gif?v=__VERSION__" width="860" height="470" loading="lazy" decoding="async"
                alt="The swarmshell TUI: the cluster as a tree of stacks, services and containers, a service expanded to its tasks on node-2, node-4 and node-5, and the security-risks overlay listing the flagged services.">
         </picture>
         <figcaption>Tab 1, expanded to tasks, with the security-risks overlay open.</figcaption>
@@ -657,8 +660,9 @@ Create anyway?</pre>
              reduced motion gets the last frame instead (the sidebar has switched back to prod),
              which is the state the alt text already describes. -->
         <picture>
-          <source media="(prefers-reduced-motion: reduce)" srcset="contexts-still.png">
-          <img src="contexts.gif" width="860" height="470" loading="lazy" decoding="async"
+          <source media="(prefers-reduced-motion: reduce)" srcset="contexts-still.png?v=__VERSION__">
+          <source type="image/webp" srcset="contexts.webp?v=__VERSION__">
+          <img src="contexts.gif?v=__VERSION__" width="860" height="470" loading="lazy" decoding="async"
                alt="The TUI with a contexts sidebar on the right: pressing c focuses it, Enter switches from the prod cluster to staging, and switching back leaves the cursor on the same service.">
         </picture>
         <figcaption>Switching clusters and back; the cursor stays on the same service.</figcaption>
@@ -782,8 +786,9 @@ Create anyway?</pre>
          reduced motion gets the last frame instead (the report is written and paged through),
          which is the state the alt text already describes. -->
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="report-still.png">
-      <img src="report.gif" width="860" height="470" loading="lazy" decoding="async"
+      <source media="(prefers-reduced-motion: reduce)" srcset="report-still.png?v=__VERSION__">
+      <source type="image/webp" srcset="report.webp?v=__VERSION__">
+      <img src="report.gif?v=__VERSION__" width="860" height="470" loading="lazy" decoding="async"
            alt="A terminal: swarmshell security report writes a Markdown file, then pages through it — the scanned counts, the summary table of findings by severity, and the cluster findings.">
     </picture>
     <figcaption><code>swarmshell security report</code>: the whole cluster as one Markdown file.</figcaption>

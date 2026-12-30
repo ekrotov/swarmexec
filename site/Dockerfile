@@ -88,6 +88,7 @@ COPY site/index.html site/docs.html site/examples.html site/compare.html site/da
      site/robots.txt site/sitemap.xml site/install.sh \
      site/favicon.svg site/favicon.ico site/apple-touch-icon.png site/og-image.png \
      site/portforward.gif site/ui.gif site/report.gif site/contexts.gif \
+     site/portforward.webp site/ui.webp site/report.webp site/contexts.webp \
      site/portforward-still.png site/ui-still.png site/report-still.png site/contexts-still.png \
      site/landing.css site/landing.js site/docs.css site/nav.css site/docsearch.js site/copy.js site/scrollable.js /usr/share/nginx/html/
 # Fonts are served from here, not from Google (no third-party request, nothing
@@ -106,7 +107,12 @@ COPY --from=search /site/pagefind /usr/share/nginx/html/pagefind
 # build date (UTC): CI builds this image when site/ changes on main and on a
 # release, which is when the pages change. BUILD_DATE (YYYY-MM-DD) overrides it
 # for a reproducible build.
+# nginx.conf caches ?v=<version> requests for a year, but only for a release
+# version: "latest" and "dev" name different content from build to build.
 ARG BUILD_DATE=
+RUN V=__none__ \
+ && if echo "$VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then V="$VERSION"; fi \
+ && sed -i "s/__IMMUTABLE_V__/$V/" /etc/nginx/conf.d/default.conf
 RUN sed -i "s/__VERSION__/${VERSION}/g" /usr/share/nginx/html/index.html /usr/share/nginx/html/docs.html \
       /usr/share/nginx/html/examples.html /usr/share/nginx/html/compare.html \
       /usr/share/nginx/html/releases.html /usr/share/nginx/html/datenschutz.html \
