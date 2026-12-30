@@ -135,7 +135,7 @@
           <tr><td><code>logleio/swarmexec-agent</code> → <code>swarmshell/agent</code></td>
               <td>Both repositories get every release, so an agent deployed before v2.0.0 keeps updating. <code>init --force</code> moves a cluster to the new reference.</td></tr>
           <tr><td><code>brew install ekrotov/swarmexec/swarmexec</code> → <code>brew install ekrotov/swarmshell/swarmshell</code></td>
-              <td><code>brew upgrade</code> migrates an installed formula by itself — the tap says which name became which.</td></tr>
+              <td><code>brew upgrade</code> migrates an installed formula by itself, as long as the old tap is still tapped — that is where the migration file lives. If you untapped it first, see <a href="#brew-stuck">Homebrew cannot find swarmshell</a>.</td></tr>
         </tbody>
       </table></div>
       <p class="note">
@@ -146,6 +146,27 @@
         <code>swarmexec_*</code> Prometheus metrics. Renaming those would have meant an outage
         and a re-labelling pass over your own services, not a rename. Your dashboards, alert
         rules and MCP labels are untouched.
+      </p>
+
+      <h3 id="brew-stuck">Homebrew cannot find swarmshell</h3>
+      <p>
+        <code>brew upgrade</code> reads <code>tap_migrations.json</code> out of the old tap,
+        so it can only move an installed formula while <code>ekrotov/swarmexec</code> is still
+        tapped. Untap it first and the upgrade has nothing left to migrate from: it keeps the
+        old formula and says nothing.
+      </p>
+      <p>
+        Installing from the new tap then fails with <em>swarmshell was installed from the
+        ekrotov/swarmexec tap</em>, while <code>brew uninstall swarmshell</code> answers
+        <em>No such keg</em>. Both are the same thing: the installed keg is still called
+        <code>swarmexec</code>, and Homebrew only resolves it to the new name. Remove it under
+        the name it actually has, then install:
+      </p>
+      <div class="prompt"><span class="c">$</span> brew uninstall swarmexec
+<span class="c">$</span> brew install ekrotov/swarmshell/swarmshell</div>
+      <p class="note">
+        Your configuration survives all of this untouched: it lives in
+        <code>~/.config/swarmexec/</code>, and Homebrew never writes there.
       </p>
 
       <h2 id="install">Install</h2>
@@ -207,8 +228,12 @@
         two seconds and over <code>ssh://</code> it is never allowed to prompt, so a context
         that would ask for a password offers nothing instead of freezing the shell.
       </p>
+      <p>
+        Installed with <code>brew</code>, the completions are already in place — the formula
+        generates them. The lines below are for every other way of installing.
+      </p>
       <div class="prompt"><span class="c">$</span> swarmshell completion bash &gt; /etc/bash_completion.d/swarmshell      <span class="o"># or ~/.local/share/bash-completion/completions/</span>
-<span class="c">$</span> swarmshell completion zsh &gt; "${fpath[1]}/_swarmshell"
+<span class="c">$</span> swarmshell completion zsh &gt; "${fpath[1]}/_swarmshell"      <span class="o"># macOS: $(brew --prefix)/share/zsh/site-functions/_swarmshell</span>
 <span class="c">$</span> swarmshell completion fish &gt; ~/.config/fish/completions/swarmshell.fish</div>
 
       <h2 id="quickstart">Quick start</h2>
