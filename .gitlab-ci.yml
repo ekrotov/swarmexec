@@ -258,6 +258,8 @@ test:
     # command tree: regenerate it and fail on any difference, so a command or
     # flag change cannot merge without its page (review W-05).
     - make cli-docs-check
+    # Likewise the agent's flag table, in agent/README.md and on the site.
+    - make agent-docs-check
     # go.mod/go.sum must be what `go mod tidy` writes (a direct import marked
     # `// indirect` slipped through once).
     - make mod-check

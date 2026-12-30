@@ -133,6 +133,12 @@ generated from the command tree: after adding or changing a command or flag,
 run `make cli-docs` and commit the page. CI's `test` job runs
 `make cli-docs-check`, which regenerates it and fails on any difference.
 
+The agent's flag table in `agent/README.md` and `site/docs/agents.html` is
+generated the same way, from the usage strings and defaults in
+`agent/internal/config`: after changing a flag, run `make agent-docs` and commit
+both files. CI runs `make agent-docs-check`. Longer explanations belong in the
+text around the table, not in the usage string.
+
 ### TUI keys
 
 Before adding a key, a tab or an overlay to `swarmshell ui`, read
