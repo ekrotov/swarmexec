@@ -68,13 +68,19 @@
     });
 
     function draw() {
+      /* measure everything first, then write: a read after a write makes the
+         browser redo the layout in the middle of the script */
       var bw = board.clientWidth, bh = board.clientHeight;
+      var h = rel(anchor('host')), m = rel(anchor('mgr'));
+      var nodes = ['node-2', 'node-3', 'node-4'].map(function (id) { return rel(anchor(id)); });
+      var side = $('.sidecar', board), fwd = null;
+      if (!side.hidden) fwd = { n4: nodes[2], sc: rel(side), db: rel(pod('db.1')) };
+
       svg.setAttribute('viewBox', '0 0 ' + bw + ' ' + bh);
       top.setAttribute('viewBox', '0 0 ' + bw + ' ' + bh);
-      var h = rel(anchor('host')), m = rel(anchor('mgr'));
       wires.mgr.setAttribute('d', 'M' + (h.x + h.w) + ' ' + (h.y + h.h / 2) + ' L' + m.x + ' ' + (m.y + m.h / 2));
       ['node-2', 'node-3', 'node-4'].forEach(function (id, i) {
-        var n = rel(anchor(id));
+        var n = nodes[i];
         var sx = h.x + h.w * (0.28 + 0.22 * i), sy = h.y + h.h;
         var ex = n.x + n.w / 2, ey = n.y;
         var k = (ey - sy) * 0.6;
@@ -82,9 +88,8 @@
       });
       /* inside node-4: from where the wire lands, down the card's left edge, into the
          sidecar, and across to db.1 — the sidecar sits in db.1's network namespace */
-      var side = $('.sidecar', board);
-      if (!side.hidden) {
-        var n4 = rel(anchor('node-4')), sc = rel(side), db = rel(pod('db.1'));
+      if (fwd) {
+        var n4 = fwd.n4, sc = fwd.sc, db = fwd.db;
         var gx = n4.x + 5;
         wires['fwd-in'].setAttribute('d',
           'M' + (n4.x + n4.w / 2) + ' ' + n4.y +
@@ -131,10 +136,12 @@
       var idle = el('p', 'con-line cmd'); idle.appendChild(el('span', 'cursor')); con.appendChild(idle);
     }
 
+    /* the observer reports once as soon as it starts, after the first layout;
+       drawing right now would force that layout from script instead */
     if (window.ResizeObserver) new ResizeObserver(draw).observe(board);
+    else draw();
     window.addEventListener('resize', draw);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
-    draw();
 
     /* ---- boot: the wires draw themselves once the cards have landed (CSS does the cards) */
     var bootDone = reduce ? Promise.resolve() : later(1150).then(function () {

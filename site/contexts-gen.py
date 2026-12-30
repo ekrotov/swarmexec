@@ -492,6 +492,16 @@ print(f"wrote {OUT}: {len(frames)} frames, {sum(durations)/1000:.1f}s")
 # NOT the dimmed caption card that follows it, whose overlay makes the terminal
 # text it summarises hard to read. The alt text describes this state anyway, so
 # the still and the animation say the same thing.
+# ============================ the same frames as animated WebP =============
+# What browsers are actually served (a fraction of the gif's size; the gif stays
+# as the fallback). Lossless, so it is the same picture. Written here so that a
+# regenerated gif can never sit beside a stale webp.
+WEBP = OUT.rsplit(".", 1)[0] + ".webp"
+rgb = [f.convert("RGB") for f in qf]
+rgb[0].save(WEBP, save_all=True, append_images=rgb[1:], duration=durations,
+            loop=0, lossless=True, quality=100, method=6)
+print(f"wrote {WEBP}")
+
 STILL = OUT.rsplit(".", 1)[0] + "-still.png"
 frames[TR - 1].save(STILL, optimize=True)
 print(f"wrote {STILL}: the last scene frame")
