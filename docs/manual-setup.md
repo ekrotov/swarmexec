@@ -257,7 +257,11 @@ only the manager, gives up after two seconds, and never prompts over ssh):
 ```sh
 swarmshell completion bash > ~/.local/share/bash-completion/completions/swarmshell
 swarmshell completion zsh  > "${fpath[1]}/_swarmshell"
+# macOS with Homebrew: $(brew --prefix)/share/zsh/site-functions/_swarmshell
 ```
+
+Installed with `brew`, the completions are already in place — the formula
+generates them.
 
 ### Step 4.2 — Point the cli at a Swarm manager
 
