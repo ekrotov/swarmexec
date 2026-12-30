@@ -149,6 +149,10 @@ and busybox `wget` tries `::1` without falling back.
   the docs list taken from `partials/`. Do not edit it by hand; change the
   command's help text and regenerate. CI (`test`: `make cli-docs-check`) fails
   when the checked-in page differs from what the tree renders.
+- `docs/agents.html` is hand-written **except** the agent's flag table between the
+  `agent-flags` markers: `make agent-docs` (`agent/cmd/gen-agent-docs`) renders it
+  from the usage strings in `agent/internal/config`. CI (`test`:
+  `make agent-docs-check`) fails when it differs.
 - `docs/parity.html` — CLI · TUI · MCP side by side, one row per capability. Hand-written
   and checked against `client/internal/cli` (commands, `keymap.go`, the menus in
   `ui_containers.go` / `ui_inspect.go`) and `client/internal/mcp/tools.go`. The rule it

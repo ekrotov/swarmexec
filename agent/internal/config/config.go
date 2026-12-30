@@ -99,20 +99,26 @@ type Config struct {
 	ShowVersion bool
 }
 
-// env returns the environment variable value or the provided default.
-func env(key, def string) string {
-	if v, ok := os.LookupEnv(key); ok {
-		return v
-	}
-	return def
-}
-
 // envReader reads typed environment variables. A variable that is set but
 // cannot be parsed is not silently replaced by the default — for a security
 // switch such as SWARMSHELL_ALLOW_LEGACY_SECRET, "flase" meant the unsafe default
 // stayed on without a word. The error is recorded and Parse refuses to start,
 // as it does for an invalid flag.
-type envReader struct{ errs []error }
+//
+// The environment is read through lookup, so that FlagDocs can ask for the
+// defaults of an empty one.
+type envReader struct {
+	lookup func(string) (string, bool)
+	errs   []error
+}
+
+// str returns the environment variable value or the provided default.
+func (r *envReader) str(key, def string) string {
+	if v, ok := r.lookup(key); ok {
+		return v
+	}
+	return def
+}
 
 func (r *envReader) bad(key, v, want string) {
 	r.errs = append(r.errs, fmt.Errorf("invalid %s=%q: %s", key, v, want))
@@ -120,7 +126,7 @@ func (r *envReader) bad(key, v, want string) {
 
 // duration parses a duration env var; unset means def, invalid is an error.
 func (r *envReader) duration(key string, def time.Duration) time.Duration {
-	v, ok := os.LookupEnv(key)
+	v, ok := r.lookup(key)
 	if !ok {
 		return def
 	}
@@ -134,7 +140,7 @@ func (r *envReader) duration(key string, def time.Duration) time.Duration {
 
 // int parses an integer env var; unset means def, invalid is an error.
 func (r *envReader) int(key string, def int) int {
-	v, ok := os.LookupEnv(key)
+	v, ok := r.lookup(key)
 	if !ok {
 		return def
 	}
@@ -149,7 +155,7 @@ func (r *envReader) int(key string, def int) int {
 // bool parses a boolean env var (1/true/yes/on, 0/false/no/off); unset means
 // def, anything else is an error.
 func (r *envReader) bool(key string, def bool) bool {
-	v, ok := os.LookupEnv(key)
+	v, ok := r.lookup(key)
 	if !ok {
 		return def
 	}
@@ -167,43 +173,9 @@ func (r *envReader) bool(key string, def bool) bool {
 // Flags take precedence over environment variables, which take precedence over
 // built-in defaults. Output and errors are written to out for testability.
 func Parse(args []string, out io.Writer) (*Config, error) {
-	fs := flag.NewFlagSet("swarmexec-agent", flag.ContinueOnError)
-	fs.SetOutput(out)
-
 	c := &Config{}
-	ev := &envReader{}
-	// The flags named from deploy.Flag* are the ones `swarmshell init` writes:
-	// they are a contract with the client, not just this binary's interface.
-	// The literal ones below are the agent's own.
-	fs.IntVar(&c.Port, deploy.FlagPort, ev.int("SWARMSHELL_PORT", DefaultPort), "gRPC listen port (env SWARMSHELL_PORT)")
-	fs.StringVar(&c.ListenAddr, "listen", env("SWARMSHELL_LISTEN", ""), "gRPC listen address; overrides -port when set, e.g. \":9443\" (env SWARMSHELL_LISTEN)")
-	fs.StringVar(&c.CACert, "ca-cert", env("SWARMSHELL_CA_CERT", ""), "path to CA certificate for verifying client certs (env SWARMSHELL_CA_CERT)")
-	fs.StringVar(&c.ServerCert, "server-cert", env("SWARMSHELL_SERVER_CERT", ""), "path to server certificate (env SWARMSHELL_SERVER_CERT)")
-	fs.StringVar(&c.ServerKey, "server-key", env("SWARMSHELL_SERVER_KEY", ""), "path to server private key (env SWARMSHELL_SERVER_KEY)")
-	fs.BoolVar(&c.SelfSigned, deploy.FlagSelfSigned, ev.bool("SWARMSHELL_SELF_SIGNED", false), "generate a self-signed server cert at startup (no server cert/key needed) (env SWARMSHELL_SELF_SIGNED)")
-	fs.StringVar(&c.CertSANs, "cert-sans", env("SWARMSHELL_CERT_SANS", ""), "extra SANs for the self-signed cert, e.g. \"DNS:swarmexec-agent,IP:10.0.0.5\" (env SWARMSHELL_CERT_SANS)")
-	fs.StringVar(&c.AgentSecret, "agent-secret", env("SWARMSHELL_AGENT_SECRET", ""), "shared secret clients must present; empty disables (env SWARMSHELL_AGENT_SECRET)")
-	fs.StringVar(&c.AgentSecretFile, deploy.FlagAgentSecretFile, env("SWARMSHELL_AGENT_SECRET_FILE", ""), "file to read the shared secret from, e.g. a Docker secret (env SWARMSHELL_AGENT_SECRET_FILE)")
-	fs.BoolVar(&c.AllowLegacySecret, deploy.FlagAllowLegacySecret, ev.bool("SWARMSHELL_ALLOW_LEGACY_SECRET", true), "accept the raw shared secret from clients predating connection-bound auth; disable once clients are upgraded (env SWARMSHELL_ALLOW_LEGACY_SECRET)")
-	fs.StringVar(&c.DockerHost, deploy.FlagDockerHost, env("SWARMSHELL_DOCKER_HOST", deploy.SocketURL), "docker daemon endpoint (env SWARMSHELL_DOCKER_HOST)")
-	fs.DurationVar(&c.DrainTimeout, deploy.FlagDrainTimeout, ev.duration("SWARMSHELL_DRAIN_TIMEOUT", 5*time.Second), "graceful shutdown drain window (env SWARMSHELL_DRAIN_TIMEOUT)")
-	// Non-zero by default. These used to be 0/disabled, which meant an exec
-	// session that nobody ever closed lived as long as the agent — a forgotten
-	// shell on a production node, holding a docker attach, indefinitely. The
-	// values are deliberately generous: they end abandoned sessions, they do not
-	// ration working ones. Set them to 0 to turn the checks off again.
-	fs.DurationVar(&c.IdleTimeout, "idle-timeout", ev.duration("SWARMSHELL_IDLE_TIMEOUT", DefaultIdleTimeout), "per-session idle timeout, 0=disabled (env SWARMSHELL_IDLE_TIMEOUT)")
-	fs.DurationVar(&c.MaxSessionTime, "max-session", ev.duration("SWARMSHELL_MAX_SESSION", DefaultMaxSessionTime), "per-session max duration, 0=disabled (env SWARMSHELL_MAX_SESSION)")
-	fs.IntVar(&c.MaxStreams, "max-streams", ev.int("SWARMSHELL_MAX_STREAMS", 0), "max concurrent streams (exec, logs, port-forward, event watches), 0=built-in default, negative=unlimited (env SWARMSHELL_MAX_STREAMS)")
-	fs.IntVar(&c.MaxForwardSidecars, "max-forward-sidecars", ev.int("SWARMSHELL_MAX_FORWARD_SIDECARS", 0), "max live port-forward sidecar containers, 0=built-in default, negative=unlimited (env SWARMSHELL_MAX_FORWARD_SIDECARS)")
-	fs.StringVar(&c.ForwardImage, "forward-image", env("SWARMSHELL_FORWARD_IMAGE", ""), "image for port-forward sidecars; empty = the agent's own image (env SWARMSHELL_FORWARD_IMAGE)")
-	fs.StringVar(&c.SysfsPath, "sysfs-path", env("SWARMSHELL_SYSFS_PATH", hostlink.DefaultSysfs), "where the host's sysfs is mounted read-only, for the node's link MTUs; empty disables it (env SWARMSHELL_SYSFS_PATH)")
-	fs.StringVar(&c.LogLevel, "log-level", env("SWARMSHELL_LOG_LEVEL", "info"), "log level: debug|info|warn|error (env SWARMSHELL_LOG_LEVEL)")
-	fs.StringVar(&c.LogFormat, deploy.FlagLogFormat, env("SWARMSHELL_LOG_FORMAT", "json"), "log format: json|text (env SWARMSHELL_LOG_FORMAT)")
-	fs.StringVar(&c.AuditDest, deploy.FlagAuditDest, env("SWARMSHELL_AUDIT_DEST", "stdout"), "audit log destination: stdout|stderr|<file path> (env SWARMSHELL_AUDIT_DEST)")
-	fs.StringVar(&c.PolicyFile, deploy.FlagPolicyFile, env("SWARMSHELL_POLICY_FILE", ""), "authorization rule file (YAML); empty = allow every authenticated request (env SWARMSHELL_POLICY_FILE)")
-	fs.StringVar(&c.MetricsAddr, deploy.FlagMetricsAddr, env("SWARMSHELL_METRICS_ADDR", ""), "Prometheus metrics listen address, empty=disabled (env SWARMSHELL_METRICS_ADDR)")
-	fs.BoolVar(&c.ShowVersion, "version", false, "print version and exit")
+	ev := &envReader{lookup: os.LookupEnv}
+	fs := newFlagSet(c, ev, out)
 
 	if err := fs.Parse(args); err != nil {
 		return nil, err
@@ -220,6 +192,51 @@ func Parse(args []string, out io.Writer) (*Config, error) {
 		c.ListenAddr = fmt.Sprintf(":%d", c.Port)
 	}
 	return c, nil
+}
+
+// newFlagSet defines every flag of the agent, bound to c. The usage strings are
+// also the documentation: FlagDocs hands them to gen-agent-docs, which writes
+// the flag tables of agent/README.md and the site. End one with "(env NAME)"
+// when the flag has an environment variable, quote a literal value to have it
+// set as code there, and run `make agent-docs` after a change. Backquotes are
+// not for that: package flag reads them as the name of the value.
+func newFlagSet(c *Config, ev *envReader, out io.Writer) *flag.FlagSet {
+	fs := flag.NewFlagSet("swarmexec-agent", flag.ContinueOnError)
+	fs.SetOutput(out)
+
+	// The flags named from deploy.Flag* are the ones `swarmshell init` writes:
+	// they are a contract with the client, not just this binary's interface.
+	// The literal ones below are the agent's own.
+	fs.IntVar(&c.Port, deploy.FlagPort, ev.int("SWARMSHELL_PORT", DefaultPort), "gRPC listen port; -listen overrides it when set (env SWARMSHELL_PORT)")
+	fs.StringVar(&c.ListenAddr, "listen", ev.str("SWARMSHELL_LISTEN", ""), "gRPC listen address, e.g. \":9443\"; overrides -port, from which it is derived when empty (env SWARMSHELL_LISTEN)")
+	fs.StringVar(&c.CACert, "ca-cert", ev.str("SWARMSHELL_CA_CERT", ""), "CA certificate that verifies client certificates; with -server-cert and -server-key required unless -self-signed (env SWARMSHELL_CA_CERT)")
+	fs.StringVar(&c.ServerCert, "server-cert", ev.str("SWARMSHELL_SERVER_CERT", ""), "server certificate (env SWARMSHELL_SERVER_CERT)")
+	fs.StringVar(&c.ServerKey, "server-key", ev.str("SWARMSHELL_SERVER_KEY", ""), "server private key (env SWARMSHELL_SERVER_KEY)")
+	fs.BoolVar(&c.SelfSigned, deploy.FlagSelfSigned, ev.bool("SWARMSHELL_SELF_SIGNED", false), "generate the server certificate at startup (no server cert/key needed); then needs -ca-cert or a shared secret. This is what \"swarmshell init\" deploys (env SWARMSHELL_SELF_SIGNED)")
+	fs.StringVar(&c.CertSANs, "cert-sans", ev.str("SWARMSHELL_CERT_SANS", ""), "extra SANs for the self-signed certificate, e.g. \"DNS:swarmshell-agent,IP:10.0.0.5\" (env SWARMSHELL_CERT_SANS)")
+	fs.StringVar(&c.AgentSecret, "agent-secret", ev.str("SWARMSHELL_AGENT_SECRET", ""), "shared secret clients must present; empty disables the check. Prefer the file form, so it is not in the service spec (env SWARMSHELL_AGENT_SECRET)")
+	fs.StringVar(&c.AgentSecretFile, deploy.FlagAgentSecretFile, ev.str("SWARMSHELL_AGENT_SECRET_FILE", ""), "file to read the shared secret from, e.g. a Docker secret at \"/run/secrets/…\" (env SWARMSHELL_AGENT_SECRET_FILE)")
+	fs.BoolVar(&c.AllowLegacySecret, deploy.FlagAllowLegacySecret, ev.bool("SWARMSHELL_ALLOW_LEGACY_SECRET", true), "also accept the raw shared secret from clients predating connection-bound auth; each agent logs a warning once when it does. Turn it off once every client is rolled forward (env SWARMSHELL_ALLOW_LEGACY_SECRET)")
+	fs.StringVar(&c.DockerHost, deploy.FlagDockerHost, ev.str("SWARMSHELL_DOCKER_HOST", deploy.SocketURL), "the Docker daemon endpoint the agent proxies into (env SWARMSHELL_DOCKER_HOST)")
+	fs.DurationVar(&c.DrainTimeout, deploy.FlagDrainTimeout, ev.duration("SWARMSHELL_DRAIN_TIMEOUT", 5*time.Second), "graceful-shutdown drain window (env SWARMSHELL_DRAIN_TIMEOUT)")
+	// Non-zero by default. These used to be 0/disabled, which meant an exec
+	// session that nobody ever closed lived as long as the agent — a forgotten
+	// shell on a production node, holding a docker attach, indefinitely. The
+	// values are deliberately generous: they end abandoned sessions, they do not
+	// ration working ones. Set them to 0 to turn the checks off again.
+	fs.DurationVar(&c.IdleTimeout, "idle-timeout", ev.duration("SWARMSHELL_IDLE_TIMEOUT", DefaultIdleTimeout), "per-session idle timeout; \"0\" disables it (env SWARMSHELL_IDLE_TIMEOUT)")
+	fs.DurationVar(&c.MaxSessionTime, "max-session", ev.duration("SWARMSHELL_MAX_SESSION", DefaultMaxSessionTime), "per-session maximum duration; \"0\" disables it (env SWARMSHELL_MAX_SESSION)")
+	fs.IntVar(&c.MaxStreams, "max-streams", ev.int("SWARMSHELL_MAX_STREAMS", 0), "concurrent streams (exec, logs, port-forward, event watches); \"0\" means the built-in default, negative means unlimited (env SWARMSHELL_MAX_STREAMS)")
+	fs.IntVar(&c.MaxForwardSidecars, "max-forward-sidecars", ev.int("SWARMSHELL_MAX_FORWARD_SIDECARS", 0), "live port-forward sidecar containers, one per forward, not per connection; \"0\" means the built-in default, negative means unlimited (env SWARMSHELL_MAX_FORWARD_SIDECARS)")
+	fs.StringVar(&c.ForwardImage, "forward-image", ev.str("SWARMSHELL_FORWARD_IMAGE", ""), "image for port-forward sidecars; empty means the agent's own image (env SWARMSHELL_FORWARD_IMAGE)")
+	fs.StringVar(&c.SysfsPath, "sysfs-path", ev.str("SWARMSHELL_SYSFS_PATH", hostlink.DefaultSysfs), "where the host's sysfs is mounted read-only, for the node's link MTUs; empty disables it (env SWARMSHELL_SYSFS_PATH)")
+	fs.StringVar(&c.LogLevel, "log-level", ev.str("SWARMSHELL_LOG_LEVEL", "info"), "log level: \"debug\" / \"info\" / \"warn\" / \"error\" (env SWARMSHELL_LOG_LEVEL)")
+	fs.StringVar(&c.LogFormat, deploy.FlagLogFormat, ev.str("SWARMSHELL_LOG_FORMAT", "json"), "log format: \"json\" or \"text\" (env SWARMSHELL_LOG_FORMAT)")
+	fs.StringVar(&c.AuditDest, deploy.FlagAuditDest, ev.str("SWARMSHELL_AUDIT_DEST", "stdout"), "audit log destination: \"stdout\", \"stderr\" or a file path (env SWARMSHELL_AUDIT_DEST)")
+	fs.StringVar(&c.PolicyFile, deploy.FlagPolicyFile, ev.str("SWARMSHELL_POLICY_FILE", ""), "authorization rule file (YAML); empty means every authenticated request is allowed (env SWARMSHELL_POLICY_FILE)")
+	fs.StringVar(&c.MetricsAddr, deploy.FlagMetricsAddr, ev.str("SWARMSHELL_METRICS_ADDR", ""), "Prometheus listen address, e.g. \":9100\"; empty disables it (env SWARMSHELL_METRICS_ADDR)")
+	fs.BoolVar(&c.ShowVersion, "version", false, "print the build and protocol version and exit")
+	return fs
 }
 
 // Validate checks that required fields are present and consistent. It is not

@@ -541,6 +541,7 @@ Create anyway?</pre>
         <dt>ps</dt><dd>every task and the node it runs on, from the manager alone</dd>
         <dt>status</dt><dd>one screenful: nodes, services and what is not converged</dd>
         <dt>stats</dt><dd>live CPU and memory per container, measured on the node itself; <code>--all</code> includes what runs outside swarm</dd>
+        <dt>ui</dt><dd>the same cluster as one full-screen terminal UI — <a href="#tui">the section below</a></dd>
         <dt>mcp</dt><dd>an MCP server for AI assistants: only the services you label exist for it — <a href="#mcp">the section below</a></dd>
       </dl>
     </div>
@@ -551,7 +552,7 @@ Create anyway?</pre>
         <dt>volume rm</dt><dd>remove a volume on every node that holds it, or on the nodes you name</dd>
         <dt>node ls / update</dt><dd>every node with its reserved CPU and memory; set labels and availability</dd>
         <dt>node prune</dt><dd>reclaim images, containers, volumes and build cache per node — and <code>prune-schedule</code> to have the nodes do it on their own</dd>
-        <dt>context</dt><dd>create, list and switch Docker contexts, in docker's own store</dd>
+        <dt>context</dt><dd>create, list, switch and remove Docker contexts, in docker's own store</dd>
         <dt>config show</dt><dd>the effective merged config, secret masked</dd>
       </dl>
     </div>

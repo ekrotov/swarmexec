@@ -46,7 +46,7 @@ COVER_MIN  ?= 81.2
 # Git ref whose .proto `proto-check` compares against for breaking changes.
 BUF_AGAINST ?= origin/main
 
-.PHONY: all fmt-check cli-docs cli-docs-check tools ci-tools tool-gocyclo cyclo mod-check tool-buf tool-protoc-gen-go tool-protoc-gen-go-grpc tool-staticcheck tool-govulncheck tool-scip-go generate check-generate proto-check build agent agent-image build-all test cover fuzz vet lint release clean
+.PHONY: all fmt-check cli-docs cli-docs-check agent-docs agent-docs-check tools ci-tools tool-gocyclo cyclo mod-check tool-buf tool-protoc-gen-go tool-protoc-gen-go-grpc tool-staticcheck tool-govulncheck tool-scip-go generate check-generate proto-check build agent agent-image build-all test cover fuzz vet lint release clean
 
 all: generate build-all
 
@@ -128,6 +128,17 @@ cli-docs:
 cli-docs-check: cli-docs
 	@git diff --exit-code -- site/docs/cli.html site/docs/configuration.html || { \
 		echo "site/docs/cli.html or configuration.html is out of date with the commands / exit-code table: run 'make cli-docs' and commit it"; exit 1; }
+
+## agent-docs: regenerate the agent's flag table in agent/README.md and site/docs/agents.html
+# Written by agent/cmd/gen-agent-docs from the flags in agent/internal/config;
+# run it after changing a flag, its usage string or its default, and commit both.
+agent-docs:
+	go run ./agent/cmd/gen-agent-docs
+
+## agent-docs-check: fail when a flag table is not what the agent's flags render (CI: test)
+agent-docs-check: agent-docs
+	@git diff --exit-code -- agent/README.md site/docs/agents.html || { \
+		echo "agent/README.md or site/docs/agents.html is out of date with the agent's flags: run 'make agent-docs' and commit it"; exit 1; }
 
 ## test / vet
 test:
