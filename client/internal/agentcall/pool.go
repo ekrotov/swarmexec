@@ -60,6 +60,12 @@ type pool struct {
 	// onDial, when set, is told about every connection the pool dials and
 	// keeps (not a reuse, and not the uncached dials of a stopped pool).
 	onDial func(host string)
+	// verify, when set, runs on every freshly dialled connection before
+	// anyone can use it. An error means the connection is closed and the dial
+	// reported as failed — so a connection that cannot be trusted is never
+	// pooled, never handed out, and never retried silently by a waiter. See
+	// proof.go.
+	verify func(ctx context.Context, cc *grpc.ClientConn, host string) error
 
 	mu      sync.Mutex
 	entries map[string]*entry
@@ -152,10 +158,25 @@ func (p *pool) get(ctx context.Context, key, host string) (*entry, error) {
 	}
 }
 
+// dialAndVerify dials and, when a check is configured, runs it before the
+// connection can be seen by anyone else. Both dial paths go through here, so
+// a stopped pool's connections are checked exactly like pooled ones.
+func (p *pool) dialAndVerify(ctx context.Context, host string) (*grpc.ClientConn, error) {
+	cc, err := p.dialFn(ctx, host)
+	if err != nil || p.verify == nil {
+		return cc, err
+	}
+	if err := p.verify(ctx, cc, host); err != nil {
+		cc.Close()
+		return nil, err
+	}
+	return cc, nil
+}
+
 // dialUnpooled serves a stopped pool, which still works but keeps nothing:
 // the entry is born retired and closes on release.
 func (p *pool) dialUnpooled(ctx context.Context, key, host string) (*entry, error) {
-	cc, err := p.dialFn(ctx, host)
+	cc, err := p.dialAndVerify(ctx, host)
 	if err != nil {
 		return nil, err
 	}
@@ -192,7 +213,7 @@ func (p *pool) takeLocked(e *entry) bool {
 
 // dial runs the dial for a new entry and publishes its outcome.
 func (p *pool) dial(ctx context.Context, e *entry, host string) (*entry, error) {
-	cc, err := p.dialFn(ctx, host)
+	cc, err := p.dialAndVerify(ctx, host)
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	e.cc, e.err = cc, err

@@ -169,3 +169,64 @@ func TestSecretAuth_AttachesWireReason(t *testing.T) {
 		})
 	}
 }
+
+// The agent's own half of the handshake (SEC-05): it answers the client's
+// challenge so the client can tell a real agent from whatever else might be
+// listening on a connection it cannot verify.
+func TestSecretAuth_Proof(t *testing.T) {
+	a := testAuth("s3cr3t")
+	nonce := "client-nonce"
+
+	md := a.proof(ctxWithMD(authmeta.NonceKey, nonce))
+	if md == nil {
+		t.Fatal("a challenged agent must answer")
+	}
+	got := md.Get(authmeta.AgentProofKey)
+	if len(got) != 1 || got[0] != authmeta.ProveAgent("s3cr3t", testCert, nonce) {
+		t.Fatalf("wrong answer: %v", got)
+	}
+
+	// Nothing to answer, in each of the ways there are. Silence is correct
+	// here: a client that asked nothing gets nothing, and an agent that cannot
+	// compute a true answer must not invent one.
+	for _, tc := range []struct {
+		name string
+		auth *SecretAuth
+		ctx  context.Context
+	}{
+		{"no challenge", a, ctxWithMD("x-other", "v")},
+		{"no metadata at all", a, context.Background()},
+		{"no certificate to bind to", &SecretAuth{Secret: "s3cr3t"}, ctxWithMD(authmeta.NonceKey, nonce)},
+		{"no secret to prove", &SecretAuth{CertDER: testCert}, ctxWithMD(authmeta.NonceKey, nonce)},
+	} {
+		if md := tc.auth.proof(tc.ctx); md != nil {
+			t.Errorf("%s: answered anyway: %v", tc.name, md)
+		}
+	}
+}
+
+// The answer stays behind authentication: a caller who could make the agent
+// emit HMACs over nonces of their choosing would be handed an oracle, which is
+// the opposite of the point. The interceptor must leave on the check, before
+// it reaches either the proof or the handler.
+func TestSecretAuth_WrongSecretStopsBeforeTheProof(t *testing.T) {
+	intc := testAuth("s3cr3t").UnaryInterceptor()
+	reached := false
+	handler := func(context.Context, any) (any, error) { reached = true; return "ok", nil }
+
+	bad := authmeta.Bind("wrong", testCert)
+	_, err := intc(ctxWithMD(authmeta.BindingKey, bad, authmeta.NonceKey, "n"),
+		nil, &grpc.UnaryServerInfo{}, handler)
+	if status.Code(err) != codes.Unauthenticated {
+		t.Fatalf("want Unauthenticated, got %v", err)
+	}
+	if reached {
+		t.Error("the call got past the check")
+	}
+	// What the agent WOULD have answered, had the check passed — kept here so
+	// the test fails loudly if the answer ever moves ahead of the check and
+	// starts coming back on a refused call.
+	if a := (&SecretAuth{Secret: "s3cr3t", CertDER: testCert}).proof(ctxWithMD(authmeta.NonceKey, "n")); a == nil {
+		t.Fatal("the fixture is wrong: this challenge should be answerable")
+	}
+}

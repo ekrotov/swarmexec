@@ -77,6 +77,17 @@ type Config struct {
 	// while agents are being rolled forward, on a network you trust.
 	LegacySecret bool `yaml:"legacy_secret"`
 
+	// RequireAgentProof refuses a connection to an agent that does not prove
+	// it holds the shared secret (authmeta.ProveAgent). Off by default, and
+	// deliberately so: every agent older than this feature answers nothing, and
+	// a client that refused them would lock the operator out of the very fleet
+	// they need to reach in order to upgrade it. Off, an unproven agent is
+	// still reported — once per node, in the client log and in `doctor` — so
+	// the condition is visible rather than silent. Turn it on once a cluster's
+	// agents are current; it belongs per context (see ContextConfig) when some
+	// clusters are and others are not.
+	RequireAgentProof bool `yaml:"require_agent_proof"`
+
 	// Operator is the identity reported for audit when no client certificate is
 	// used. Defaults to the local OS username.
 	Operator string `yaml:"operator"`
@@ -159,6 +170,12 @@ type ContextConfig struct {
 	AgentSecretFile string `yaml:"agent_secret_file,omitempty"`
 	// Insecure is a pointer so that an explicit false overrides a global true.
 	Insecure *bool `yaml:"insecure,omitempty"`
+
+	// RequireAgentProof overrides Config.RequireAgentProof for this context.
+	// A pointer, so "not set here" is distinguishable from "set to false":
+	// enforcement is usually a per-cluster question — the fleet you have
+	// upgraded enforces, the one you have not does not.
+	RequireAgentProof *bool `yaml:"require_agent_proof,omitempty"`
 }
 
 // ConfirmSwitch reports whether switching to contextName in the TUI asks

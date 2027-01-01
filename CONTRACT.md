@@ -57,18 +57,58 @@ carries credentials in gRPC metadata:
 
 | Key | Meaning |
 |---|---|
-| `x-swarmexec-binding` | **Current.** `base64url(HMAC-SHA256(secret, "swarmshell-channel-binding-v1" ‖ SHA-256(server leaf certificate DER)))`. |
+| `x-swarmexec-binding` | **Current.** `base64url(HMAC-SHA256(secret, "swarmexec-channel-binding-v1" ‖ SHA-256(server leaf certificate DER)))`. |
 | `x-swarmexec-secret` | **Legacy.** The raw secret. Accepted only while the agent runs with `-allow-legacy-secret`. |
 | `x-swarmexec-operator` | Optional operator identity for audit when no client certificate is presented. Unauthenticated: it is believed as sent, and the audit log marks it `identity_verified=false`. Per-operator attribution needs client certificates. |
+| `x-swarmexec-nonce` | Optional per-connection challenge to the agent. See below. |
 
 Clients send the binding, never the raw secret. The binding is per-connection:
 the agent recomputes it over its own certificate, so a proof collected from any
 other connection — including one an on-path attacker terminated — does not
 authenticate. The secret itself never travels.
 
-This authenticates the *client* to the agent. It does not authenticate the agent
-to the client: on a connection the client chose not to verify (`insecure`), the
-peer still sees what that session sends it.
+The domain separator inside the binding is the literal string
+`swarmexec-channel-binding-v1`. It did not change in v2.0.0 and MUST NOT: every
+deployed agent computes it, and a client that spelled it the new way would be
+rejected by all of them. The same holds for the metadata keys above.
+
+#### The other direction: the agent proving itself (normative)
+
+The binding authenticates the client to the agent. It does not authenticate the
+agent, and in the mode `swarmshell init` sets up by default there is nothing
+else that does: the agent generates a self-signed certificate on every start, on
+every node, so the client has nothing stable to verify against. A client that
+stopped there would hand its commands to whoever answered the connection.
+
+A client MAY therefore send `x-swarmexec-nonce` on a request. An agent that
+receives one, **and only on a request that has already authenticated**, MUST
+answer in the RESPONSE metadata:
+
+| Key | Value |
+|---|---|
+| `x-swarmexec-agent-proof` | `base64url(HMAC-SHA256(secret, "swarmexec-agent-binding-v1" ‖ SHA-256(own leaf certificate DER) ‖ nonce))` |
+
+The ordering is the security property, not a detail: an agent that answered
+before checking the caller's credentials would be an HMAC oracle for anyone who
+can open a connection to it.
+
+The separator `swarmexec-agent-binding-v1` MUST differ from the client's
+`swarmexec-channel-binding-v1`. Both are computed from the same secret over the
+same certificate; if they coincided, either side's proof could be presented as
+the other's.
+
+A client that sent a nonce and received **no** answer is talking to an agent
+that predates this (they are indistinguishable from a silent impostor, which is
+the point). That is a policy decision, not a protocol one: the reference client
+warns by default and refuses under `require_agent_proof`. A client that
+received a **wrong** answer MUST refuse the connection whatever its policy says
+— silence is an old agent, a wrong answer is not.
+
+What this does NOT provide: confidentiality. An attacker who terminated a TLS
+connection the client chose not to verify is detected before the client sends
+anything, and gains nothing reusable — but the channel itself is only as
+trustworthy as the certificate behind it. On a network you do not trust,
+configure a CA (§2).
 
 ## 3. Protocol Definition
 

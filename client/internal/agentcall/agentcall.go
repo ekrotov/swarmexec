@@ -37,9 +37,10 @@ import (
 //
 // A Client is safe for concurrent use.
 type Client struct {
-	cfg  config.Config
-	pool *pool
-	gate *capGate
+	cfg   config.Config
+	pool  *pool
+	gate  *capGate
+	proof *proofCheck
 }
 
 // New returns a Client for one cluster's agent configuration.
@@ -50,11 +51,23 @@ func New(cfg config.Config) *Client {
 	}, poolIdle)
 	// A new connection may be a new agent: ask its capabilities again.
 	c.pool.onDial = c.gate.forget
+	// ...and a new connection may be something else entirely, so make it
+	// prove otherwise before anything travels over it (SEC-05, proof.go).
+	if pc := newProofCheck(cfg); pc != nil {
+		c.proof = pc
+		c.pool.verify = pc.run
+	}
 	return c
 }
 
 // Config is the agent configuration this Client dials with.
 func (c *Client) Config() config.Config { return c.cfg }
+
+// UnprovenAgents names the nodes whose agents did not prove they hold the
+// shared secret, and why, since this Client started — nil when none did, or
+// when the question does not arise (mTLS). Under require_agent_proof it is
+// always nil: there such a connection is refused rather than recorded.
+func (c *Client) UnprovenAgents() map[string]string { return c.proof.list() }
 
 // Close releases the Client's connections for good: idle ones now, ones still
 // held (a running exec, a port-forward) when their holder closes them. The
