@@ -506,6 +506,19 @@ that send the live read buffer are non-conformant.
   the midpoint of its own send/receive pair and MUST NOT report drift that half
   the round trip alone could explain; the reference client warns from two
   seconds of unexplained difference.
+- **A field that NARROWS a request MUST NOT be added to an existing RPC.**
+  `UNIMPLEMENTED` makes an unknown *RPC* visible; an unknown *field* is
+  invisible — protobuf drops it and the handler runs as if it were never
+  sent. For a field that enriches a request that is correct, and every
+  late-arriving field so far has been one. For a field that restricts what the
+  agent may do — another filter on `PruneRequest`, an `only_if_unused` on
+  `RemoveVolume` — it is fail-open: the older agent performs the
+  **unrestricted** operation, and the client has no way to learn that it did.
+  `buf breaking` does not see this, because nothing about the wire broke.
+  Such a restriction goes in a NEW RPC, whose absence the client learns from
+  `UNIMPLEMENTED` and can refuse to work around. An agent-advertised
+  capability list would be the other way to make it visible; there is none
+  today, and a new RPC needs no new mechanism.
 - Both binaries SHOULD expose `--version` and log the protocol/proto version on
   startup.
 - New RPCs are added within `swarmexec/v1`, so a cluster may run agents older
