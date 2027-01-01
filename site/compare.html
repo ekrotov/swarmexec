@@ -83,7 +83,7 @@
           {
             "@type": "Question",
             "name": "Does swarmshell need anything installed on the cluster?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Yes: one agent per node, deployed as a global Swarm service by swarmshell init and removed again by swarmshell down. The agent mounts the node's Docker socket. If you want nothing on the cluster and already have SSH to every node, an agentless tool such as d4s or plain SSH is the better fit." }
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes: one agent per node, deployed as a global Swarm service by swarmshell init and removed again by swarmshell down. The agent mounts the node's Docker socket, plus its /sys read-only to read link MTUs. If you want nothing on the cluster and already have SSH to every node, an agentless tool such as d4s or plain SSH is the better fit." }
           },
           {
             "@type": "Question",
@@ -499,7 +499,7 @@
       <p>
         Yes: one agent per node, deployed as a global Swarm service by
         <code>swarmshell init</code> and removed again by <code>swarmshell down</code>. The agent
-        mounts the node's Docker socket. If you want nothing on the cluster and already have SSH
+        mounts the node's Docker socket, plus its <code>/sys</code> read-only. If you want nothing on the cluster and already have SSH
         to every node, an agentless tool such as d4s or plain SSH is the better fit.
       </p>
 
