@@ -114,17 +114,45 @@ func TestClient_ChallengedOncePerConnection(t *testing.T) {
 		t.Errorf("challenges = %d, want 1: a pooled connection is already proven", n)
 	}
 
-	// A restarted agent is a new certificate and a new connection, so it is
-	// asked again — which is the point: the old answer would not fit.
+	// A restarted agent is a new certificate, so it has to be asked again —
+	// the old answer was computed over a certificate that is gone.
+	//
+	// Getting there takes a retry, and not because of the challenge: the pool
+	// hands out a connection gRPC still reports READY, and gRPC does not learn
+	// that a transport died until it tries to use it. So the first acquisition
+	// after a restart may return the stale connection, whose call then fails
+	// and retires it. That is the pool's pre-existing behaviour and what the
+	// certificate pin makes safe — a reconnect to a different certificate
+	// cannot succeed — but it means "acquire once and count" is a race. Loop
+	// until a call gets through, then count.
 	fc.stop("n1")
 	a := fc.start(t, "n1")
-	cn, err := c.Conn(context.Background(), "n1")
-	if err != nil {
-		t.Fatal(err)
+
+	deadline := time.Now().Add(10 * time.Second)
+	var reached bool
+	for !reached && time.Now().Before(deadline) {
+		cn, err := c.Conn(context.Background(), "n1")
+		if err != nil {
+			time.Sleep(50 * time.Millisecond)
+			continue
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		_, callErr := cn.Agent().Version(ctx, &pb.VersionRequest{})
+		cancel()
+		cn.done(callErr)
+		reached = callErr == nil
+		if !reached {
+			time.Sleep(50 * time.Millisecond)
+		}
 	}
-	cn.Close()
-	if n := a.count("Version", 0); n != 1 {
-		t.Errorf("the restarted agent was challenged %d times, want 1", n)
+	if !reached {
+		t.Fatal("never reached the restarted agent")
+	}
+	// Two calls on the new connection: the challenge that proved it, and the
+	// one the loop made. Not three — the connection is challenged once, not
+	// once per acquisition.
+	if n := a.count("Version", 0); n != 2 {
+		t.Errorf("the restarted agent served %d Version calls, want 2 (one challenge, one call)", n)
 	}
 }
 
