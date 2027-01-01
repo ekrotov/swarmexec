@@ -131,7 +131,7 @@
       </p>
       <ul>
         <li><strong>agent</strong> — runs as a <code>global</code> Swarm service (one
-          task per node), mounts that node's Docker socket, and exposes a narrow gRPC
+          task per node), mounts that node's Docker socket and its <code>/sys</code> read-only, and exposes a narrow gRPC
           API that proxies exec / logs / port-forward into containers <em>on its own
           node</em>. You deploy it once with <code>swarmshell init</code>.</li>
         <li><strong>client</strong> (this CLI) — runs on your workstation. It talks to

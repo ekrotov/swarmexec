@@ -152,6 +152,13 @@
       </p>
 
       <h2 id="tui-forwards">Forwards tab</h2>
+      <p>
+        Columns: <code>LOCAL</code>, <code>REMOTE</code>, <code>CONTAINER</code>,
+        <code>SERVICE</code>, <code>NODE</code>, <code>CLUSTER</code>, <code>AGE</code>,
+        <code>STATE</code>. The two ports come first because they are what you look for;
+        <code>STATE</code> at the far end is the one that falls off at 80 columns, and it
+        is also where a failed forward says why.
+      </p>
       <div class="tablewrap"><table>
         <thead><tr><th>Key</th><th>Action</th></tr></thead>
         <tbody>
@@ -336,8 +343,9 @@
 
       <h2 id="tui-secrets">Secrets tab</h2>
       <p>
-        A read-only list of the swarm's secrets — name, how many services use each,
-        age, last update and label count. Secret <strong>values</strong> are never
+        A read-only list of the swarm's secrets. Columns: <code>SECRET</code> (name),
+        <code>USED BY</code> (how many services), <code>AGE</code>, <code>UPDATED</code>,
+        <code>LABELS</code> (a count). Secret <strong>values</strong> are never
         shown: the Docker API does not expose them.
       </p>
       <div class="tablewrap"><table>

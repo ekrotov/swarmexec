@@ -174,8 +174,9 @@
         values in effect for the context it resolves — with where each credential or dial
         value came from (<code>contexts.prod.agent_secret</code>, <code>config file</code>,
         <code>env SWARMSHELL_PORT</code>, <code>flag --port</code>, <code>default</code>) —
-        plus the underlay, <code>confirm_switch</code> and
-        <code>ui.sync_docker_context</code>:
+        plus the underlay and its MTU, <code>confirm_switch</code>,
+        <code>ui.sync_docker_context</code>, <code>ui.check_updates</code> and
+        <code>ui.check_registry</code>:
       </p>
       <div class="cmd">ui:
   sync_docker_context: false  <span class="k"># default: a TUI switch leaves your shell's docker context alone</span>

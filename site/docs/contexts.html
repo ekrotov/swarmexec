@@ -193,7 +193,7 @@
         <tbody>
           <tr><td><code>--docker-host</code></td><td>—</td><td>required — docker daemon endpoint: <code>ssh://</code> | <code>tcp://</code> | <code>unix://</code> | <code>npipe://</code></td></tr>
           <tr><td><code>--description</code></td><td>—</td><td>optional description</td></tr>
-          <tr><td><code>--ssh-jump</code></td><td>—</td><td>ssh jump host(s) for an <code>ssh://</code> context, comma-separated (multi-hop <code>ProxyJump</code> / <code>-J</code>); injected into both the Docker-API and the agent-tunnel connections</td></tr>
+          <tr><td><code>--ssh-jump</code></td><td>—</td><td>ssh jump host(s) for an <code>ssh://</code> context, comma-separated (multi-hop <code>ProxyJump</code> / <code>-J</code>); injected into both the Docker-API and the agent-tunnel connections. Stored in the context's own metadata under <code>swarmexec.ssh.proxyjump</code>, where <code>docker context inspect</code> shows it and docker itself ignores it</td></tr>
           <tr><td><code>--use</code></td><td><code>false</code></td><td>also make it the current context</td></tr>
         </tbody>
       </table></div>

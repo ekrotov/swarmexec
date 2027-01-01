@@ -129,7 +129,10 @@
       <p>
         How it works: the agent starts a short-lived <strong>sidecar</strong> container in
         the target's network namespace (the agent's own image, labelled
-        <code>swarmexec.role=port-forward</code>) and carries every connection of the
+        <code>swarmexec.role=port-forward</code>, with <code>swarmshell.target</code>
+        holding the target's container id and <code>swarmshell.port</code> the port
+        inside it &mdash; the two labels are there for whoever reads
+        <code>docker ps</code> on the node) and carries every connection of the
         forward over it. After the last connection closes, the sidecar stays for about
         <strong>two minutes</strong>, so a browser reload or a reconnecting connection pool
         does not pay the container start again — a sidecar still there shortly after

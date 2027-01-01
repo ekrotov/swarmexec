@@ -110,6 +110,9 @@
           <li><a href="#prune-schedule">10. Free disk space on a schedule</a></li>
           <li><a href="#security-audit">11. Security audit</a></li>
           <li><a href="#many-clusters">12. Work with several clusters</a></li>
+          <li><a href="#copy-out">13. Get a file out of a distroless container</a></li>
+          <li><a href="#cluster-glance">14. The cluster on one screen</a></li>
+          <li><a href="#network-overlap">15. Find overlapping subnets and stale addresses</a></li>
         </ol>
       </div>
 
@@ -499,6 +502,102 @@
           <li>Each cluster needs its own agents, and each gets <strong>its own block</strong> in the client config: <code>init</code> writes the secret, port and address mode under <code>contexts.&lt;name&gt;</code>, so a second cluster no longer replaces the first one's credentials. Without <code>--secret</code> it generates a fresh secret for that cluster alone. Pass <code>--secret "$SECRET"</code> only when you deliberately want several clusters to share one — with mTLS, one CA covers them all. Keys you leave unset fall back to the global ones (<a href="/docs/configuration#context-precedence">precedence</a>).</li>
         </ul>
         <p class="more">More in the docs: <a href="/docs/contexts#context-cmd"><code>context</code></a> · <a href="/docs/tui#tui-contexts">context sidebar</a> · <a href="/docs/contexts">Docker context &amp; SSH</a></p>
+      </article>
+
+      <!-- 13 -->
+      <article class="recipe" aria-labelledby="copy-out">
+        <h2 id="copy-out">13. Get a file out of a distroless container</h2>
+        <p class="goal"><strong>Goal:</strong> a core dump, a log or a config out of a container that has no shell and no <code>tar</code> — on whatever node it runs.</p>
+        <h3>CLI</h3>
+        <div class="prompt"><span class="c">$</span> swarmshell cp shop_web.2:/var/log/app.log ./app.log
+<span class="c">$</span> swarmshell cp ./patch.sql shop_db:/tmp/          <span class="o"># the other direction</span>
+<span class="c">$</span> swarmshell cp shop_web.1:/etc/nginx.conf shop_db.2:/tmp/   <span class="o"># between two nodes</span></div>
+        <h3>In the TUI</h3>
+        <p>
+          <kbd>Enter</kbd> on the container offers <em>copy file out of container…</em> and
+          <em>copy file into container…</em>; each asks for two paths. Copying between two
+          containers is command line only — picking a second container is a selection the
+          UI has nowhere else.
+        </p>
+        <h3>What you see</h3>
+        <p>
+          Nothing has to exist inside the container. The copy goes through the Engine's own
+          archive endpoint on the node, which is why distroless and scratch images work —
+          the case where you need it most. The destination rules are <code>docker cp</code>'s:
+          an existing directory receives the source under its own name, any other path
+          <em>is</em> the name.
+        </p>
+        <h3>Pitfalls</h3>
+        <ul>
+          <li>A copy between two containers never touches this machine's disk, but every byte travels through it: there is no node-to-node path, by design. Over a slow link to the manager, a large file is slow in both legs.</li>
+          <li><code>--max-size</code> refuses anything over 1&nbsp;GiB by default — raise it deliberately rather than discover the limit mid-incident.</li>
+          <li>A symlinked source is copied as the link unless you pass <code>-L</code>; owner and group come along only with <code>-a</code>.</li>
+          <li>Writing <em>into</em> a container is the sharpest permission the agent has (<code>copy.to</code> in a policy). If you hand out a restricted identity, leave it off.</li>
+        </ul>
+        <p class="more">More in the docs: <a href="/docs/exec#cp"><code>cp</code></a> · <a href="/docs/authentication#policy">policy actions</a></p>
+      </article>
+
+      <!-- 14 -->
+      <article class="recipe" aria-labelledby="cluster-glance">
+        <h2 id="cluster-glance">14. The cluster on one screen</h2>
+        <p class="goal"><strong>Goal:</strong> before you page anyone — is anything actually degraded, and where?</p>
+        <h3>CLI</h3>
+        <div class="prompt"><span class="c">$</span> swarmshell status
+<span class="c">$</span> swarmshell status --json | jq '.services[] | select(.health.unhealthy &gt; 0)'</div>
+        <h3>In the TUI</h3>
+        <p>
+          Tab <kbd>1</kbd> is the same data, live and foldable by stack; the status line
+          names the cluster you are looking at.
+        </p>
+        <h3>What you see</h3>
+        <p>
+          Every node with its role, state, availability and engine version; every service
+          with its stack, mode, replicas, container health and update state; and a last line
+          counting what is degraded — running short, or with an unhealthy container.
+          Health comes from the node agents: when they cannot be reached the services are
+          still listed and a <code>note</code> says the health was omitted, rather than
+          letting an empty column read as passing. <code>--json</code> carries the same
+          data, with each service's health as four counts.
+        </p>
+        <h3>Pitfalls</h3>
+        <ul>
+          <li>A container with no healthcheck reports <code>no check</code>, not <em>healthy</em>. A service of such containers is not degraded and not proven good either.</li>
+          <li>The count at the bottom covers the services you can see. With an MCP-style label filter or a restricted identity, that is fewer than the cluster has.</li>
+          <li>It is a snapshot, not a watch. For "has the deploy finished", <code>wait</code> is the command that blocks (<a href="#deploy-done">recipe 8</a>).</li>
+        </ul>
+        <p class="more">More in the docs: <a href="/docs/cli#status"><code>status</code></a> · <a href="/docs/mcp"><code>cluster_overview</code></a></p>
+      </article>
+
+      <!-- 15 -->
+      <article class="recipe" aria-labelledby="network-overlap">
+        <h2 id="network-overlap">15. Find overlapping subnets and stale addresses</h2>
+        <p class="goal"><strong>Goal:</strong> catch an overlay subnet that swallows a node's own address before it swallows your cluster.</p>
+        <h3>CLI</h3>
+        <div class="prompt"><span class="c">$</span> swarmshell security report -o security.md     <span class="o"># unencrypted overlays, hardcoded overlay addresses</span></div>
+        <h3>In the TUI</h3>
+        <p>
+          The Networks tab lists every overlay with its subnet, encryption, and how many
+          services and containers attach. The <code>SUBNET</code> cell carries a
+          <strong>⚠</strong> when node addresses lie inside it, and the endpoints view adds
+          the addresses each node still holds for which no live task exists.
+        </p>
+        <h3>What you see</h3>
+        <p>
+          Docker does not check this, and the swarm's default address pool is
+          <code>10.0.0.0/8</code> — exactly where many cloud private networks live. If an
+          overlay subnet contains a node's address, containers on that network cannot reach
+          that host, and IPAM may hand a container the host's IP. Put your
+          <code>underlay</code> in the client config and the check knows what to compare
+          against; with <code>underlay_mtu</code> it also advises on overlay MTU, which the
+          agents otherwise read from each node's <code>/sys</code>.
+        </p>
+        <h3>Pitfalls</h3>
+        <ul>
+          <li>Without an <code>underlay</code> in the config, only node addresses are checked — the network the hosts sit on is not known to the client.</li>
+          <li>The endpoint counts cover the services you can see; a hidden service's tasks count nowhere, so its leftovers look like stale addresses without a name.</li>
+          <li>The node's link MTUs ride on the <code>network.inspect</code> action. Deny it in a policy and the MTU advice goes quiet rather than wrong.</li>
+        </ul>
+        <p class="more">More in the docs: <a href="/docs/tui-tabs#tui-network-overlap">subnet overlap check</a> · <a href="/docs/tui-tabs#tui-network-endpoints">endpoints and stale addresses</a> · <a href="/docs/configuration">underlay config</a></p>
       </article>
 
     </div>
