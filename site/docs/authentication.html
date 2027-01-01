@@ -166,13 +166,29 @@
       <h3>When the agent rejects the client</h3>
       <p>
         The message names the credential you are configured with. In Mode B it reads
-        <em>agent rejected the shared secret</em>, with the v1.17.3 hint above. In Mode A
+        <em>agent rejected the shared secret</em> and leads with the likeliest cause — a
+        secret that is not the one these agents hold, which since secret rotation and
+        per-context secrets is the common case — with the v1.17.3 hint after it. When the
+        agent refuses the <em>form</em> of the credentials rather than their value (a raw
+        secret sent to an agent without <code>-allow-legacy-secret</code>, or a bound proof
+        an agent cannot check), the message says so instead and quotes the agent, because
+        checking the secret's value would be looking in the wrong place. In Mode A
         a certificate the agents' CA does not trust already fails at the TLS handshake
         (<em>cannot reach agent … mTLS/connection error</em>); a trusted certificate the
         agent cannot take an identity from (no CN) reads <em>agent did not accept this
         client's certificate identity</em>, followed by the agent's reason. A Mode A client
         pointed at Mode B agents is told the agents <em>require a shared secret</em> and
         that this client has none configured.
+      </p>
+      <p class="note">
+        Which of these it is does not come from reading the agent's wording: every
+        <code>UNAUTHENTICATED</code> an agent sends carries a machine-readable reason
+        (<code>SECRET_MISSING</code>, <code>SECRET_INVALID</code>,
+        <code>LEGACY_REFUSED</code>, <code>BINDING_UNAVAILABLE</code>,
+        <code>IDENTITY_UNAVAILABLE</code>) as a <code>google.rpc.ErrorInfo</code> detail in
+        the <code>swarmshell.dev</code> domain. If you write your own client, branch on
+        that — the text beside it is for the operator and may change. <code>CONTRACT.md</code> §3.8 is
+        normative.
       </p>
 
       <h2 id="policy">Authorization policy</h2>
