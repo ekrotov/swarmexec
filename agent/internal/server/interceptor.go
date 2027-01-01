@@ -13,10 +13,8 @@ import (
 	"time"
 
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/peer"
-	"google.golang.org/grpc/status"
 
 	"swarmshell/internal/authmeta"
 )
@@ -57,6 +55,10 @@ type SecretAuth struct {
 }
 
 // Reasons of a failed authentication, the label of swarmexec_auth_failures_total.
+// The metric label and log value for a failed authentication. These are NOT
+// the wire reasons a client reads (authmeta.Reason*): they are older, they are
+// in an operator's dashboards and alert rules, and renaming them there would
+// cost more than the symmetry is worth.
 const (
 	failMissing      = "missing"        // no credential at all
 	failInvalid      = "invalid"        // a credential that does not verify
@@ -83,7 +85,7 @@ type failState struct {
 // address is the agent's own health probe (every 10 s, on purpose without
 // credentials) and is neither counted nor logged; any other failure from
 // loopback still is. The first failure from a host is always logged.
-func (a *SecretAuth) fail(ctx context.Context, reason, msg string) error {
+func (a *SecretAuth) fail(ctx context.Context, reason, wireReason, msg string) error {
 	host := peerHost(ctx)
 	if !(reason == failMissing && isLoopback(host)) {
 		if a.Metrics != nil {
@@ -91,7 +93,7 @@ func (a *SecretAuth) fail(ctx context.Context, reason, msg string) error {
 		}
 		a.logFailure(host, reason)
 	}
-	return status.Error(codes.Unauthenticated, msg)
+	return authmeta.Unauthenticated(wireReason, msg)
 }
 
 func (a *SecretAuth) logFailure(host, reason string) {
@@ -147,24 +149,24 @@ func (a *SecretAuth) check(ctx context.Context) error {
 
 	if proof := firstMD(md, authmeta.BindingKey); proof != "" {
 		if len(a.CertDER) == 0 {
-			return a.fail(ctx, failInvalid,
+			return a.fail(ctx, failInvalid, authmeta.ReasonBindingUnavailable,
 				"connection-bound authentication is unavailable on this agent")
 		}
 		want := authmeta.Bind(a.Secret, a.CertDER)
 		if subtle.ConstantTimeCompare([]byte(proof), []byte(want)) != 1 {
-			return a.fail(ctx, failInvalid, "invalid agent secret")
+			return a.fail(ctx, failInvalid, authmeta.ReasonSecretInvalid, "invalid agent secret")
 		}
 		return nil
 	}
 
 	if raw := firstMD(md, authmeta.SecretKey); raw != "" {
 		if !a.AllowLegacy {
-			return a.fail(ctx, failLegacyRefuse,
+			return a.fail(ctx, failLegacyRefuse, authmeta.ReasonLegacyRefused,
 				"this client sends the raw shared secret, which this agent no longer accepts; "+
 					"upgrade the client, or start the agent with -allow-legacy-secret")
 		}
 		if subtle.ConstantTimeCompare([]byte(raw), []byte(a.Secret)) != 1 {
-			return a.fail(ctx, failInvalid, "invalid agent secret")
+			return a.fail(ctx, failInvalid, authmeta.ReasonSecretInvalid, "invalid agent secret")
 		}
 		// Once per agent lifetime: a line per RPC would bury it, and the fact
 		// being reported is a standing condition, not an event.
@@ -176,7 +178,7 @@ func (a *SecretAuth) check(ctx context.Context) error {
 		return nil
 	}
 
-	return a.fail(ctx, failMissing, "missing agent secret")
+	return a.fail(ctx, failMissing, authmeta.ReasonSecretMissing, "missing agent secret")
 }
 
 // UnaryInterceptor rejects unary RPCs without valid credentials.

@@ -17,6 +17,7 @@ package server
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"slices"
 	"strings"
@@ -41,6 +42,7 @@ import (
 	"swarmshell/agent/internal/scheduler"
 	"swarmshell/agent/internal/statsampler"
 	"swarmshell/agent/internal/volsize"
+	"swarmshell/internal/authmeta"
 	"swarmshell/internal/pb"
 )
 
@@ -383,7 +385,8 @@ func (s *Server) authorizeUnary(ctx context.Context, req auth.Request) (string, 
 func (s *Server) identity(ctx context.Context) (string, error) {
 	identity, err := s.identityFn(ctx)
 	if err != nil {
-		return "", status.Errorf(codes.Unauthenticated, "client identity unavailable: %v", err)
+		return "", authmeta.Unauthenticated(authmeta.ReasonIdentityUnavailable,
+			fmt.Sprintf("client identity unavailable: %v", err))
 	}
 	return identity, nil
 }

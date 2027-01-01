@@ -300,7 +300,7 @@ in-band `error` message first; the status that follows carries the same cause.
 | --- | --- |
 | `OK` | Success. A stream also ends `OK` when the client closed it, and when the target's output ended normally. |
 | `INVALID_ARGUMENT` | The request is malformed: the first stream message is not `StartExec` / `StartForward`, a required field is missing (`container_id`, `cmd`, volume `name`), `port` is outside 1–65535, a `PruneRequest` names no or an unknown category, `containers_until` or `label_filters` do not parse, `network_ids` holds an empty id or more than 256. Also the Engine refusing a parameter (HTTP 400 and any other unexpected 4xx). |
-| `UNAUTHENTICATED` | Transport authentication failed — **who** the caller is could not be established. Only these causes produce it: in shared-secret mode (§2.1) `missing agent secret` (the client sent no credentials — typically one configured for mTLS only), `invalid agent secret` (the binding or legacy secret does not match), a raw secret while `-allow-legacy-secret` is off, and `connection-bound authentication is unavailable on this agent`; in mTLS mode `client identity unavailable: …` (no verified client chain, or a certificate with an empty CN). A client certificate the agent's CA does not trust never reaches a handler: the TLS handshake fails, and the client sees a transport error, not this code. |
+| `UNAUTHENTICATED` | Transport authentication failed — **who** the caller is could not be established. The cause travels as a `reason` detail (see below), never only in the message. A client certificate the agent's CA does not trust never reaches a handler: the TLS handshake fails, and the client sees a transport error, not this code. |
 | `PERMISSION_DENIED` | The caller is known and the Authorizer (policy, §2) refused the action: `authorization denied: <reason>`. Also the Engine refusing the **agent** (HTTP 401/403) — deliberately not `UNAUTHENTICATED`, which would point the operator at a credential that is fine. |
 | `NOT_FOUND` | The Engine does not have the object: the container, volume or image is gone (HTTP 404). |
 | `ALREADY_EXISTS` | The Engine already has an object of that name. |
@@ -314,6 +314,29 @@ in-band `error` message first; the status that follows carries the same cause.
 Engine failures are classified from the Engine's HTTP status (via the
 `containerd/errdefs` classes the Docker client attaches), never from message
 text, and the message is `<verb>: <Engine message>`, e.g. `list volumes: …`.
+
+**`UNAUTHENTICATED` carries its cause (normative).** The code alone has never
+been enough here — it has five causes, and a client that has to tell them apart
+to say anything useful to the operator was forced to read the message text,
+which this section forbids. An agent MUST therefore attach a
+`google.rpc.ErrorInfo` detail with `domain` `swarmshell.dev` and one of these
+`reason` values:
+
+| `reason` | Cause |
+| --- | --- |
+| `SECRET_MISSING` | No credential at all — typically a client configured for mTLS talking to an agent in shared-secret mode. |
+| `SECRET_INVALID` | A credential was sent and does not verify: the binding proof did not match, or the raw secret did not. |
+| `LEGACY_REFUSED` | The raw secret was sent to an agent started without `-allow-legacy-secret`. |
+| `BINDING_UNAVAILABLE` | A binding proof was sent, and this agent has no certificate to bind against. |
+| `IDENTITY_UNAVAILABLE` | mTLS mode, and no identity could be taken from the client certificate (no verified chain, or an empty Common Name). |
+
+An agent MUST keep sending a `reason` it has sent before; the message beside it
+is for the operator and MAY change. A client MUST read a `reason` it does not
+know as "some authentication failure" and MUST NOT fall through to reading the
+text, which would make an added reason a behaviour change. An agent predating
+this attaches no detail; a client MAY read the message text in that case only,
+and the reference client does — it is the one place where it branches on text,
+and it is a fallback, not a rule.
 
 ### 3.9 Network endpoints (normative)
 

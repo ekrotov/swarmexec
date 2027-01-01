@@ -12,6 +12,8 @@ import (
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+
+	"swarmshell/internal/authmeta"
 )
 
 // Which configurations count as secret mode is config.SecretMode's question
@@ -34,6 +36,12 @@ func TestExplain(t *testing.T) {
 	unauthIdentity := status.Error(codes.Unauthenticated, "client identity unavailable: no verified client certificate chain")
 	unavailable := status.Error(codes.Unavailable, "connection refused")
 	dialErr := errors.New("cannot reach agent on n1:9443 (mTLS/connection error: refused)")
+	// What a current agent sends: the same status, with the reason attached.
+	withReason := func(reason, msg string) error { return authmeta.Unauthenticated(reason, msg) }
+	legacyRefused := withReason(authmeta.ReasonLegacyRefused,
+		"this client sends the raw shared secret, which this agent no longer accepts; upgrade the client, or start the agent with -allow-legacy-secret")
+	bindingUnavailable := withReason(authmeta.ReasonBindingUnavailable,
+		"connection-bound authentication is unavailable on this agent")
 
 	for _, tc := range []struct {
 		name string
@@ -48,6 +56,14 @@ func TestExplain(t *testing.T) {
 		{name: "mTLS, agent wants a secret", err: unauthMissing, opts: Options{Auth: AuthMTLS}, want: ErrSecretMissing, text: ErrSecretMissing.Error()},
 		{name: "mTLS, certificate identity", err: unauthIdentity, opts: Options{Auth: AuthMTLS}, want: ErrCertRejected},
 		{name: "auth unknown stays readable", err: unauthSecret, text: "Unauthenticated: invalid agent secret"},
+
+		// WIR-01: the reason on the status decides, not the message text.
+		{name: "secret mode, SECRET_INVALID", err: withReason(authmeta.ReasonSecretInvalid, "invalid agent secret"), opts: Options{Auth: AuthSecret}, want: ErrSecretRejected},
+		{name: "secret mode, legacy refused is not a wrong secret", err: legacyRefused, opts: Options{Auth: AuthSecret}, want: ErrSecretNotAccepted},
+		{name: "secret mode, binding unavailable is not a wrong secret", err: bindingUnavailable, opts: Options{Auth: AuthSecret}, want: ErrSecretNotAccepted},
+		{name: "mTLS, SECRET_MISSING without the old wording", err: withReason(authmeta.ReasonSecretMissing, "no credentials"), opts: Options{Auth: AuthMTLS}, want: ErrSecretMissing},
+		{name: "mTLS, IDENTITY_UNAVAILABLE", err: withReason(authmeta.ReasonIdentityUnavailable, "client identity unavailable: empty CN"), opts: Options{Auth: AuthMTLS}, want: ErrCertRejected},
+		{name: "mTLS, unknown reason is still a certificate problem", err: withReason("SOMETHING_NEW", "a cause this client predates"), opts: Options{Auth: AuthMTLS}, want: ErrCertRejected},
 		{name: "unavailable, no agent", err: unavailable, opts: Options{AgentDeployed: deployed(false)}, want: ErrNoAgent, text: ErrNoAgent.Error()},
 		{name: "unavailable, agent deployed", err: unavailable, opts: Options{AgentDeployed: deployed(true)}, text: "Unavailable: connection refused"},
 		{name: "unavailable, nobody to ask", err: unavailable, text: "Unavailable: connection refused"},

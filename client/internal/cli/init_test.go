@@ -18,20 +18,27 @@ import (
 	"swarmshell/client/internal/endpoint"
 )
 
-// An upgraded client talking to an agent that predates connection-bound
-// authentication gets Unauthenticated with "invalid or missing agent secret" —
-// true from the agent's side, and misleading from the operator's, because their
-// secret is correct. The hint has to name the upgrade first.
+// A shared-secret client whose secret the agent rejects must be told both
+// causes, with the likelier one first — the operator reads the first line.
+//
+// That order was the other way around when connection-bound authentication was
+// new (v1.17.3): an agent predating it was then the usual reason. A major
+// version later, with rotation in the TUI and a secret per context, a secret
+// that does not match the cluster is the common case and leads (WIR-01).
 func TestExplainSession_ExplainsARejectedSecret(t *testing.T) {
 	err := explainSession(context.Background(), config.Config{AgentSecret: "s"}, nil,
 		status.Error(codes.Unauthenticated, "invalid or missing agent secret"))
 	if err == nil {
 		t.Fatal("expected an error")
 	}
-	for _, want := range []string{"swarmshell init --force", "legacy_secret", "does not match"} {
-		if !strings.Contains(err.Error(), want) {
+	msg := err.Error()
+	for _, want := range []string{"swarmshell init --force", "legacy_secret", "agent_secret", "rotated"} {
+		if !strings.Contains(msg, want) {
 			t.Errorf("hint does not mention %q: %v", want, err)
 		}
+	}
+	if mismatch, upgrade := strings.Index(msg, "agent_secret"), strings.Index(msg, "v1.17.3"); mismatch > upgrade {
+		t.Errorf("the mismatch must be named before the upgrade hint, got:\n%s", msg)
 	}
 }
 

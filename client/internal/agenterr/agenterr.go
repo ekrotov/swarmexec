@@ -25,6 +25,8 @@ import (
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+
+	"swarmshell/internal/authmeta"
 )
 
 // Auth is how this client authenticates to its agents.
@@ -83,19 +85,32 @@ var (
 	// ErrAgentTooOld is shown when an agent rejects an RPC with Unimplemented.
 	ErrAgentTooOld = errors.New("agent is older than this client (missing RPC) — update it with `swarmshell init --force`")
 
-	// ErrSecretRejected explains Unauthenticated to a shared-secret client. It
-	// has a far more likely cause than a wrong secret since v1.17.3: this
-	// client sends a proof bound to the connection instead of the secret
-	// itself, and an agent predating that does not recognise it. The bare
-	// "invalid or missing agent secret" the agent returns is actively
-	// misleading in that case — the secret is fine.
+	// ErrSecretRejected explains Unauthenticated to a shared-secret client.
+	//
+	// The order of the two causes matters and has been wrong. It used to lead
+	// with "the agents predate connection-bound authentication (v1.17.3)",
+	// which was the likely cause when that changed. Ten minor versions and a
+	// major later — with secret rotation in the TUI and one secret per context
+	// in the config — a secret that does not match is by far the more common
+	// one, and the operator reads the first line.
 	//
 	//lint:ignore ST1005 shown verbatim to the operator; the layout is the message
 	ErrSecretRejected = errors.New("agent rejected the shared secret.\n" +
-		"  Most likely the agents predate connection-bound authentication (v1.17.3):\n" +
+		"  Most likely the configured secret is not the one these agents hold — check\n" +
+		"  `contexts.<name>.agent_secret` for the cluster you are talking to, and whether\n" +
+		"  the secret was rotated since this client last connected.\n" +
+		"  Otherwise the agents predate connection-bound authentication (v1.17.3):\n" +
 		"  update them with `swarmshell init --force`, or set `legacy_secret: true` in\n" +
-		"  the client config to send the raw secret meanwhile.\n" +
-		"  Otherwise the configured secret does not match the one the agents hold.")
+		"  the client config to send the raw secret meanwhile.")
+
+	// ErrSecretNotAccepted explains an Unauthenticated that is NOT about a
+	// wrong secret: the agent refuses the form this client sent it, or cannot
+	// check the bound form at all. Sending the operator to look at the value
+	// would be sending them to the wrong place, so the agent's own message —
+	// which names the fix in both cases — is shown instead.
+	//
+	//lint:ignore ST1005 shown verbatim to the operator; the layout is the message
+	ErrSecretNotAccepted = errors.New("agent did not accept the form of this client's credentials.")
 
 	// ErrSecretMissing explains Unauthenticated to an mTLS client whose agent
 	// runs in shared-secret mode: it asked for a secret this client does not
@@ -137,7 +152,7 @@ func Explain(ctx context.Context, err error, opts Options) error {
 	if errors.As(err, &done) {
 		return err
 	}
-	for _, known := range []error{ErrAgentTooOld, ErrNoAgent, ErrSecretRejected, ErrSecretMissing, ErrCertRejected} {
+	for _, known := range []error{ErrAgentTooOld, ErrNoAgent, ErrSecretRejected, ErrSecretNotAccepted, ErrSecretMissing, ErrCertRejected} {
 		if errors.Is(err, known) {
 			return err
 		}
@@ -149,7 +164,7 @@ func Explain(ctx context.Context, err error, opts Options) error {
 		case codes.Unimplemented:
 			return explained{shown: ErrAgentTooOld, cause: err}
 		case codes.Unauthenticated:
-			if shown := authError(opts.Auth, st.Message()); shown != nil {
+			if shown := authError(opts.Auth, authmeta.ReasonOf(err), st.Message()); shown != nil {
 				return explained{shown: shown, cause: err}
 			}
 		}
@@ -163,17 +178,38 @@ func Explain(ctx context.Context, err error, opts Options) error {
 }
 
 // authError picks the Unauthenticated explanation for the client's auth mode.
-// msg is the agent's own description (CONTRACT.md §3.8).
-func authError(mode Auth, msg string) error {
+// reason is the agent's machine-readable cause (authmeta.Reason*, "" from an
+// agent that predates them) and msg its operator-facing description.
+//
+// CONTRACT.md §3.8 says to branch on the code, never on the message text. For
+// Unauthenticated the code alone was never enough — it has five causes — so
+// this function read the text anyway. It now reads the reason, and keeps the
+// text sniff for exactly one case: an agent too old to send one.
+func authError(mode Auth, reason, msg string) error {
 	switch mode {
 	case AuthSecret:
+		switch reason {
+		case authmeta.ReasonLegacyRefused, authmeta.ReasonBindingUnavailable:
+			// Neither is a wrong secret, and telling the operator to check
+			// theirs would send them looking in the wrong place. The agent's
+			// own message names the fix in both cases.
+			return fmt.Errorf("%w\n  The agent said: %s", ErrSecretNotAccepted, msg)
+		}
 		return ErrSecretRejected
 	case AuthMTLS:
 		// An agent in shared-secret mode answers a client without one with
-		// "missing agent secret"; every other Unauthenticated an mTLS client
-		// can get is about its certificate.
-		if strings.Contains(msg, "missing agent secret") {
+		// SECRET_MISSING; every other Unauthenticated an mTLS client can get
+		// is about its certificate.
+		switch reason {
+		case authmeta.ReasonSecretMissing:
 			return ErrSecretMissing
+		case "":
+			// Older agent: no reason on the status, so the text is all there
+			// is. This is the fallback §3.8 forbids as a rule, kept for the
+			// agents that shipped before the rule could be followed.
+			if strings.Contains(msg, "missing agent secret") {
+				return ErrSecretMissing
+			}
 		}
 		return fmt.Errorf("%w\n  The agent said: %s", ErrCertRejected, msg)
 	}

@@ -135,3 +135,37 @@ func TestIdentityFromContextLenient(t *testing.T) {
 		t.Fatalf("want anonymous, got %q (err %v)", id, err)
 	}
 }
+
+// WIR-01: every UNAUTHENTICATED an agent sends carries a machine-readable
+// reason, so a client never has to read the message text to tell the causes
+// apart. The text is for the operator and may change; the reason may not.
+func TestSecretAuth_AttachesWireReason(t *testing.T) {
+	strict := &SecretAuth{Secret: "s3cr3t", CertDER: testCert}
+	noCert := &SecretAuth{Secret: "s3cr3t"}
+
+	for _, tc := range []struct {
+		name string
+		auth *SecretAuth
+		ctx  context.Context
+		want string
+	}{
+		{"no credentials", strict, context.Background(), authmeta.ReasonSecretMissing},
+		{"binding does not match", strict, ctxWithMD(authmeta.BindingKey, authmeta.Bind("wrong", testCert)), authmeta.ReasonSecretInvalid},
+		{"raw secret, legacy off", strict, ctxWithMD(authmeta.SecretKey, "s3cr3t"), authmeta.ReasonLegacyRefused},
+		{"raw secret does not match", testAuth("s3cr3t"), ctxWithMD(authmeta.SecretKey, "wrong"), authmeta.ReasonSecretInvalid},
+		{"agent has no certificate to bind against", noCert, ctxWithMD(authmeta.BindingKey, "anything"), authmeta.ReasonBindingUnavailable},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := tc.auth.check(tc.ctx)
+			if status.Code(err) != codes.Unauthenticated {
+				t.Fatalf("want Unauthenticated, got %v", err)
+			}
+			if got := authmeta.ReasonOf(err); got != tc.want {
+				t.Errorf("reason = %q, want %q", got, tc.want)
+			}
+			if status.Convert(err).Message() == "" {
+				t.Error("the operator-facing message must not be empty")
+			}
+		})
+	}
+}
