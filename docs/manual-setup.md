@@ -209,11 +209,21 @@ swarmshell init --force --allow-legacy-secret=false
 After that the agents refuse the raw secret outright, so no client can put the
 credential on the wire by accident.
 
-What remains is that the agent is **not authenticated to you**. Someone who can
-place themselves on the path can terminate the connection and see what that
-session sends them — a command line, whatever you type into a shell. Binding
-defeats credential theft, not eavesdropping on a session you chose not to
-verify. So: self-signed + secret is fine on a network you trust; on one you do
+**The agent proves itself too (v2.1.0).** The secret both sides hold answers in
+both directions: before anything travels over a new connection, the client
+sends a one-off challenge and requires an answer only a holder of the secret
+could compute, over that connection's certificate. An impostor cannot compute
+it, and cannot relay a real agent's — the real answer is bound to the real
+agent's certificate. An agent older than v2.1.0 answers nothing, which is
+indistinguishable from an impostor answering nothing, so the client permits it
+by default and says so (`swarmshell doctor` names the node and does not call
+the cluster healthy). Set `require_agent_proof: true` — globally or per context
+— once a cluster's agents are current. A *wrong* answer is refused either way.
+
+What remains is eavesdropping. Someone who can place themselves on the path is
+now detected before the client sends anything, but a connection whose
+certificate you chose not to verify is still only as trustworthy as that
+choice. So: self-signed + secret is fine on a network you trust; on one you do
 not, provision a CA and drop `insecure`.
 
 The two modes use different agent flags:
@@ -223,7 +233,8 @@ The two modes use different agent flags:
 | server cert | provisioned (`-server-cert`/`-server-key`) | generated at startup (`-self-signed`) |
 | client auth | client cert verified vs CA (`-ca-cert`) | shared secret (`-agent-secret-file`) |
 | operator identity | client cert CN | `operator` header (or client cert CN if CA also set) |
-| client config | `ca` + `cert` + `key` | `agent_secret` + `insecure` |
+| client config | `ca` + `cert` + `key` | `agent_secret` + `insecure` (+ `require_agent_proof`) |
+| agent authenticated | by the CA, at the handshake | by its answer to the client's challenge |
 
 ---
 

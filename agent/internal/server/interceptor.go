@@ -181,11 +181,36 @@ func (a *SecretAuth) check(ctx context.Context) error {
 	return a.fail(ctx, failMissing, authmeta.ReasonSecretMissing, "missing agent secret")
 }
 
+// proof answers the client's challenge, or returns nil when there is nothing
+// to answer with: no challenge was sent (a client that predates this, or one
+// authenticating with a certificate), or this agent has no leaf certificate to
+// bind the answer to.
+//
+// The answer goes out on a call that has already authenticated. That ordering
+// matters: an unauthenticated caller must not be able to make the agent emit
+// HMACs over certificates and nonces of its choosing.
+func (a *SecretAuth) proof(ctx context.Context) metadata.MD {
+	if a.Secret == "" || len(a.CertDER) == 0 {
+		return nil
+	}
+	md, _ := metadata.FromIncomingContext(ctx)
+	nonce := firstMD(md, authmeta.NonceKey)
+	if nonce == "" {
+		return nil
+	}
+	return metadata.Pairs(authmeta.AgentProofKey, authmeta.ProveAgent(a.Secret, a.CertDER, nonce))
+}
+
 // UnaryInterceptor rejects unary RPCs without valid credentials.
 func (a *SecretAuth) UnaryInterceptor() grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, _ *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
 		if err := a.check(ctx); err != nil {
 			return nil, err
+		}
+		if md := a.proof(ctx); md != nil {
+			// Ignored on purpose: a header the transport would not take is a
+			// broken connection, which the call itself is about to report.
+			_ = grpc.SetHeader(ctx, md)
 		}
 		return handler(ctx, req)
 	}
@@ -194,8 +219,12 @@ func (a *SecretAuth) UnaryInterceptor() grpc.UnaryServerInterceptor {
 // StreamInterceptor rejects streaming RPCs without valid credentials.
 func (a *SecretAuth) StreamInterceptor() grpc.StreamServerInterceptor {
 	return func(srv any, ss grpc.ServerStream, _ *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
-		if err := a.check(ss.Context()); err != nil {
+		ctx := ss.Context()
+		if err := a.check(ctx); err != nil {
 			return err
+		}
+		if md := a.proof(ctx); md != nil {
+			_ = ss.SetHeader(md)
 		}
 		return handler(srv, ss)
 	}

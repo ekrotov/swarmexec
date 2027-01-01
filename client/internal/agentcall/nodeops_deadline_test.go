@@ -40,9 +40,13 @@ func TestNodeCallsCarryADeadline(t *testing.T) {
 	a := fc.agents["node-a"]
 	a.failMu.Lock()
 	defer a.failMu.Unlock()
+	// Version is served twice: once as the challenge that proves the agent on
+	// the first connection (proof.go), once for the caller. The challenge has
+	// a deadline of its own, so the assertion below covers both.
+	want := map[string]int{"Version": 2, "ListContainers": 1, "RemoveVolume": 1, "CreateVolume": 1, "ListVolumes": 1}
 	for _, rpc := range []string{"Version", "ListContainers", "RemoveVolume", "CreateVolume", "ListVolumes"} {
-		if a.byRPC[rpc] != 1 {
-			t.Errorf("%s: served %d times, want 1", rpc, a.byRPC[rpc])
+		if a.byRPC[rpc] != want[rpc] {
+			t.Errorf("%s: served %d times, want %d", rpc, a.byRPC[rpc], want[rpc])
 		} else if !a.bounded[rpc] {
 			t.Errorf("%s arrived without a deadline", rpc)
 		}

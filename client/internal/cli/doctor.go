@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"sort"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -64,6 +65,12 @@ type doctorReport struct {
 	// is incomplete (no secret, no certificates). The rest of the report,
 	// manager and whether the agent is deployed, is still the answer.
 	ConfigError string `json:"config_error,omitempty"`
+	// Unproven names the nodes whose agent did not prove it holds the shared
+	// secret, and why (SEC-05). It counts against healthy: on a connection
+	// whose certificate the client cannot verify, an agent that proves nothing
+	// leaves nothing standing between the operator and an impostor — and the
+	// reason this is a warning rather than a refusal is that it is REPORTED.
+	Unproven map[string]string `json:"unproven_agents,omitempty"`
 }
 
 type doctorNode struct {
@@ -126,6 +133,7 @@ func runDoctor(cmd *cobra.Command, g *globalFlags, f *doctorFlags) error {
 		return &cliError{code: exitTransport, err: fmt.Errorf("list swarm nodes: %w", err)}
 	}
 	var rows []doctorNode
+	var unproven map[string]string
 	nodesOK, configError := true, ""
 	if cfgErr != nil {
 		nodesOK, configError = false, cfgErr.Error()
@@ -133,14 +141,18 @@ func runDoctor(cmd *cobra.Command, g *globalFlags, f *doctorFlags) error {
 		ac := agentcall.New(cfg)
 		defer ac.Close()
 		rows, nodesOK = doctorRows(ctx, ac.Versions(ctx, nodes, f.connectTimeout), g.version, ac.Explain)
+		// Asked after the probes: the answer is what those connections found.
+		unproven = ac.UnprovenAgents()
 	}
 	report := doctorReport{
 		Client: g.version.Binary, Proto: g.version.Proto, LatestRelease: latest(), Manager: info.Name,
 		AgentDeployed: agentDep, Image: image, SpecDrift: drift,
 		// Drift counts against healthy on purpose. The whole reason it is a
 		// check is that the cluster looked healthy while it was not.
-		Healthy: agentDep && nodesOK && len(drift) == 0,
-		Nodes:   rows, ConfigError: configError,
+		Healthy:     agentDep && nodesOK && len(drift) == 0 && len(unproven) == 0,
+		Nodes:       rows,
+		ConfigError: configError,
+		Unproven:    unproven,
 	}
 	if f.json {
 		if err := printJSON(out, report); err != nil {
@@ -221,13 +233,8 @@ func printDoctorTable(out io.Writer, r doctorReport, swarmNodes int) {
 	if r.ConfigError != "" {
 		fmt.Fprintf(out, "config:  agent configuration incomplete, agents not probed: %s\n", r.ConfigError)
 	}
-	if len(r.SpecDrift) > 0 {
-		fmt.Fprintf(out, "spec:    DRIFTED from what `swarmshell init` writes (%s)\n", plural(len(r.SpecDrift), "difference"))
-		for _, d := range r.SpecDrift {
-			fmt.Fprintf(out, "         - %s\n", d)
-		}
-		fmt.Fprintf(out, "         %s\n", agentdeploy.DriftHint)
-	}
+	printUnproven(out, r.Unproven)
+	printDrift(out, r.SpecDrift)
 
 	fmt.Fprintln(out)
 	w := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
@@ -266,6 +273,41 @@ func printDoctorTable(out io.Writer, r doctorReport, swarmNodes int) {
 		return
 	}
 	fmt.Fprintln(out, "⚠ some checks need attention (see above)")
+}
+
+// printUnproven reports the agents that proved nothing (SEC-05). It is its
+// own block rather than an ERROR cell: the finding is about the connection,
+// not about the node, and the fix is a config change the operator has to make
+// once for the cluster.
+func printUnproven(out io.Writer, unproven map[string]string) {
+	if len(unproven) == 0 {
+		return
+	}
+	hosts := make([]string, 0, len(unproven))
+	for h := range unproven {
+		hosts = append(hosts, h)
+	}
+	sort.Strings(hosts)
+	fmt.Fprintf(out, "proof:   %s did NOT prove it holds the shared secret\n", plural(len(hosts), "agent"))
+	for _, h := range hosts {
+		fmt.Fprintf(out, "         - %s: %s\n", h, unproven[h])
+	}
+	fmt.Fprintln(out, "         This client cannot verify the agents' certificates (no CA), so nothing")
+	fmt.Fprintln(out, "         rules out something else answering. Upgrade the agents, then set")
+	fmt.Fprintln(out, "         `require_agent_proof: true` to refuse a connection that proves nothing.")
+}
+
+// printDrift reports how the deployed agent service differs from the one init
+// writes.
+func printDrift(out io.Writer, drift []agentdeploy.Finding) {
+	if len(drift) == 0 {
+		return
+	}
+	fmt.Fprintf(out, "spec:    DRIFTED from what `swarmshell init` writes (%s)\n", plural(len(drift), "difference"))
+	for _, d := range drift {
+		fmt.Fprintf(out, "         - %s\n", d)
+	}
+	fmt.Fprintf(out, "         %s\n", agentdeploy.DriftHint)
 }
 
 // oneLine keeps a table cell to one line: the first line of an explanation

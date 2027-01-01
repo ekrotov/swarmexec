@@ -32,7 +32,12 @@ type versionAgent struct {
 	// with one at all.
 	clockOffset time.Duration
 	noClock     bool
+	// silent makes this agent predate SEC-05: it answers no challenge, which
+	// is what every agent built before the proof does.
+	silent bool
 }
+
+func (a versionAgent) provesItself() bool { return !a.silent }
 
 func (a versionAgent) Version(context.Context, *pb.VersionRequest) (*pb.VersionResponse, error) {
 	resp := &pb.VersionResponse{Version: a.version, ProtoVersion: a.proto}
@@ -360,5 +365,54 @@ func TestDoctorSmallClockOffsetStaysHealthy(t *testing.T) {
 	}
 	if err != nil {
 		t.Errorf("err = %v, want none", err)
+	}
+}
+
+// An agent that proves nothing is a finding, not a note (SEC-05). This client
+// cannot verify the agents' certificates — that is what `insecure: true`
+// means — so silence leaves nothing standing between the operator and
+// something else answering on that port. `doctor` is where an operator goes
+// to find out, so it must say so, and must not call the cluster healthy.
+func TestDoctor_ReportsAnAgentThatProvesNothing(t *testing.T) {
+	g := doctorClusterAgent(t, false, agentSpecOrNil(true),
+		versionAgent{version: "1.2.3", proto: "7", noClock: true, silent: true})
+	g.version = Version{Binary: "1.2.3", Proto: "7"}
+
+	out, _, err := runCmd(t, newDoctorCmd(g))
+	if err == nil {
+		t.Error("an unproven agent must not exit 0")
+	}
+	for _, want := range []string{
+		"did NOT prove it holds the shared secret",
+		"predates agent authentication",
+		"require_agent_proof: true",
+		"⚠ some checks need attention",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("doctor does not mention %q:\n%s", want, out)
+		}
+	}
+	if strings.Contains(out, "all agents healthy") {
+		t.Error("a cluster whose agents prove nothing is not healthy")
+	}
+}
+
+// The same cluster in JSON: the finding is a field, not only prose, so a
+// monitoring job can see it.
+func TestDoctor_UnprovenAgentInJSON(t *testing.T) {
+	g := doctorClusterAgent(t, false, agentSpecOrNil(true),
+		versionAgent{version: "1.2.3", proto: "7", noClock: true, silent: true})
+	g.version = Version{Binary: "1.2.3", Proto: "7"}
+
+	out, _, _ := runCmd(t, newDoctorCmd(g), "--json")
+	var got doctorReport
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("doctor --json is not JSON: %v\n%s", err, out)
+	}
+	if got.Healthy {
+		t.Error("healthy must be false")
+	}
+	if got.Unproven[agentNodeHost] == "" {
+		t.Errorf("unproven_agents does not name %s: %+v", agentNodeHost, got.Unproven)
 	}
 }

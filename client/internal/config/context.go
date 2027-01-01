@@ -22,9 +22,12 @@ const (
 	KeyServerName  = "server_name"
 	KeyAgentSecret = "agent_secret"
 	KeyInsecure    = "insecure"
+	// KeyRequireAgentProof tracks where enforcement of the agent's own proof
+	// was decided, so `config` can show which context or file turned it on.
+	KeyRequireAgentProof = "require_agent_proof"
 )
 
-var trackedKeys = []string{KeyCA, KeyCert, KeyKey, KeyPort, KeyAddrMode, KeyServerName, KeyAgentSecret, KeyInsecure}
+var trackedKeys = []string{KeyCA, KeyCert, KeyKey, KeyPort, KeyAddrMode, KeyServerName, KeyAgentSecret, KeyInsecure, KeyRequireAgentProof}
 
 // Provenance labels.
 const (
@@ -120,23 +123,14 @@ func fromEnv(src string) bool { return strings.HasPrefix(src, "env ") }
 // The secret is one setting spelled two ways: a context's agent_secret or
 // agent_secret_file replaces BOTH global spellings, so a context secret is
 // never shadowed by a global agent_secret_file.
-func (c Config) ForContext(name string) Config {
-	cc, ok := c.Contexts[name]
-	if !ok {
-		return c
-	}
-	out := c
-	out.src = make(map[string]string, len(c.src))
-	for k, v := range c.src {
-		out.src[k] = v
-	}
-	set := func(key string, apply func()) {
-		if fromEnv(out.Source(key)) {
-			return
-		}
-		apply()
-		out.src[key] = "contexts." + name + "." + key
-	}
+// applyContextScalars copies the context's plain overrides onto out. Split
+// out of ForContext only to keep that function readable: each entry is the
+// same shape, "set if the context said anything".
+//
+// The secret is NOT here. It is two fields that move together, and it records
+// a different source when it came from a file, which is a rule rather than a
+// copy.
+func applyContextScalars(out *Config, cc ContextConfig, set func(string, func())) {
 	if cc.CA != "" {
 		set(KeyCA, func() { out.CA = cc.CA })
 	}
@@ -158,6 +152,29 @@ func (c Config) ForContext(name string) Config {
 	if cc.Insecure != nil {
 		set(KeyInsecure, func() { out.Insecure = *cc.Insecure })
 	}
+	if cc.RequireAgentProof != nil {
+		set(KeyRequireAgentProof, func() { out.RequireAgentProof = *cc.RequireAgentProof })
+	}
+}
+
+func (c Config) ForContext(name string) Config {
+	cc, ok := c.Contexts[name]
+	if !ok {
+		return c
+	}
+	out := c
+	out.src = make(map[string]string, len(c.src))
+	for k, v := range c.src {
+		out.src[k] = v
+	}
+	set := func(key string, apply func()) {
+		if fromEnv(out.Source(key)) {
+			return
+		}
+		apply()
+		out.src[key] = "contexts." + name + "." + key
+	}
+	applyContextScalars(&out, cc, set)
 	if cc.AgentSecret != "" || cc.AgentSecretFile != "" {
 		set(KeyAgentSecret, func() {
 			out.AgentSecret, out.AgentSecretFile = cc.AgentSecret, cc.AgentSecretFile

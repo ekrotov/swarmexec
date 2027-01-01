@@ -143,11 +143,56 @@
         <em>not</em> put the secret at risk: the client never sends it, only a proof
         computed from the secret and the certificate of the connection it travels on, so
         a server you did not verify receives nothing that works against a real agent.
-        What remains is that the agent is <strong>not authenticated to you</strong> —
-        whoever answers can read what that session sends them. Prefer a <code>ca</code>
-        on any network you do not trust, and keep the secret out of your shell history
-        (use <code>agent_secret_file</code> or the config file).
+        What remains is that the channel itself is only as trustworthy as the
+        certificate behind it: an attacker who terminates the connection reads what
+        that session sends. Prefer a <code>ca</code> on any network you do not trust,
+        and keep the secret out of your shell history (use
+        <code>agent_secret_file</code> or the config file).
       </div>
+
+      <h3 id="agent-proof">The agent proves itself too</h3>
+      <p>
+        A secret both sides hold can answer in both directions, and since v2.1.0 it
+        does. Before anything travels over a new connection, the client sends a
+        one-off challenge and requires an answer only a holder of the shared secret
+        could compute — over <em>this</em> connection's certificate and
+        <em>that</em> challenge. An impostor cannot compute it without the secret,
+        and cannot relay a real agent's: the real answer is bound to the real
+        agent's certificate, not to the one the impostor presented. The check runs
+        once per connection, on the dial, so a connection that fails it is never
+        used for anything.
+      </p>
+      <p>
+        An agent too old to answer says nothing, which is indistinguishable from an
+        impostor saying nothing — so you decide what it costs:
+      </p>
+      <table>
+        <thead><tr><th>Situation</th><th>Default</th><th>With <code>require_agent_proof: true</code></th></tr></thead>
+        <tbody>
+          <tr><td>Correct answer</td><td colspan="2">connection used</td></tr>
+          <tr><td>No answer (agent predates v2.1.0)</td><td>used, reported by <code>doctor</code> and in the client log</td><td>refused</td></tr>
+          <tr><td>Wrong answer</td><td colspan="2">refused — silence is an old agent, a wrong answer is not</td></tr>
+        </tbody>
+      </table>
+      <p>
+        The default permits rather than refuses for one reason: every agent built
+        before this answers nothing, and a client that refused them would lock you
+        out of the fleet you need to reach in order to upgrade it. It is not silent
+        about it — <code>swarmshell doctor</code> names every node whose agent proved
+        nothing and does not call that cluster healthy. Turn enforcement on once a
+        cluster is current; it belongs per context when some clusters are and others
+        are not:
+      </p>
+      <div class="cmd">contexts:
+  prod:
+    require_agent_proof: true   <span class="k"># agents are current here</span>
+  legacy:
+    require_agent_proof: false  <span class="k"># still being rolled forward</span></div>
+      <p>
+        In Mode A this does not arise: there the agent's certificate was verified
+        against your CA during the handshake, which settles the same question
+        earlier and with a stronger guarantee.
+      </p>
 
       <h3>Upgrading to v1.17.3 — update the agents first</h3>
       <div class="warn">

@@ -50,6 +50,13 @@ type fakeAgent struct {
 	// (gRPC carries the client's context deadline to the server).
 	bounded map[string]bool
 
+	// silent makes the agent predate SEC-05: it never answers the client's
+	// challenge, like every agent built before the proof existed.
+	silent bool
+	// proveWith, when set, is the secret the agent answers the challenge with
+	// instead of its own — how an impostor is built in a test.
+	proveWith string
+
 	calls     atomic.Int64
 	badBind   atomic.Int64 // calls whose binding did not match this agent's cert
 	vols      []string
@@ -65,6 +72,18 @@ func (a *fakeAgent) check(ctx context.Context, rpc string) error {
 	if want := authmeta.Bind(a.secret, a.cert.Certificate[0]); len(md.Get(authmeta.BindingKey)) != 1 || md.Get(authmeta.BindingKey)[0] != want {
 		a.badBind.Add(1)
 		return status.Error(codes.Unauthenticated, "binding does not match this connection")
+	}
+	// The agent's own half of the handshake, answered exactly where the real
+	// one answers it: after the call has authenticated, never before.
+	if !a.silent {
+		if nonce := firstMD(md, authmeta.NonceKey); nonce != "" {
+			secret := a.secret
+			if a.proveWith != "" {
+				secret = a.proveWith
+			}
+			_ = grpc.SetHeader(ctx, metadata.Pairs(authmeta.AgentProofKey,
+				authmeta.ProveAgent(secret, a.cert.Certificate[0], nonce)))
+		}
 	}
 	a.failMu.Lock()
 	defer a.failMu.Unlock()

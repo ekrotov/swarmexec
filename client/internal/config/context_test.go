@@ -247,3 +247,42 @@ func TestSetContextKeysCreatesFile(t *testing.T) {
 		t.Error("empty context name accepted")
 	}
 }
+
+// Enforcement of the agent's own proof is usually a per-cluster answer: one
+// fleet is current, another is still being rolled forward. A pointer is what
+// makes "not said here" different from "said false here".
+func TestForContext_RequireAgentProof(t *testing.T) {
+	yes, no := true, false
+	c := Config{
+		RequireAgentProof: false,
+		Contexts: map[string]ContextConfig{
+			"prod":   {RequireAgentProof: &yes},
+			"legacy": {RequireAgentProof: &no},
+			"quiet":  {Port: 9999}, // says nothing about it
+		},
+	}
+	for _, tc := range []struct {
+		ctx  string
+		want bool
+	}{{"prod", true}, {"legacy", false}, {"quiet", false}} {
+		if got := c.ForContext(tc.ctx).RequireAgentProof; got != tc.want {
+			t.Errorf("%s: require_agent_proof = %v, want %v", tc.ctx, got, tc.want)
+		}
+	}
+	// A context that turns it OFF against a global ON is the case the pointer
+	// exists for: without it the zero value would be indistinguishable.
+	on := Config{RequireAgentProof: true, Contexts: map[string]ContextConfig{
+		"legacy": {RequireAgentProof: &no},
+		"quiet":  {Port: 9999},
+	}}
+	if on.ForContext("legacy").RequireAgentProof {
+		t.Error("a context must be able to turn enforcement off")
+	}
+	if !on.ForContext("quiet").RequireAgentProof {
+		t.Error("a context that says nothing must keep the global value")
+	}
+	// And `config` can say where the answer came from.
+	if src := on.ForContext("legacy").Source(KeyRequireAgentProof); src != "contexts.legacy.require_agent_proof" {
+		t.Errorf("source = %q", src)
+	}
+}

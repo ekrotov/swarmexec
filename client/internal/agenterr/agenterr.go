@@ -131,6 +131,17 @@ var (
 		"  This client authenticates with mutual TLS (a client certificate):\n" +
 		"  check that `cert`/`key` are the pair issued by the CA the agents trust and\n" +
 		"  that the certificate has a Common Name — the agents use it as your identity.")
+
+	// ErrAgentUnproven is the other direction of authentication (SEC-05): the
+	// agent could not show that it holds the shared secret. The client refuses
+	// the connection before sending anything over it, because on a connection
+	// whose certificate it cannot verify, an agent that proves nothing may not
+	// be an agent at all.
+	//
+	// The wrapped text names the node and says which of the two it is — an
+	// agent too old to answer, or one whose answer was wrong — so Explain
+	// passes it through untouched.
+	ErrAgentUnproven = errors.New("the agent did not prove it holds the shared secret")
 )
 
 // Explain turns err into what the operator should read, or returns it
@@ -152,7 +163,7 @@ func Explain(ctx context.Context, err error, opts Options) error {
 	if errors.As(err, &done) {
 		return err
 	}
-	for _, known := range []error{ErrAgentTooOld, ErrNoAgent, ErrSecretRejected, ErrSecretNotAccepted, ErrSecretMissing, ErrCertRejected} {
+	for _, known := range []error{ErrAgentTooOld, ErrNoAgent, ErrSecretRejected, ErrSecretNotAccepted, ErrSecretMissing, ErrCertRejected, ErrAgentUnproven} {
 		if errors.Is(err, known) {
 			return err
 		}
