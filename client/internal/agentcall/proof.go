@@ -91,7 +91,15 @@ func (p *proofCheck) run(ctx context.Context, cc *grpc.ClientConn, host string) 
 	}
 	secret, err := p.cfg.AgentSecretValue()
 	if err != nil || secret == "" {
-		return nil // validate() already reports a secret we cannot read
+		// poolKey resolves the same secret and fails the acquisition before a
+		// dial, so this is unreachable through the pool. It still refuses
+		// under enforcement rather than relying on that: a check that cannot
+		// run is not a check that passed.
+		if p.cfg.RequireAgentProof {
+			return fmt.Errorf("%w: %s: this client cannot read the shared secret, so it cannot "+
+				"challenge the agent (require_agent_proof is on)", agenterr.ErrAgentUnproven, host)
+		}
+		return nil
 	}
 	nonce, err := authmeta.NewNonce()
 	if err != nil {
@@ -111,14 +119,20 @@ func (p *proofCheck) run(ctx context.Context, cc *grpc.ClientConn, host string) 
 	var pr peer.Peer
 	if _, err := pb.NewAgentClient(cc).Version(ctx, &pb.VersionRequest{},
 		grpc.Header(&hdr), grpc.Peer(&pr)); err != nil {
-		// An agent that refuses the call has not failed the check: it answered
-		// as itself, and the refusal (bad secret, no credentials) is the
-		// caller's own error to report. Only silence on a call that SUCCEEDED
-		// says the other end cannot prove itself.
+		// Unauthenticated is the one failure that says something about US
+		// rather than about them: our credentials were refused, which is the
+		// caller's own error and already has an explanation.
 		if status.Code(err) == codes.Unauthenticated {
 			return err
 		}
-		return nil
+		// Everything else is a challenge that produced no proof, and it is
+		// treated exactly like silence. An earlier version returned nil here,
+		// reasoning that an agent which refuses the call "answered as itself"
+		// — which handed any impostor a one-word bypass of
+		// require_agent_proof: answer Unimplemented and never be challenged
+		// again. A check that did not complete has not passed.
+		return p.unproven(host, "the challenge call failed ("+status.Code(err).String()+
+			"): nothing was proved")
 	}
 
 	got := firstMD(hdr, authmeta.AgentProofKey)

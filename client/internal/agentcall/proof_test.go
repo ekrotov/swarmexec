@@ -140,3 +140,54 @@ func TestNewProofCheck_OnlyInSecretMode(t *testing.T) {
 		t.Errorf("a nil check must be the no-op, got %v", err)
 	}
 }
+
+// The bypass an earlier version had: a challenge that fails with anything but
+// Unauthenticated was treated as "not our problem" and let through, so an
+// impostor needed only to answer Unimplemented to never be challenged again.
+// A check that did not complete has not passed.
+func TestClient_FailedChallengeIsNotAPass(t *testing.T) {
+	fc := newFakeCluster(t, "n1")
+	// An agent that refuses the challenge itself. Unimplemented is the
+	// cheapest answer for something that is not an agent at all.
+	fc.agents["n1"].setUnimplemented("Version")
+	fc.cfg.RequireAgentProof = true
+
+	c := New(fc.cfg)
+	defer c.Close()
+	_, err := c.Conn(context.Background(), "n1")
+	if !errors.Is(err, agenterr.ErrAgentUnproven) {
+		t.Fatalf("want ErrAgentUnproven, got %v", err)
+	}
+	if !strings.Contains(err.Error(), "Unimplemented") {
+		t.Errorf("the refusal should name what the agent answered: %v", err)
+	}
+}
+
+// Unenforced, the same failure is recorded rather than fatal — so `doctor`
+// reports it — and the connection is still usable, because the caller's own
+// call is about to report whatever is actually wrong with it.
+func TestClient_FailedChallengeIsRecordedWhenUnenforced(t *testing.T) {
+	fc := newFakeCluster(t, "n1")
+	fc.agents["n1"].setUnimplemented("Version")
+
+	c := New(fc.cfg)
+	defer c.Close()
+	cn, err := c.Conn(context.Background(), "n1")
+	if err != nil {
+		t.Fatalf("unenforced, the connection must still be handed out: %v", err)
+	}
+	cn.Close()
+	if why := c.UnprovenAgents()["n1"]; why == "" {
+		t.Error("a failed challenge must be reportable, not silently forgotten")
+	}
+}
+
+// A client that cannot read its own secret cannot challenge anyone. Under
+// enforcement that is a refusal, not a pass.
+func TestProofCheck_UnreadableSecretRefusesUnderEnforcement(t *testing.T) {
+	cfg := config.Config{AgentSecretFile: "/nonexistent/secret", RequireAgentProof: true}
+	err := newProofCheck(cfg).run(context.Background(), nil, "n1")
+	if !errors.Is(err, agenterr.ErrAgentUnproven) {
+		t.Fatalf("want ErrAgentUnproven, got %v", err)
+	}
+}
