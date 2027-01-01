@@ -97,6 +97,15 @@ The separator `swarmexec-agent-binding-v1` MUST differ from the client's
 same certificate; if they coincided, either side's proof could be presented as
 the other's.
 
+The answer is about the connection it arrived on, and a client MUST NOT carry
+it over to another. A client that obtains the proof once per connection (as the
+reference client does, to keep it off the per-RPC path) MUST therefore ensure
+the connection cannot change peers underneath it — transports get rebuilt, and
+a rebuilt one is not the one that was challenged. With no CA to verify the
+agent, pinning the leaf certificate for the life of the connection is the
+cheapest way; with a CA the chain is re-verified on every handshake and does
+the same work.
+
 A client that sent a nonce and received **no** answer is talking to an agent
 that predates this (they are indistinguishable from a silent impostor, which is
 the point). That is a policy decision, not a protocol one: the reference client

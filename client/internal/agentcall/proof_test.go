@@ -4,13 +4,16 @@
 package agentcall
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	"swarmshell/client/internal/agenterr"
 	"swarmshell/client/internal/config"
+	"swarmshell/internal/pb"
 )
 
 // The check runs where connections are made, so these tests go through the
@@ -189,5 +192,62 @@ func TestProofCheck_UnreadableSecretRefusesUnderEnforcement(t *testing.T) {
 	err := newProofCheck(cfg).run(context.Background(), nil, "n1")
 	if !errors.Is(err, agenterr.ErrAgentUnproven) {
 		t.Fatalf("want ErrAgentUnproven, got %v", err)
+	}
+}
+
+// The challenge proves the agent on the connection it ran over. gRPC rebuilds
+// a dropped transport by itself, so without more the proof would outlive the
+// thing it was about: the connection could come back against a peer that was
+// never challenged, and the client would keep using it.
+//
+// dial pins the certificate for the life of the connection, so it cannot.
+// Here the agent restarts on the same address with a fresh certificate — what
+// a real self-signed agent does, and what an impostor taking over the address
+// looks like. The client cannot tell them apart, and must not carry the old
+// proof over to either.
+func TestClient_HeldConnectionCannotChangeCertificate(t *testing.T) {
+	fc := newFakeCluster(t, "n1")
+	c := New(fc.cfg)
+	defer c.Close()
+
+	cn, err := c.Conn(context.Background(), "n1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := fc.agents["n1"]
+
+	// Same address, new certificate.
+	fc.stop("n1")
+	second := fc.start(t, "n1")
+	if bytes.Equal(first.cert.Certificate[0], second.cert.Certificate[0]) {
+		t.Fatal("the fixture is wrong: the restarted agent must present a new certificate")
+	}
+
+	// The held connection must not come back against the new certificate. Give
+	// gRPC room to try reconnecting; every attempt has to fail the pin.
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+		_, err = cn.Agent().Version(ctx, &pb.VersionRequest{})
+		cancel()
+		if err == nil {
+			t.Fatal("the held connection reached an agent it never challenged")
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	cn.done(err) // a transport failure retires it
+	if n := second.count("Version", 0); n != 0 {
+		t.Errorf("the restarted agent served %d calls on the old connection; want 0", n)
+	}
+
+	// The next acquisition dials afresh and challenges the new certificate,
+	// so a restarted agent costs a dial, not an outage.
+	fresh, err := c.Conn(context.Background(), "n1")
+	if err != nil {
+		t.Fatalf("a fresh connection to the restarted agent failed: %v", err)
+	}
+	fresh.Close()
+	if n := second.count("Version", 0); n != 1 {
+		t.Errorf("the new certificate was challenged %d times, want 1", n)
 	}
 }

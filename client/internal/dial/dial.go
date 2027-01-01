@@ -10,6 +10,7 @@ package dial
 
 import (
 	"context"
+	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
 	"errors"
@@ -17,6 +18,7 @@ import (
 	"net"
 	"os"
 	"strconv"
+	"sync"
 	"time"
 
 	"google.golang.org/grpc"
@@ -50,6 +52,15 @@ func Dial(ctx context.Context, host string, port int, cfg config.Config) (*grpc.
 			sni = host
 		}
 		tlsCfg.ServerName = sni
+	} else {
+		// No CA verifies this agent, so whatever trust the client builds is
+		// built once, against the certificate it first saw (agentcall's
+		// challenge, SEC-05). Pin that certificate for the life of this
+		// connection, or the trust does not last as long as the connection
+		// does: gRPC rebuilds a dropped transport by itself, and without a
+		// pin the new one could be a different peer that was never
+		// challenged.
+		tlsCfg.VerifyConnection = pinLeaf()
 	}
 
 	opts := []grpc.DialOption{
@@ -153,6 +164,47 @@ func connectionError(ctx context.Context, conn *grpc.ClientConn) error {
 		return ctx.Err()
 	}
 	return nil
+}
+
+// pinLeaf returns a verifier that ties one connection to one server
+// certificate: it records the first leaf it sees and refuses any later
+// handshake presenting a different one.
+//
+// It is installed only when nothing else verifies the agent. With a CA the
+// chain is checked on every handshake, which is both stronger and compatible
+// with an agent rotating its certificate; pinning there would break a
+// legitimate rotation for no gain.
+//
+// A refusal here is NOT proof of an attack, and the message says so: an agent
+// that restarted generated a fresh self-signed certificate, which looks
+// exactly the same from here. That case costs one extra dial — the pool
+// retires a connection that is no longer READY and dials afresh, which
+// re-runs the challenge against the new certificate.
+func pinLeaf() func(tls.ConnectionState) error {
+	var (
+		mu     sync.Mutex
+		pinned [sha256.Size]byte
+		have   bool
+	)
+	return func(cs tls.ConnectionState) error {
+		if len(cs.PeerCertificates) == 0 {
+			return errors.New("the agent presented no certificate")
+		}
+		sum := sha256.Sum256(cs.PeerCertificates[0].Raw)
+		mu.Lock()
+		defer mu.Unlock()
+		if !have {
+			pinned, have = sum, true
+			return nil
+		}
+		if pinned != sum {
+			return errors.New("this connection's agent changed its certificate: " +
+				"the agent restarted, or something else answered. Nothing here can tell " +
+				"the two apart, so the connection is dropped and the next call starts a " +
+				"fresh one, which authenticates the agent again")
+		}
+		return nil
+	}
 }
 
 func loadTLS(cfg config.Config) (*tls.Config, error) {

@@ -42,10 +42,21 @@ import (
 // instead — with dial.Dial's fail-fast reason, exactly as before.
 //
 // Channel binding needs nothing here: the bearer credentials compute the
-// x-swarmshell-binding per RPC from the TLS state of the transport carrying
-// THAT RPC (credentials.RequestInfo), so a reused connection — or one gRPC
-// reconnected under us to a restarted agent with a new certificate — binds to
-// the certificate actually on the other end.
+// x-swarmexec-binding per RPC from the TLS state of the transport carrying
+// THAT RPC (credentials.RequestInfo), so a reused connection binds to the
+// certificate actually on the other end.
+//
+// The agent's own proof (proof.go) is different, and the difference decides
+// something here. It is obtained ONCE, on the dial, over the certificate then
+// on the other end — so it is only worth anything while that stays the
+// certificate on the other end. gRPC rebuilds a dropped transport by itself,
+// and a rebuilt one could be a different peer that was never challenged, which
+// this comment used to wave through as "binds to whatever is actually there".
+// That is fine for OUR credential and useless for THEIRS. dial therefore pins
+// the leaf certificate for the life of a connection whenever no CA verifies
+// it, so a reconnect to a different certificate fails the handshake instead of
+// inheriting the proof. The pool then sees a connection that is not READY,
+// retires it, and the next acquisition dials and challenges afresh.
 
 // poolIdle is how long an unused connection is kept. The same reasoning as
 // the ssh ControlPersist (sshMuxPersist): long enough to span the TUI's
